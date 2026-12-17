@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17294d"/><stop offset=".5" stop-color="#47718d"/><stop offset=".78" stop-color="#e8a06e"/><stop offset="1" stop-color="#f7d4a0"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#41627b"/><stop offset="1" stop-color="#17283d"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#sky)"/><circle cx="330" cy="400" r="220" fill="#ffd39a" opacity=".8"/><path d="M0 650 Q350 560 650 640 T1250 610 T1920 630 V1080 H0Z" fill="#334b5c"/><g fill="#1b2d42"><path d="M0 470h120v370H0zM135 390h150v450H135zM300 520h115v320H300zM435 320h190v520H435zM650 450h140v390H650zM815 250h220v590H815zM1055 410h155v430h-155zM1230 340h200v500h-200zM1450 470h130v370h-130zM1600 300h180v540h-180zM1800 440h120v400h-120z"/></g><g fill="url(#glass)"><path d="M155 420h110v390H155zM455 350h150v460H455zM840 280h170v530H840zM1250 370h160v440h-160zM1620 330h140v480h-140z"/></g><g stroke="#f6c68c" stroke-width="8" opacity=".7"><path d="M175 470h70M175 520h70M175 570h70M475 400h110M475 455h110M475 510h110M860 350h130M860 410h130M860 470h130M1270 430h120M1270 490h120M1640 390h100M1640 450h100"/></g><path d="M0 830 Q400 760 760 820 T1400 800 T1920 770 V1080 H0Z" fill="#142438"/><path d="M0 900 L1920 850" stroke="#e5a976" stroke-width="7" opacity=".45"/><g fill="#f4bd7d" opacity=".85"><circle cx="90" cy="870" r="7"/><circle cx="360" cy="850" r="7"/><circle cx="680" cy="875" r="7"/><circle cx="1020" cy="850" r="7"/><circle cx="1390" cy="865" r="7"/><circle cx="1740" cy="840" r="7"/></g><text x="90" y="980" font-family="Arial,sans-serif" font-size="28" letter-spacing="9" fill="#fff0d9">THE CITY NEVER SLEEPS</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071326"/><stop offset=".42" stop-color="#263c61"/><stop offset=".72" stop-color="#f18b66"/><stop offset="1" stop-color="#ffd49a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff6d5" stop-opacity="1"/><stop offset=".22" stop-color="#ffd39b" stop-opacity=".65"/><stop offset="1" stop-color="#ff9c72" stop-opacity="0"/></radialGradient>
+<linearGradient id="mount" x2="0" y2="1"><stop stop-color="#53657c"/><stop offset="1" stop-color="#17253b"/></linearGradient>
+<linearGradient id="road" x2="0" y2="1"><stop stop-color="#28364a"/><stop offset="1" stop-color="#080f1b"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#6b91a9" stop-opacity=".8"/><stop offset="1" stop-color="#15283d" stop-opacity=".95"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="36"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+<pattern id="windows" width="28" height="34" patternUnits="userSpaceOnUse"><rect x="6" y="7" width="10" height="16" rx="2" fill="#ffd99b" opacity=".65"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<circle cx="1470" cy="390" r="390" fill="url(#glow)" filter="url(#blur)"/><circle cx="1470" cy="390" r="100" fill="#ffe5b9"/>
+<path d="M0 600 L210 420 380 560 600 360 820 570 1040 390 1240 570 1480 360 1680 550 1920 380V1080H0Z" fill="#40536c"/>
+<path d="M0 700 L220 550 430 680 650 490 900 700 1130 520 1370 700 1600 500 1810 690 1920 610V1080H0Z" fill="#23384e"/>
+<g fill="#101d2c">
+<path d="M0 700h120v-170h95v170h55V590h90v110h65V450h115v250h65V555h95v145h60V390h130v310h75V520h110v180h55V430h120v270h65V560h90v140h65V475h130v225h75V590h90v110h115v380H0Z"/>
+</g>
+<g fill="url(#windows)" opacity=".8"><path d="M120 530h95v170h-95zM425 450h115v250H425zM760 390h130v310H760zM1110 520h110v180h-110zM1375 430h120v270h-120zM1640 475h130v225h-130z"/></g>
+<path d="M0 780 Q450 720 900 780T1920 750V1080H0Z" fill="#111d2b"/>
+<path d="M0 930 Q420 840 850 910T1920 860V1080H0Z" fill="#09131f"/>
+<g stroke="#e8bd8d" stroke-opacity=".55" fill="none"><path d="M0 845Q480 800 900 840T1920 810" stroke-width="3"/><path d="M0 875Q480 830 900 870T1920 840" stroke-width="1"/></g>
+<g fill="#f9d9aa" opacity=".6"><circle cx="130" cy="760" r="4"/><circle cx="350" cy="750" r="4"/><circle cx="590" cy="770" r="4"/><circle cx="980" cy="760" r="4"/><circle cx="1260" cy="755" r="4"/><circle cx="1580" cy="740" r="4"/><circle cx="1810" cy="755" r="4"/></g>
+<rect width="1920" height="1080" fill="#07111d" opacity=".16"/>
+</svg>
