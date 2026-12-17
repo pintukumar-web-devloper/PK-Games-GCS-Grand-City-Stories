@@ -7,6 +7,7 @@ extends Control
 const BG_SUNRISE := "res://assets/ui/backgrounds/angel_valley_sunrise.svg"
 const BG_CITY := "res://assets/ui/backgrounds/angel_valley_city_menu.svg"
 const BG_DRIVE := "res://assets/ui/backgrounds/city_drive_loading.svg"
+const PK_LOGO := "res://assets/ui/branding/pk_games_logo.svg"
 
 var status_label: Label
 var progress_bar: ProgressBar
@@ -75,9 +76,13 @@ func _build_boot() -> void:
 	_add_background(BG_SUNRISE)
 	_add_shade(0.42)
 	var stack := _center_stack()
-	stack.add_child(_label("PK", 108))
-	stack.add_child(_label("GAMES", 42))
-	stack.add_child(_label("GRAND CITY STORIES", 38))
+	var logo := TextureRect.new()
+	logo.texture = load(PK_LOGO)
+	logo.custom_minimum_size = Vector2(520, 245)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	stack.add_child(logo)
+	stack.add_child(_label("GRAND CITY STORIES", 34))
 	stack.add_child(_label("CREATED BY PINTU KUMAR", 19))
 	stack.add_child(_label("THE CITY NEVER SLEEPS", 17))
 	await get_tree().create_timer(2.8).timeout
