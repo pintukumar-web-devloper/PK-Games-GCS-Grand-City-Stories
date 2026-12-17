@@ -41,13 +41,48 @@ func _label(text_value: String, font_size: int, centered: bool = true) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.045, 0.075, 0.78)
+	style.border_color = Color(0.78, 0.57, 0.30, 0.82)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 22
+	style.content_margin_right = 22
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	style.shadow_color = Color(0, 0, 0, 0.32)
+	style.shadow_size = 12
+	style.shadow_offset = Vector2(0, 5)
+	return style
+
+func _button_style(fill: Color, edge: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	style.shadow_color = Color(0, 0, 0, 0.42)
+	style.shadow_size = 14
+	style.shadow_offset = Vector2(0, 5)
+	return style
+
 func _button(text_value: String, callback: Callable, width: float = 360.0) -> Button:
 	var button := Button.new()
 	button.text = text_value
-	button.custom_minimum_size = Vector2(width, 62)
-	button.add_theme_font_size_override("font_size", 24)
-	button.add_theme_color_override("font_color", Color(1, 0.95, 0.86))
-	button.add_theme_color_override("font_hover_color", Color(1, 0.78, 0.46))
+	button.custom_minimum_size = Vector2(width, 72)
+	button.add_theme_font_size_override("font_size", 23)
+	button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.78, 0.40))
+	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.88, 0.64))
+	button.add_theme_stylebox_override("normal", _button_style(Color(0.025, 0.045, 0.075, 0.82), Color(0.70, 0.48, 0.23, 0.88)))
+	button.add_theme_stylebox_override("hover", _button_style(Color(0.12, 0.085, 0.045, 0.94), Color(1.0, 0.76, 0.36, 1.0)))
+	button.add_theme_stylebox_override("pressed", _button_style(Color(0.20, 0.13, 0.06, 0.98), Color(1.0, 0.84, 0.52, 1.0)))
+	button.add_theme_stylebox_override("focus", _button_style(Color(0.025, 0.045, 0.075, 0.82), Color(1.0, 0.82, 0.48, 1.0)))
 	button.pressed.connect(callback)
 	return button
 
@@ -148,7 +183,8 @@ func _build_missions() -> void:
 	]
 	for mission in missions:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(760, 66)
+		card.custom_minimum_size = Vector2(760, 78)
+		card.add_theme_stylebox_override("panel", _panel_style())
 		var row := VBoxContainer.new()
 		row.add_child(_label(mission[0], 21))
 		row.add_child(_label(mission[1], 15))
