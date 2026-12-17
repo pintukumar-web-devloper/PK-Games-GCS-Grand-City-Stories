@@ -8,6 +8,10 @@ config/description="PK Games presents Angel Valley — The City Never Sleeps"
 run/main_scene="res://scenes/boot/boot_logo.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+GameState="*res://scripts/autoload/game_state.gd"
+SceneFlow="*res://scripts/autoload/scene_flow.gd"
+
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080
