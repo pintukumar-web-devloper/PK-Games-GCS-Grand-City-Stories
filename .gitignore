@@ -1,0 +1,15 @@
+# Godot generated/imported data
+.godot/
+.import/
+.export/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+
+# Local exports and logs
+build/
+exports/
+*.log
