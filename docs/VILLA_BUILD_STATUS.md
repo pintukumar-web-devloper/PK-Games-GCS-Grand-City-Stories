@@ -93,3 +93,22 @@ Remaining integration blockers:
 - No Godot runtime/editor validation has been performed in this environment. Collision, camera clearance, navigation and Android performance remain unverified.
 
 This is a partial scene connection, not a completed villa or finished character implementation.
+
+
+## Compound boundary and gate assembly — 19 December 2026
+
+Added to the procedural courtyard generator:
+
+- Four-sided compound boundary wall layout.
+- Main double-leaf entrance gate with pillars and vertical bars.
+- Side pedestrian gate opening and gate leaf.
+- Static collision bodies for the compound walls and gate leaves.
+- Named marker nodes for the main gate and hero compound spawn.
+- World scene player spawn moved inside the compound perimeter.
+
+Still not complete:
+- Gate leaves are currently static/closed visual geometry; opening/closing interaction is not implemented.
+- The main villa exterior and interior GLB assets are not in the repository, so the player is inside the compound courtyard, not inside the actual house interior.
+- The generated courtyard is not yet aligned against the exterior villa model.
+- Garage/foyer/interior GLBs are not yet connected; actual doors/house gates cannot be fitted until those models are available.
+- The project has not been run in Godot for validation. Treat this as assembled source, not a tested final build.
