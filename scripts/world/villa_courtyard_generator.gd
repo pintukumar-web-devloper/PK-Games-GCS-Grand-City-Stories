@@ -72,7 +72,9 @@ func _make_compound_boundary() -> void:
 	var half_d := courtyard_depth * 0.5
 	_solid_box("Boundary_Back_Wall", Vector3(courtyard_width, wall_h, wall_t), Vector3(0, wall_h * 0.5, -half_d), "stone")
 	_solid_box("Boundary_Left_Wall", Vector3(wall_t, wall_h, courtyard_depth), Vector3(-half_w, wall_h * 0.5, 0), "stone")
-	_solid_box("Boundary_Right_Wall", Vector3(wall_t, wall_h, courtyard_depth), Vector3(half_w, wall_h * 0.5, 0), "stone")
+	var side_segment := (courtyard_depth - 1.6) * 0.5
+	_solid_box("Boundary_Right_Wall_Front", Vector3(wall_t, wall_h, side_segment), Vector3(half_w, wall_h * 0.5, -0.8 - side_segment * 0.5), "stone")
+	_solid_box("Boundary_Right_Wall_Back", Vector3(wall_t, wall_h, side_segment), Vector3(half_w, wall_h * 0.5, 0.8 + side_segment * 0.5), "stone")
 	# Front wall split around the 4.8 m main entrance.
 	var side_len := (courtyard_width - 4.8) * 0.5
 	_solid_box("Boundary_Front_Left", Vector3(side_len, wall_h, wall_t), Vector3(-(2.4 + side_len * 0.5), wall_h * 0.5, half_d), "stone")
@@ -90,11 +92,15 @@ func _make_compound_boundary() -> void:
 	# Small pedestrian gate on the right boundary, kept as a framed opening.
 	_box("Pedestrian_Gate_Frame_Top", Vector3(1.35, 0.16, 0.18), Vector3(half_w, 2.25, 2.0), "dark")
 	_solid_box("Pedestrian_Gate_Leaf", Vector3(1.2, 2.1, 0.10), Vector3(half_w - 0.02, 1.05, 2.0), "metal")
-	# Gate marker used by later interaction code.
+	# Named markers for the player spawn and later gate interaction.
 	var marker := Marker3D.new()
 	marker.name = "MainGateInteractionPoint"
 	marker.position = Vector3(0, 0.1, half_d - 1.4)
 	_root.add_child(marker)
+	var spawn := Marker3D.new()
+	spawn.name = "HeroCompoundSpawn"
+	spawn.position = Vector3(0, 0.15, 5.8)
+	_root.add_child(spawn)
 
 func _solid_box(label: String, size: Vector3, pos: Vector3, material_key: String) -> StaticBody3D:
 	var body := StaticBody3D.new()
