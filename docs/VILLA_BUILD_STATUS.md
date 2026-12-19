@@ -77,3 +77,19 @@ Important status:
 - The courtyard is a separate scene and has not yet been positioned/connected to the villa exterior because the exterior's real scale and orientation still need verification.
 - Visual review, collision setup, pool interaction and Android performance testing remain pending.
 - Do not mark the full villa as complete until the courtyard and all interior modules are aligned and tested together.
+
+
+## World-scene assembly update — 19 December 2026
+
+Connected the courtyard scene to the existing world scene:
+
+- `scenes/world/world_root.tscn` now instances `scenes/world/villa_courtyard.tscn`.
+- The existing player scene is retained and placed at a courtyard-side spawn position.
+- The player scene references `assets/characters/hero/HumanForge.glb`, which is present in the repository (7,508,096 bytes).
+
+Remaining integration blockers:
+- The villa exterior, interior blockout, pool/swing GLB, foyer GLB and garage GLB are not yet present in the repository's asset folders. They therefore cannot be instanced into the world scene yet.
+- The courtyard's dimensions and player spawn are provisional; alignment against the actual villa GLB is pending.
+- No Godot runtime/editor validation has been performed in this environment. Collision, camera clearance, navigation and Android performance remain unverified.
+
+This is a partial scene connection, not a completed villa or finished character implementation.
