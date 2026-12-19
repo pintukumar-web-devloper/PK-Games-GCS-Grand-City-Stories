@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/villa_courtyard.tscn" id="3_courtyard"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -36,5 +37,8 @@ mesh = SubResource("GroundMesh")
 [node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("PlaneShape_ground")
 
+[node name="VillaCourtyard" parent="." instance=ExtResource("3_courtyard")]
+position = Vector3(0, 0, 0)
+
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
-position = Vector3(0, 0.1, 0)
+position = Vector3(0, 0.1, 7.0)
