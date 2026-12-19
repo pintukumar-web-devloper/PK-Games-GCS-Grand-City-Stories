@@ -112,3 +112,14 @@ Still not complete:
 - The generated courtyard is not yet aligned against the exterior villa model.
 - Garage/foyer/interior GLBs are not yet connected; actual doors/house gates cannot be fitted until those models are available.
 - The project has not been run in Godot for validation. Treat this as assembled source, not a tested final build.
+
+
+## Interactive main gate code added — 19 December 2026
+
+Added a player-operated hinged entrance-gate animation:
+
+- `scripts/world/villa_gate_controller.gd` toggles a gate leaf open/closed when the player presses **E** within range.
+- `scripts/world/villa_courtyard_generator.gd` now creates two hinged leaves instead of fixed panels.
+- `scenes/player/player_character.tscn` places the hero in the `player` group so the gate can find the player.
+
+Validation note: this interaction is currently keyboard-based and has not been tested in Godot. The gate leaves are visual-only and do not yet block the player when closed. Android touch interaction and physical gate collision remain unfinished. This does not resolve the missing villa GLB binary transfer/integration blocker.
