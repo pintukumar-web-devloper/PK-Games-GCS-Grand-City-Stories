@@ -85,13 +85,13 @@ func _make_compound_boundary() -> void:
 		_box("Gate_Pillar_Cap", Vector3(0.68, 0.16, 0.72), Vector3(x, 3.22, half_d), "dark")
 	# Double-leaf metal gate panels (visual closed state).
 	for x in [-1.25, 1.25]:
-		_solid_box("Main_Gate_Leaf", Vector3(2.45, 2.25, 0.12), Vector3(x, 1.15, half_d), "metal")
+		_box("Main_Gate_Leaf", Vector3(2.45, 2.25, 0.12), Vector3(x, 1.15, half_d), "metal")
 		for j in range(9):
 			var bar_x := x - 1.05 + float(j) * 0.26
 			_box("Gate_Vertical_Bar", Vector3(0.045, 2.1, 0.08), Vector3(bar_x, 1.15, half_d - 0.08), "dark")
 	# Small pedestrian gate on the right boundary, kept as a framed opening.
 	_box("Pedestrian_Gate_Frame_Top", Vector3(1.35, 0.16, 0.18), Vector3(half_w, 2.25, 2.0), "dark")
-	_solid_box("Pedestrian_Gate_Leaf", Vector3(1.2, 2.1, 0.10), Vector3(half_w - 0.02, 1.05, 2.0), "metal")
+	_box("Pedestrian_Gate_Leaf", Vector3(1.2, 2.1, 0.10), Vector3(half_w - 0.02, 1.05, 2.0), "metal")
 	# Named markers for the player spawn and later gate interaction.
 	var marker := Marker3D.new()
 	marker.name = "MainGateInteractionPoint"
