@@ -2,14 +2,17 @@
 
 Every external or user-created asset must be recorded here before it is integrated into a release build.
 
-| Asset | Repository path | Creator/source | License/permission | Status | Integration notes |
+| Asset | Repository path / source URL | Creator/source | License/permission | Status | Integration notes |
 |---|---|---|---|---|---|
 | Hero model | `assets/characters/hero/HumanForge.glb` | User-provided HumanForge export | Confirm source/license before release | Imported into repository; Godot import/device validation pending | Check scale, forward axis, skeleton, materials, textures, and animation availability in Godot |
 | Villa exterior | `assets/environment/villa/villa_exterior.glb` | Previously created GCS exterior model, recovered from file library | Verify original source/license before release | Source GLB recovered; local asset bundle prepared; GitHub binary upload pending | Existing house exterior; source bounds are about 1.885 x 0.977 x 1.604 units; scale must be checked against a known measurement |
 | Villa interior blockout | `assets/environment/villa/villa_interior_blockout.glb` | Previously created GCS interior blockout, recovered from file library | Verify original source/license before release | Source GLB recovered; local asset bundle prepared; GitHub binary upload pending | Basic room/layout blockout, not a finished realistic interior; bounds about 20 x 15.05 x 6.74 units |
 | Pool and swing area | `assets/environment/villa/pool_and_swing_area.glb` | Previously generated GCS pool/swing asset, recovered from file library | Verify source/license before release | Source GLB recovered; local asset bundle prepared; GitHub binary upload pending | Includes pool terrace, basin/water and swing-area meshes; bounds about 20 x 3.635 x 15 units |
 | Villa staircase foyer | `assets/environment/villa/foyer_staircase.glb` | Generated for GCS with fal Hyper3D Rodin V2.5 from a Magnific reference image | Verify applicable service terms before release | 3D GLB generated outside repository; binary transfer pending | Modular double-height foyer/staircase; alignment pending |
-| Villa four-car garage | `assets/environment/villa/four_car_garage.glb` | Generated for GCS with fal Hyper3D Rodin V2.5 from a Magnific reference image | Verify applicable service terms before release | 3D GLB generated outside repository; binary transfer pending | Separate garage module; attachment alignment pending |
+| Villa four-car garage | `assets/environment/villa/four_car_garage.glb` | Generated for GCS with fal Hyper3D Rodin V2.5 from a Magnific reference image | Verify applicable service terms before release | Separate garage module generated outside repository; binary transfer pending | [Creative Claw living-room model is separate] |
+| Villa living-room module | https://cdn.creativeclaw.co/u/4f0ee297/3d-models/8452e1b9-51f0-4dd4-961b-d6500d8160d4.glb | Generated with Creative Claw / Tripo H3.1 from a purpose-made room reference | Check service terms before release | GLB generated and stored in Creative Claw library; not yet in GitHub | Textured PBR module; scale, pivots, collision and alignment with villa still pending |
+| Main menu background | https://cdn.creativeclaw.co/u/4f0ee297/images/0d24f9c4-551b-49aa-8905-9b9230a68407.png | Generated with Creative Claw / Nano Banana 3 | Check service terms before release | Generated and stored in Creative Claw library; not yet in GitHub | 16:9 Angel Valley sunrise city key art; UI overlay not included |
+| Inside-car loading background | https://cdn.creativeclaw.co/u/4f0ee297/images/819f2622-ea1b-43d8-b3bc-c6d96658f85c.png | Generated with Creative Claw / Nano Banana 3 | Check service terms before release | Generated and stored in Creative Claw library; not yet in GitHub | 16:9 cinematic SUV interior / Angel Valley sunrise key art; loading UI overlay not included |
 
 ## Required checks for every 3D model
 1. Confirm the creator/source and permission to use it in the game.
