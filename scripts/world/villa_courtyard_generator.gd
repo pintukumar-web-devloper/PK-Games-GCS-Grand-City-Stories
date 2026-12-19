@@ -23,6 +23,7 @@ func build_courtyard() -> void:
 	add_child(_root)
 	_make_materials()
 	_make_deck()
+	_make_compound_boundary()
 	_make_pool()
 	_make_pool_furniture()
 	_make_lounge()
@@ -61,6 +62,59 @@ func _make_deck() -> void:
 	# Border strips give the deck a clean architectural edge.
 	_box("Deck_Edge_Front", Vector3(courtyard_width, 0.18, 0.22), Vector3(0, 0.03, courtyard_depth * 0.5), "stone")
 	_box("Deck_Edge_Back", Vector3(courtyard_width, 0.18, 0.22), Vector3(0, 0.03, -courtyard_depth * 0.5), "stone")
+
+
+func _make_compound_boundary() -> void:
+	# Enclosed compound walls with an opening for the main vehicle gate.
+	var wall_h := 2.7
+	var wall_t := 0.34
+	var half_w := courtyard_width * 0.5
+	var half_d := courtyard_depth * 0.5
+	_solid_box("Boundary_Back_Wall", Vector3(courtyard_width, wall_h, wall_t), Vector3(0, wall_h * 0.5, -half_d), "stone")
+	_solid_box("Boundary_Left_Wall", Vector3(wall_t, wall_h, courtyard_depth), Vector3(-half_w, wall_h * 0.5, 0), "stone")
+	_solid_box("Boundary_Right_Wall", Vector3(wall_t, wall_h, courtyard_depth), Vector3(half_w, wall_h * 0.5, 0), "stone")
+	# Front wall split around the 4.8 m main entrance.
+	var side_len := (courtyard_width - 4.8) * 0.5
+	_solid_box("Boundary_Front_Left", Vector3(side_len, wall_h, wall_t), Vector3(-(2.4 + side_len * 0.5), wall_h * 0.5, half_d), "stone")
+	_solid_box("Boundary_Front_Right", Vector3(side_len, wall_h, wall_t), Vector3(2.4 + side_len * 0.5, wall_h * 0.5, half_d), "stone")
+	# Gate pillars and decorative caps.
+	for x in [-2.55, 2.55]:
+		_solid_box("Main_Gate_Pillar", Vector3(0.48, 3.2, 0.55), Vector3(x, 1.6, half_d), "stone")
+		_box("Gate_Pillar_Cap", Vector3(0.68, 0.16, 0.72), Vector3(x, 3.22, half_d), "dark")
+	# Double-leaf metal gate panels (visual closed state).
+	for x in [-1.25, 1.25]:
+		_solid_box("Main_Gate_Leaf", Vector3(2.45, 2.25, 0.12), Vector3(x, 1.15, half_d), "metal")
+		for j in range(9):
+			var bar_x := x - 1.05 + float(j) * 0.26
+			_box("Gate_Vertical_Bar", Vector3(0.045, 2.1, 0.08), Vector3(bar_x, 1.15, half_d - 0.08), "dark")
+	# Small pedestrian gate on the right boundary, kept as a framed opening.
+	_box("Pedestrian_Gate_Frame_Top", Vector3(1.35, 0.16, 0.18), Vector3(half_w, 2.25, 2.0), "dark")
+	_solid_box("Pedestrian_Gate_Leaf", Vector3(1.2, 2.1, 0.10), Vector3(half_w - 0.02, 1.05, 2.0), "metal")
+	# Gate marker used by later interaction code.
+	var marker := Marker3D.new()
+	marker.name = "MainGateInteractionPoint"
+	marker.position = Vector3(0, 0.1, half_d - 1.4)
+	_root.add_child(marker)
+
+func _solid_box(label: String, size: Vector3, pos: Vector3, material_key: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var visual := MeshInstance3D.new()
+	visual.name = "Visual"
+	visual.mesh = mesh
+	visual.material_override = _materials[material_key]
+	body.add_child(visual)
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.name = "Collision"
+	collision.shape = shape
+	body.add_child(collision)
+	_root.add_child(body)
+	return body
 
 func _make_pool() -> void:
 	var pool_x := -4.0
