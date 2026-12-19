@@ -1,5 +1,17 @@
 # Villa Build Status
 
+## Newly generated GCS assets
+
+Creative Claw generated and stored these outputs in its asset library:
+
+| Asset | Permanent Creative Claw URL | Status |
+|---|---|---|
+| Main menu Angel Valley sunrise background (16:9) | https://cdn.creativeclaw.co/u/4f0ee297/images/0d24f9c4-551b-49aa-8905-9b9230a68407.png | Generated and stored; not yet copied into GitHub |
+| Inside-car loading background (16:9) | https://cdn.creativeclaw.co/u/4f0ee297/images/819f2622-ea1b-43d8-b3bc-c6d96658f85c.png | Generated and stored; not yet copied into GitHub |
+| Villa living-room 3D module (Tripo H3.1, textured PBR) | https://cdn.creativeclaw.co/u/4f0ee297/3d-models/8452e1b9-51f0-4dd4-961b-d6500d8160d4.glb | GLB generated and stored; dimensions, pivot, collision and scene alignment pending |
+
+The three assets above were generated with Creative Claw. The image-generation work used 24 credits in total and the living-room GLB used 60 credits. The latest reported balance after these jobs was 4 credits.
+
 ## Recovered source assets
 
 The following original GLBs have been recovered from the ChatGPT file library and copied into a local handoff bundle. They are **not yet stored as binary files in this GitHub repository**.
@@ -10,9 +22,9 @@ The following original GLBs have been recovered from the ChatGPT file library an
 | Existing interior blockout | `assets/environment/villa/villa_interior_blockout.glb` | GLB exists; 136 mesh objects; bounds about 20 x 15.05 x 6.74 units; basic blockout only |
 | Pool and swing area | `assets/environment/villa/pool_and_swing_area.glb` | GLB exists; 124 mesh objects; bounds about 20 x 3.635 x 15 units |
 
-A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains these three original GLBs and this status note. It preserves the source models without guessing any placement transforms.
+A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains these three original GLBs and the earlier status note. It preserves the source models without guessing any placement transforms.
 
-## Generated modules
+## Previously generated modules
 
 | Module | Reference image | 3D model | Godot integration |
 |---|---|---|---|
@@ -22,8 +34,8 @@ A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains 
 ## Integration rules
 
 - Preserve the existing exterior and interior source models; do not rebuild the house from scratch.
-- Keep foyer and garage as separate modules until their real dimensions and pivots are checked.
-- Do not assume the three recovered models share a common scale: the exterior is normalized to a much smaller bounding box than the interior and pool modules.
+- Keep foyer, garage and living-room modules separate until their real dimensions and pivots are checked.
+- Do not assume the source models share a common scale: the exterior is normalized to a much smaller bounding box than the interior and pool modules.
 - Do not guess alignment transforms. A known real-world dimension or verified model scale is required before placing the interior, foyer, garage and pool around the exterior.
 - Use `scripts/world/villa_asset_mount.gd` as the safe optional GLB mount point.
 - Store the modules under `assets/environment/villa/` using the target filenames above and in `ASSET_MANIFEST.md`.
@@ -32,4 +44,4 @@ A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains 
 
 ## Current limitation
 
-The GitHub connection available in this workflow can create and update text files and Git objects, but it does not provide a direct local-file-to-repository binary transfer. Therefore the GLB files have **not** been uploaded or merged into the GitHub scene yet. The local ZIP is a handoff package, not a GitHub upload or a finished assembled villa.
+The connected GitHub workflow can update repository text files, but no direct local-file-to-repository binary transfer action is available here. Therefore the GLB files and generated image files are **not yet committed as binary assets**. Creative Claw has permanent URLs for the newly generated outputs, but those URLs are references, not copies inside the GitHub repository. The local ZIP is a handoff package, not a GitHub upload or a finished assembled villa.
