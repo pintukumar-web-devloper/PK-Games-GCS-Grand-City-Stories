@@ -45,3 +45,19 @@ A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains 
 ## Current limitation
 
 The connected GitHub workflow can update repository text files, but no direct local-file-to-repository binary transfer action is available here. Therefore the GLB files and generated image files are **not yet committed as binary assets**. Creative Claw has permanent URLs for the newly generated outputs, but those URLs are references, not copies inside the GitHub repository. The local ZIP is a handoff package, not a GitHub upload or a finished assembled villa.
+
+
+## Runway workspace check — 19 December 2026
+
+The connected Runway workspace was checked before attempting any new paid 3D generation.
+
+- Current workspace plan: Free.
+- Current balance: 400 plan credits; 0 purchased credits.
+- 3D generation availability: unavailable for this workspace (`feature_unavailable`).
+- Available 3D model list: empty.
+- Therefore no new Runway 3D generation was started and no credits were spent.
+- Having 400 credits does not mean 3D generation is enabled; the workspace currently cannot use the mesh-generation feature.
+
+## New repository tool
+
+`scripts/world/villa_asset_audit.gd` was added. After the GLB files are copied to `assets/environment/villa/`, run this Godot EditorScript to print each imported model's actual mesh bounds. This is the required next technical check before placing the interior, foyer, garage, pool and living-room modules. It deliberately does not invent transforms or claim that the villa has been assembled.
