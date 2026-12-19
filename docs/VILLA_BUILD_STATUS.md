@@ -61,3 +61,19 @@ The connected Runway workspace was checked before attempting any new paid 3D gen
 ## New repository tool
 
 `scripts/world/villa_asset_audit.gd` was added. After the GLB files are copied to `assets/environment/villa/`, run this Godot EditorScript to print each imported model's actual mesh bounds. This is the required next technical check before placing the interior, foyer, garage, pool and living-room modules. It deliberately does not invent transforms or claim that the villa has been assembled.
+
+
+## Procedural outdoor courtyard added — 19 December 2026
+
+Added a native Godot 4 procedural courtyard generator and scene:
+
+- `scripts/world/villa_courtyard_generator.gd`
+- `scenes/world/villa_courtyard.tscn`
+
+The scene builds a rectangular swimming pool and water surface, stone deck and pool steps, three sun loungers, two parasols and side tables, outdoor sofa and coffee table, timber garden swing, planting beds, stylized palms and garden lights.
+
+Important status:
+- These elements are created procedurally from Godot primitive meshes; they are not newly generated high-detail standalone GLB assets.
+- The courtyard is a separate scene and has not yet been positioned/connected to the villa exterior because the exterior's real scale and orientation still need verification.
+- Visual review, collision setup, pool interaction and Android performance testing remain pending.
+- Do not mark the full villa as complete until the courtyard and all interior modules are aligned and tested together.
