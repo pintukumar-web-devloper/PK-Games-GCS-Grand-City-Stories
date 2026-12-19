@@ -83,12 +83,18 @@ func _make_compound_boundary() -> void:
 	for x in [-2.55, 2.55]:
 		_solid_box("Main_Gate_Pillar", Vector3(0.48, 3.2, 0.55), Vector3(x, 1.6, half_d), "stone")
 		_box("Gate_Pillar_Cap", Vector3(0.68, 0.16, 0.72), Vector3(x, 3.22, half_d), "dark")
-	# Double-leaf metal gate panels (visual closed state).
-	for x in [-1.25, 1.25]:
-		_box("Main_Gate_Leaf", Vector3(2.45, 2.25, 0.12), Vector3(x, 1.15, half_d), "metal")
+	# Hinged double-leaf entrance gate. Each leaf rotates from its outer pillar.
+	for side in [-1, 1]:
+		var hinge := Node3D.new()
+		hinge.name = "Main_Gate_Hinge_Left" if side < 0 else "Main_Gate_Hinge_Right"
+		hinge.position = Vector3(side * 2.4, 0.0, half_d)
+		hinge.set_script(load("res://scripts/world/villa_gate_controller.gd"))
+		_root.add_child(hinge)
+		var leaf_center_x := -side * 1.2
+		_box_at(hinge, "Gate_Leaf", Vector3(2.4, 2.25, 0.12), Vector3(leaf_center_x, 1.15, 0), "metal")
 		for j in range(9):
-			var bar_x := x - 1.05 + float(j) * 0.26
-			_box("Gate_Vertical_Bar", Vector3(0.045, 2.1, 0.08), Vector3(bar_x, 1.15, half_d - 0.08), "dark")
+			var bar_x := leaf_center_x - 1.05 + float(j) * 0.26
+			_box_at(hinge, "Gate_Vertical_Bar", Vector3(0.045, 2.1, 0.08), Vector3(bar_x, 1.15, -0.08), "dark")
 	# Small pedestrian gate on the right boundary, kept as a framed opening.
 	_box("Pedestrian_Gate_Frame_Top", Vector3(1.35, 0.16, 0.18), Vector3(half_w, 2.25, 2.0), "dark")
 	_box("Pedestrian_Gate_Leaf", Vector3(1.2, 2.1, 0.10), Vector3(half_w - 0.02, 1.05, 2.0), "metal")
