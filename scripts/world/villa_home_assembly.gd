@@ -62,10 +62,10 @@ func _mount_interior() -> void:
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "VillaInteriorGroundCollision"
 	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(20.0, 0.24, 15.0)
+	floor_shape.size = Vector3(20.0, 15.0, 0.24)
 	var collision := CollisionShape3D.new()
 	collision.shape = floor_shape
-	collision.position = Vector3(0.0, -0.12, 0.0)
+	collision.position = Vector3(0.0, 0.0, -0.12)
 	floor_body.add_child(collision)
 	interior_instance.add_child(floor_body)
 
