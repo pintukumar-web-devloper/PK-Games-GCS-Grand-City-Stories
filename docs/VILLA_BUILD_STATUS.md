@@ -123,3 +123,12 @@ Added a player-operated hinged entrance-gate animation:
 - `scenes/player/player_character.tscn` places the hero in the `player` group so the gate can find the player.
 
 Validation note: this interaction is currently keyboard-based and has not been tested in Godot. The gate leaves are visual-only and do not yet block the player when closed. Android touch interaction and physical gate collision remain unfinished. This does not resolve the missing villa GLB binary transfer/integration blocker.
+
+
+## Home assembly wiring update — 20 December 2026
+
+Added `scenes/world/villa_home_assembly.tscn` and `scripts/world/villa_home_assembly.gd`, and connected the assembly scene to `scenes/world/world_root.tscn`. The assembly script loads the exterior and interior GLBs from `assets/environment/villa/` when those exact files exist. The interior's source Z-up layout is rotated into Godot's Y-up world; a hero spawn marker is placed in the living-room area, and a broad ground collision slab is added under the interior blockout. `world_root.gd` now prefers that interior marker and otherwise falls back to the courtyard spawn.
+
+A GitHub check of `assets/environment/villa/` currently returns only `README.md`; the three GLB binaries are not present in that folder. The source files exist in the current working upload area, but have not been committed to GitHub. Therefore the new scene wiring is committed, but the game will still use the courtyard fallback until the GLB binaries are actually added. The interior spawn transform and exterior scale are provisional and still require Godot visual/runtime validation. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified.
+
+This is integration wiring, not a completed or tested in-house spawn yet.
