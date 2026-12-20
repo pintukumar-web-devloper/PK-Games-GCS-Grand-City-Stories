@@ -4,7 +4,7 @@ extends Node3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var home_spawn := get_node_or_null("VillaHomeAssembly/HeroInteriorSpawn")
+	var home_spawn := get_node_or_null("VillaHomeAssembly/VillaInterior/HeroInteriorSpawn")
 	if home_spawn == null:
 		home_spawn = get_node_or_null("VillaHomeAssembly/HeroCompoundSpawnFallback")
 	if home_spawn is Marker3D:
