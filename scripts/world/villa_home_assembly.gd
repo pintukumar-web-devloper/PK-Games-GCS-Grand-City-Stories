@@ -1,40 +1,76 @@
 extends Node3D
-## Loads the recovered villa GLBs when they exist in the project.
-## The source models must be committed under assets/environment/villa first.
+## Loads the villa models when their GLBs are present in the repository.
+## Interior source is Z-up, so rotate it into Godot's Y-up world.
 
 @export var exterior_path := "res://assets/environment/villa/villa_exterior.glb"
 @export var interior_path := "res://assets/environment/villa/villa_interior_blockout.glb"
 @export var pool_path := "res://assets/environment/villa/pool_and_swing_area.glb"
-@export var exterior_scale := Vector3.ONE
-@export var interior_scale := Vector3.ONE
-@export var pool_position := Vector3(0, 0, -18)
-@export var hero_spawn_position := Vector3(0, 0.2, 0)
+@export var exterior_scale := Vector3(10.0, 10.0, 10.0)
+@export var interior_rotation_degrees := Vector3(-90.0, 0.0, 0.0)
+@export var hero_spawn_local := Vector3(-5.5, -3.5, 0.2)
 
+var interior_instance: Node3D
 var interior_loaded := false
 
 func _ready() -> void:
-	_mount_glb(exterior_path, "VillaExterior", Vector3.ZERO, exterior_scale)
-	interior_loaded = _mount_glb(interior_path, "VillaInterior", Vector3.ZERO, interior_scale)
-	_mount_glb(pool_path, "PoolAndSwingArea", pool_position, Vector3.ONE)
-	var spawn := Marker3D.new()
-	spawn.name = "HeroInteriorSpawn" if interior_loaded else "HeroCompoundSpawnFallback"
-	spawn.position = hero_spawn_position if interior_loaded else Vector3(0, 0.2, 5.8)
-	add_child(spawn)
-	if not interior_loaded:
-		push_warning("Villa interior GLB is missing. Hero will use the courtyard fallback spawn.")
+	_mount_exterior()
+	_mount_interior()
+	# Pool/swing GLB is intentionally not positioned until its orientation and
+	# relationship to the villa are visually checked. The courtyard scene remains active.
+	if ResourceLoader.exists(pool_path):
+		print("GCS pool/swing GLB found; placement validation is still required: ", pool_path)
+	else:
+		push_warning("GCS pool/swing GLB missing: " + pool_path)
 
-func _mount_glb(path: String, node_name: String, at: Vector3, model_scale: Vector3) -> bool:
-	if not ResourceLoader.exists(path):
-		push_warning("GCS villa asset missing from repository: " + path)
-		return false
-	var packed := load(path) as PackedScene
+func _mount_exterior() -> void:
+	if not ResourceLoader.exists(exterior_path):
+		push_warning("GCS villa exterior GLB missing: " + exterior_path)
+		return
+	var packed := load(exterior_path) as PackedScene
 	if packed == null:
-		push_error("GCS villa asset could not be imported as a PackedScene: " + path)
-		return false
-	var instance := packed.instantiate()
-	instance.name = node_name
-	instance.position = at
-	instance.scale = model_scale
-	add_child(instance)
-	print("GCS villa asset mounted: ", path)
-	return true
+		push_error("Could not import villa exterior GLB: " + exterior_path)
+		return
+	var model := packed.instantiate()
+	model.name = "VillaExterior"
+	model.scale = exterior_scale
+	add_child(model)
+
+func _mount_interior() -> void:
+	if not ResourceLoader.exists(interior_path):
+		push_warning("GCS villa interior GLB missing: " + interior_path)
+		_add_compound_fallback_spawn()
+		return
+	var packed := load(interior_path) as PackedScene
+	if packed == null:
+		push_error("Could not import villa interior GLB: " + interior_path)
+		_add_compound_fallback_spawn()
+		return
+	interior_instance = packed.instantiate()
+	interior_instance.name = "VillaInterior"
+	interior_instance.rotation_degrees = interior_rotation_degrees
+	add_child(interior_instance)
+	interior_loaded = true
+
+	var spawn := Marker3D.new()
+	spawn.name = "HeroInteriorSpawn"
+	spawn.position = hero_spawn_local
+	interior_instance.add_child(spawn)
+
+	# The source interior has floor slabs at local Z≈0. This broad floor
+	# collision keeps the hero from falling through before per-room collision
+	# and stair traversal are authored and tested.
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "VillaInteriorGroundCollision"
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(20.0, 0.24, 15.0)
+	var collision := CollisionShape3D.new()
+	collision.shape = floor_shape
+	collision.position = Vector3(0.0, -0.12, 0.0)
+	floor_body.add_child(collision)
+	interior_instance.add_child(floor_body)
+
+func _add_compound_fallback_spawn() -> void:
+	var spawn := Marker3D.new()
+	spawn.name = "HeroCompoundSpawnFallback"
+	spawn.position = Vector3(0, 0.2, 5.8)
+	add_child(spawn)
