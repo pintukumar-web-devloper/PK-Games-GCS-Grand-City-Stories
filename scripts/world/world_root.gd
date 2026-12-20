@@ -4,4 +4,12 @@ extends Node3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("GCS Angel Valley prototype world loaded. Hero: ", player.name)
+	var home_spawn := get_node_or_null("VillaHomeAssembly/HeroInteriorSpawn")
+	if home_spawn == null:
+		home_spawn = get_node_or_null("VillaHomeAssembly/HeroCompoundSpawnFallback")
+	if home_spawn is Marker3D:
+		player.global_position = home_spawn.global_position
+		print("GCS hero spawn marker: ", home_spawn.name, " at ", player.global_position)
+	else:
+		push_warning("Villa spawn marker missing; using scene default player position.")
+	print("GCS Angel Valley world loaded. Hero: ", player.name)
