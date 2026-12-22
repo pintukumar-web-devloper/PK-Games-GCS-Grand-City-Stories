@@ -81,7 +81,8 @@ func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePat
 		push_warning("GCS animation GLB did not import as a PackedScene: " + path)
 		return 0
 	var source_root := packed.instantiate()
-	source_root.visible = false
+	if source_root is Node3D:
+		(source_root as Node3D).visible = false
 	visual.add_child(source_root)
 	var source_player := _find_animation_player(source_root)
 	if source_player == null:
