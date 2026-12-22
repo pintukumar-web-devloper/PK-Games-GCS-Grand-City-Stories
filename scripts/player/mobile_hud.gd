@@ -33,7 +33,7 @@ func _gui_input(event: InputEvent) -> void:
 			_begin_touch(999, event.position)
 		else:
 			_end_touch(999)
-	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		_move_touch(999, event.position, event.relative)
 
 func _begin_touch(index: int, pos: Vector2) -> void:
