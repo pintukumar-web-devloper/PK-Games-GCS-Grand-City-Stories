@@ -7,7 +7,7 @@ const MENU_SCENE := "res://scenes/menus/main_menu.tscn"
 const MISSIONS_SCENE := "res://scenes/menus/missions.tscn"
 const SETTINGS_SCENE := "res://scenes/menus/settings.tscn"
 const CITY_LOADING_SCENE := "res://scenes/loading/city_loading.tscn"
-const WORLD_SCENE := "res://scenes/world/city_placeholder.tscn"
+const WORLD_SCENE := "res://scenes/world/world_root.tscn"
 
 func show_intro_loading() -> void:
 	GameState.set_mode(GameState.Mode.LOADING)
