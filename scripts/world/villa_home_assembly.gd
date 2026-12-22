@@ -2,9 +2,9 @@ extends Node3D
 ## Loads the villa models when their GLBs are present in the repository.
 ## Interior source is Z-up, so rotate it into Godot's Y-up world.
 
-@export var exterior_path := "res://assets/environment/villa/villa_exterior.glb"
-@export var interior_path := "res://assets/environment/villa/villa_interior_blockout.glb"
-@export var pool_path := "res://assets/environment/villa/pool_and_swing_area.glb"
+@export var exterior_path := "res://villa_exterior.glb"
+@export var interior_path := "res://villa_interior_blockout.glb"
+@export var pool_path := "res://pool_and_swing_area.glb"
 @export var exterior_scale := Vector3(10.0, 10.0, 10.0)
 @export var interior_rotation_degrees := Vector3(-90.0, 0.0, 0.0)
 @export var hero_spawn_local := Vector3(-5.5, -3.5, 0.2)
