@@ -63,13 +63,13 @@ func _process(delta: float) -> void:
 			node.rotation.y = PI
 		elif route == 1:
 			node.position = Vector3(-218.0 + distance, 0.0, 64.0)
-			node.rotation.y = PI * 0.5
+			node.rotation.y = -PI * 0.5
 		elif route == 2:
 			node.position = Vector3(44.0, 0.0, 188.0 - distance)
 			node.rotation.y = 0.0
 		else:
 			node.position = Vector3(218.0 - distance, 0.0, 110.0)
-			node.rotation.y = -PI * 0.5
+			node.rotation.y = PI * 0.5
 		for wheel in item.wheels:
 			(wheel as Node3D).rotate_x(delta * 8.0 * float(item.speed_scale))
 	for item in _air:
