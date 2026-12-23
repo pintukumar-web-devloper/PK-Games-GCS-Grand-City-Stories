@@ -45,6 +45,7 @@ func _ready() -> void:
 	_spawn_traffic()
 	_spawn_bike_traffic()
 	_spawn_parked_cars()
+	_spawn_garage_displays()
 	_spawn_aircraft()
 	_spawn_helicopters()
 
@@ -160,6 +161,51 @@ func _spawn_parked_cars() -> void:
 		car.position = Vector3(-105.0 + float(i)*13.0, 0.0, 34.0 if i%2==0 else 38.0)
 		car.rotation.y = PI if i%2==0 else 0.0
 		add_child(car)
+
+func _spawn_garage_displays() -> void:
+	# Store the sixty legacy procedural designs in two covered display garages.
+	_build_display_garage("City_Legacy_Garage", Vector3(255.0, 0.0, -270.0), 0)
+	_build_display_garage("Village_Legacy_Garage", Vector3(-230.0, 0.0, -275.0), 30)
+
+func _build_display_garage(label: String, origin: Vector3, first_index: int) -> void:
+	var garage := Node3D.new()
+	garage.name = label
+	garage.position = origin
+	add_child(garage)
+	var roof_material := _material(Color(0.16,0.19,0.22), 0.45, 0.72)
+	var floor_material := _material(Color(0.24,0.25,0.23), 0.05, 0.95)
+	var frame_material := _material(Color(0.34,0.36,0.38), 0.65, 0.5)
+	_add_garage_box(garage, "Garage_Floor", Vector3(48.0,0.25,43.0), Vector3(0,0.0,0), floor_material)
+	_add_garage_box(garage, "Garage_Roof", Vector3(49.0,0.45,44.0), Vector3(0,7.0,0), roof_material)
+	for x in [-23.0, 23.0]:
+		for z in [-20.5, 20.5]:
+			_add_garage_box(garage, "Garage_Support", Vector3(0.45,7.0,0.45), Vector3(x,3.5,z), frame_material)
+	_add_garage_box(garage, "Garage_Sign", Vector3(18.0,1.5,0.3), Vector3(0,5.8,-21.8), _palette[4])
+	var sign_label := Label3D.new()
+	sign_label.text = "CITY GARAGE" if first_index == 0 else "VILLAGE GARAGE"
+	sign_label.position = Vector3(0,5.8,-22.0)
+	sign_label.font_size = 48
+	sign_label.pixel_size = 0.012
+	garage.add_child(sign_label)
+	for slot in range(30):
+		var index := first_index + slot
+		var car := _make_car(index)
+		car.name = "Stored_Legacy_Car_%02d" % (index + 1)
+		var col := slot % 6
+		var row := int(slot / 6)
+		car.position = Vector3(-19.0 + float(col)*7.6, 0.18, -14.0 + float(row)*7.0)
+		car.rotation.y = PI
+		garage.add_child(car)
+
+func _add_garage_box(parent: Node3D, label: String, dimensions: Vector3, position: Vector3, material: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	var visual := MeshInstance3D.new()
+	visual.name = label
+	visual.mesh = mesh
+	visual.material_override = material
+	visual.position = position
+	parent.add_child(visual)
 
 func _make_car(index: int) -> Node3D:
 	var root := Node3D.new()
