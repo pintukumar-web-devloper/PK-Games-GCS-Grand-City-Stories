@@ -87,3 +87,21 @@ func _box(label: String, size: Vector3, pos: Vector3, material: Material) -> Mes
 	node.position = pos
 	add_child(node)
 	return node
+
+func _solid_box(label: String, size: Vector3, pos: Vector3, material: Material) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = material
+	body.add_child(visual)
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	return body
