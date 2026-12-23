@@ -14,6 +14,13 @@ Every external or user-created asset must be recorded here before it is integrat
 | Main menu background | https://cdn.creativeclaw.co/u/4f0ee297/images/0d24f9c4-551b-49aa-8905-9b9230a68407.png | Generated with Creative Claw / Nano Banana 3 | Check service terms before release | Generated and stored in Creative Claw library; not yet in GitHub | 16:9 Angel Valley sunrise city key art; UI overlay not included |
 | Inside-car loading background | https://cdn.creativeclaw.co/u/4f0ee297/images/819f2622-ea1b-43d8-b3bc-c6d96658f85c.png | Generated with Creative Claw / Nano Banana 3 | Check service terms before release | Generated and stored in Creative Claw library; not yet in GitHub | 16:9 cinematic SUV interior / Angel Valley sunrise key art; loading UI overlay not included |
 
+| Mercedes-Benz GLS 580 | `Mercedes_Benz_GLS_580.glb` | User-uploaded model | Confirm original source/license before release | In repository; phone Cars app entry added; Godot import/device validation pending | Spawned from the in-game phone; driving/seat interaction is not yet implemented |
+| Black Car | `assets/vehicles/cars/black-car.glb` | User-uploaded model | Confirm original source/license before release | In repository; phone Cars app entry added; Godot import/device validation pending | Spawned from the in-game phone; driving/seat interaction is not yet implemented |
+| Luxury Limousine | `assets/vehicles/cars/luxury-limousine.glb` | User-uploaded model | Confirm original source/license before release | In repository; phone Cars app entry added; Godot import/device validation pending | Spawned from the in-game phone; driving/seat interaction is not yet implemented |
+| GT Race Car | `gt-race-car.glb` | User-uploaded model | Confirm original source/license before release | In repository; phone Cars app entry added; Godot import/device validation pending | Spawned from the in-game phone; driving/seat interaction is not yet implemented |
+| Supercar | `supercar.glb` | User-uploaded model | Confirm original source/license before release | In repository; phone Cars app entry added; Godot import/device validation pending | Spawned from the in-game phone; driving/seat interaction is not yet implemented |
+| Range Rover source bundle | `68-transportation-001 (1).zip` | User-uploaded ZIP; OBJ/MTL/3DS/MAX and JPG textures | Confirm original source/license before release | Source bundle in repository; conversion pending | Contains an OBJ model and texture files; not yet a Godot-ready GLB asset |
+
 ## Required checks for every 3D model
 1. Confirm the creator/source and permission to use it in the game.
 2. Confirm real-world scale and origin/pivot.
