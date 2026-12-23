@@ -163,39 +163,63 @@ func _spawn_parked_cars() -> void:
 		add_child(car)
 
 func _spawn_garage_displays() -> void:
-	# Store the sixty legacy procedural designs in two covered display garages.
-	_build_display_garage("City_Legacy_Garage", Vector3(255.0, 0.0, -270.0), 0)
-	_build_display_garage("Village_Legacy_Garage", Vector3(-230.0, 0.0, -275.0), 30)
+	# Seven varied garages. Repeated catalogue designs are intentional; each site has a different mix.
+	_build_display_garage("Central_Car_Garage", Vector3(255.0, 0.0, -270.0), 20, 0, 0)
+	_build_display_garage("Riverside_Bike_Garage", Vector3(-230.0, 0.0, -275.0), 0, 20, 7)
+	_build_display_garage("Airport_Car_Garage", Vector3(340.0, 0.0, 245.0), 30, 0, 13)
+	_build_display_garage("Grand_Motor_Park", Vector3(-340.0, 0.0, 245.0), 40, 10, 21)
+	_build_display_garage("Highway_Mixed_Garage", Vector3(15.0, 0.0, 300.0), 25, 15, 29)
+	_build_display_garage("West_Bike_Centre", Vector3(360.0, 0.0, -300.0), 15, 20, 37)
+	_build_display_garage("South_Mixed_Garage", Vector3(-360.0, 0.0, -300.0), 20, 10, 43)
 
-func _build_display_garage(label: String, origin: Vector3, first_index: int) -> void:
+func _build_display_garage(label: String, origin: Vector3, car_count: int, bike_count: int, seed: int) -> void:
 	var garage := Node3D.new()
 	garage.name = label
 	garage.position = origin
 	add_child(garage)
+	var total := car_count + bike_count
+	var columns := 8
+	var rows := int(ceil(float(total) / float(columns)))
+	var width := maxf(42.0, float(columns) * 8.2 + 8.0)
+	var depth := maxf(34.0, float(rows) * 7.2 + 8.0)
+	var half_w := width * 0.5
+	var half_d := depth * 0.5
 	var roof_material := _material(Color(0.16,0.19,0.22), 0.45, 0.72)
 	var floor_material := _material(Color(0.24,0.25,0.23), 0.05, 0.95)
 	var frame_material := _material(Color(0.34,0.36,0.38), 0.65, 0.5)
-	_add_garage_box(garage, "Garage_Floor", Vector3(48.0,0.25,43.0), Vector3(0,0.0,0), floor_material)
-	_add_garage_box(garage, "Garage_Roof", Vector3(49.0,0.45,44.0), Vector3(0,7.0,0), roof_material)
-	for x in [-23.0, 23.0]:
-		for z in [-20.5, 20.5]:
+	_add_garage_box(garage, "Garage_Floor", Vector3(width,0.25,depth), Vector3(0,0.0,0), floor_material)
+	_add_garage_box(garage, "Garage_Roof", Vector3(width+1.0,0.45,depth+1.0), Vector3(0,7.0,0), roof_material)
+	for x in [-half_w+1.0, half_w-1.0]:
+		for z in [-half_d+1.0, half_d-1.0]:
 			_add_garage_box(garage, "Garage_Support", Vector3(0.45,7.0,0.45), Vector3(x,3.5,z), frame_material)
-	_add_garage_box(garage, "Garage_Sign", Vector3(18.0,1.5,0.3), Vector3(0,5.8,-21.8), _palette[4])
+	_add_garage_box(garage, "Garage_Sign", Vector3(minf(width-8.0,24.0),1.5,0.3), Vector3(0,5.8,-half_d-0.2), _palette[4])
 	var sign_label := Label3D.new()
-	sign_label.text = "CITY GARAGE" if first_index == 0 else "VILLAGE GARAGE"
-	sign_label.position = Vector3(0,5.8,-22.0)
-	sign_label.font_size = 48
+	sign_label.text = label.replace("_", " ").to_upper()
+	sign_label.position = Vector3(0,5.8,-half_d-0.35)
+	sign_label.font_size = 42
 	sign_label.pixel_size = 0.012
 	garage.add_child(sign_label)
-	for slot in range(30):
-		var index := first_index + slot
-		var car := _make_car(index)
-		car.name = "Stored_Legacy_Car_%02d" % (index + 1)
-		var col := slot % 6
-		var row := int(slot / 6)
-		car.position = Vector3(-19.0 + float(col)*7.6, 0.18, -14.0 + float(row)*7.0)
+	var slot := 0
+	for i in range(car_count):
+		var car_index := (seed + i * 7) % CAR_NAMES.size()
+		var car := _make_car(car_index)
+		car.name = "Stored_Car_%02d" % (i + 1)
+		var col := slot % columns
+		var row := int(slot / columns)
+		car.position = Vector3(-half_w+5.5+float(col)*8.2, 0.18, -half_d+5.0+float(row)*7.2)
 		car.rotation.y = PI
 		garage.add_child(car)
+		slot += 1
+	for i in range(bike_count):
+		var bike_index := (seed * 3 + i * 5) % BIKE_NAMES.size()
+		var bike := _make_bike(bike_index)
+		bike.name = "Stored_Bike_%02d" % (i + 1)
+		var col := slot % columns
+		var row := int(slot / columns)
+		bike.position = Vector3(-half_w+5.5+float(col)*8.2, 0.12, -half_d+5.0+float(row)*7.2)
+		bike.rotation.y = PI
+		garage.add_child(bike)
+		slot += 1
 
 func _add_garage_box(parent: Node3D, label: String, dimensions: Vector3, position: Vector3, material: Material) -> void:
 	var mesh := BoxMesh.new()
