@@ -231,40 +231,39 @@ func _call_dial_code() -> void:
 	if _dial_input == null:
 		return
 	var code := _dial_input.text.strip_edges()
+	var imported_code_map := {
+		"1000": 0,
+		"1001": 1,
+		"1002": 2,
+		"1003": 3,
+		"1004": 4
+	}
+	if imported_code_map.has(code):
+		var item: Dictionary = IMPORTED_CARS[int(imported_code_map[code])]
+		_spawn_imported_car(str(item.path), str(item.name))
+		return
+	if code == "100" or code == "101":
+		_phone_status.text = "Police vehicle model is not added yet"
+		return
+	if code.begins_with("100") or code.begins_with("111"):
+		_phone_status.text = "This car code will activate after its model is added"
+		return
 	var fleet := _get_world_node("CityVehicleFleet")
 	var hero := _get_hero()
 	if fleet == null or hero == null:
 		_phone_status.text = "Vehicle service unavailable"
 		return
-	var car_index := -1
-	var bike_index := -1
-	var air_kind := ""
 	match code:
-		"100": car_index = 20
-		"101": car_index = 21
-		"1000": car_index = 10
-		"1001": car_index = 45
-		"1002": car_index = 3
-		"1003": car_index = 4
-		"1004": car_index = 49
-		"1005": car_index = 8
-		"1111": car_index = 37
-		"1112": car_index = 11
-		"2000": bike_index = 8
-		"2001": bike_index = 14
-		"3000": air_kind = "helicopter"
-		"3001": air_kind = "plane"
+		"2000":
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 8), fleet.call("get_bike_name", 8))
+		"2001":
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 14), fleet.call("get_bike_name", 14))
+		"3000":
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_helicopter", 0), "Helicopter")
+		"3001":
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_aircraft", 0), "Private Jet")
 		_:
 			_phone_status.text = "Invalid Number"
-			return
-	if car_index >= 0:
-		_spawn_procedural_vehicle(fleet, hero, fleet.call("create_car", car_index), fleet.call("get_car_name", car_index))
-	elif bike_index >= 0:
-		_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", bike_index), fleet.call("get_bike_name", bike_index))
-	elif air_kind == "plane":
-		_spawn_procedural_vehicle(fleet, hero, fleet.call("create_aircraft", 0), "Private Jet")
-	elif air_kind == "helicopter":
-		_spawn_procedural_vehicle(fleet, hero, fleet.call("create_helicopter", 0), "Helicopter")
 
 func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label: String) -> void:
 	fleet.add_child(vehicle)
