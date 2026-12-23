@@ -1,0 +1,17 @@
+# Fallback materials for Free Brutalist Automotive 3D Scene v01.obj.
+# Original material file/textures were not included; replace with original creator assets when available.
+newmtl Mat_Wall
+Ka 0.18 0.18 0.18
+Kd 0.42 0.45 0.48
+Ks 0.12 0.12 0.12
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl Mat_Ground
+Ka 0.12 0.12 0.12
+Kd 0.22 0.25 0.27
+Ks 0.05 0.05 0.05
+Ns 12.0
+d 1.0
+illum 2
