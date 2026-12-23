@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/villa_home_assembly.tscn" id="4_villa_home"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_roads.tscn" id="5_city_roads"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_river_bridge.tscn" id="6_river"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_mountains_waterfall.tscn" id="7_mountains"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -15,7 +16,7 @@ ambient_light_color = Color(0.68, 0.75, 0.88, 1)
 ambient_light_energy = 0.8
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(240, 240)
+size = Vector2(360, 360)
 
 [sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
 size = Vector2(240, 240)
@@ -50,6 +51,9 @@ position = Vector3(0, 0, 0)
 position = Vector3(0, 0, 0)
 
 [node name="CityRiverBridge" parent="." instance=ExtResource("6_river")]
+position = Vector3(0, 0, 0)
+
+[node name="CityMountainsWaterfall" parent="." instance=ExtResource("7_mountains")]
 position = Vector3(0, 0, 0)
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
