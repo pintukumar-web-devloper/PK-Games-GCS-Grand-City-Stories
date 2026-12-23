@@ -30,6 +30,7 @@ func build_outer_world() -> void:
 	_build_outer_highways()
 	_build_east_town()
 	_build_dense_town_district()
+	_build_landmarks_and_transport()
 	_build_south_village()
 	_build_village_expansion()
 	_build_farms()
@@ -140,8 +141,44 @@ func _build_dense_town_district() -> void:
 	_town_building("Angel_Valley_Auto_Garage", Vector3(345,0,-205), 2, 20,7,15)
 	_town_building("Angel_Valley_Supermarket", Vector3(345,0,-235), 3, 22,8,16)
 
+func _build_landmarks_and_transport() -> void:
+	# Large exterior-only shopping mall in the east town.
+	_town_building("Angel_Valley_Mega_Mall", Vector3(345,0,-78), 2, 42.0, 15.0, 30.0)
+	_box("Mega_Mall_Glass_Front", Vector3(34.0,7.0,0.22), Vector3(345,6.2,-93.1), _glass)
+	_box("Mega_Mall_Main_Sign", Vector3(20.0,2.0,0.35), Vector3(345,14.0,-93.3), _roof[1])
+	# Train station west of downtown, with platforms, rails and a stationary train.
+	_town_building("Angel_Valley_Railway_Station", Vector3(-160,0,5), 1, 38.0, 9.0, 20.0)
+	_box("Railway_Station_Canopy", Vector3(48.0,0.55,13.0), Vector3(-160,7.0,20.0), _roof[2])
+	for track_x in [-174.0,-166.0]:
+		_box("Railway_Track_Bed", Vector3(3.0,0.25,280.0), Vector3(track_x,0.12,145.0), _rock)
+		_box("Railway_Rail_Left", Vector3(0.16,0.22,280.0), Vector3(track_x-0.85,0.32,145.0), _road_line)
+		_box("Railway_Rail_Right", Vector3(0.16,0.22,280.0), Vector3(track_x+0.85,0.32,145.0), _road_line)
+		for z in range(8,280,4):
+			_box("Railway_Sleeper", Vector3(3.0,0.18,0.42), Vector3(track_x,0.25,float(z)), _roof[0])
+	# A simple static passenger train exterior at the station; no interior access.
+	_solid_box("Station_Train_Carriage_01", Vector3(3.6,3.8,22.0), Vector3(-174,2.3,10), _glass)
+	_solid_box("Station_Train_Carriage_02", Vector3(3.6,3.8,22.0), Vector3(-174,2.3,34), _glass)
+	for z in [1.0,5.0,9.0,13.0,25.0,29.0,33.0,37.0]:
+		_box("Train_Window", Vector3(0.08,1.2,2.2), Vector3(-172.12,3.0,z), _road_line)
+	# Airport on the northern outskirts: runway, taxiway, terminal and control tower.
+	_box("Angel_Valley_Airport_Runway", Vector3(250.0,0.22,26.0), Vector3(0,0.02,292), _road)
+	_box("Airport_Runway_Centre_Line", Vector3(226.0,0.035,0.22), Vector3(0,0.15,292), _road_line)
+	for x in range(-112,113,16):
+		_box("Runway_Threshold_Marking", Vector3(0.8,0.04,7.0), Vector3(float(x),0.16,280), _road_line)
+		_box("Runway_Threshold_Marking", Vector3(0.8,0.04,7.0), Vector3(float(x),0.16,304), _road_line)
+	_box("Airport_Taxiway", Vector3(18.0,0.18,65.0), Vector3(0,0.02,337), _road)
+	_town_building("Angel_Valley_Airport_Terminal", Vector3(0,0,350), 0, 66.0, 13.0, 22.0)
+	_box("Airport_Terminal_Glass", Vector3(54.0,6.0,0.22), Vector3(0,6.0,338.8), _glass)
+	_town_building("Airport_Hangar_West", Vector3(-88,0,345), 2, 34.0, 10.0, 25.0)
+	_town_building("Airport_Hangar_East", Vector3(88,0,345), 1, 34.0, 10.0, 25.0)
+	_solid_box("Airport_Control_Tower_Base", Vector3(10.0,12.0,10.0), Vector3(52,6.0,350), _wall[1])
+	_box("Airport_Control_Tower_Glass", Vector3(11.0,3.0,11.0), Vector3(52,13.5,350), _glass)
+	_box("Airport_Control_Tower_Roof", Vector3(13.0,0.8,13.0), Vector3(52,15.4,350), _roof[0])
+	# Airport access road joins the north perimeter highway.
+	_road_strip("Airport_Access_Road", Vector3(0,0,244), Vector3(9.0,0.16,92.0), false)
+
 func _build_village_expansion() -> void:
-	# 110 more rural homes: 11 columns x 10 rows, with lanes and community services.
+	# 100 more rural homes: 10 columns x 10 rows, with lanes and community services.
 	_road_strip("West_Village_Main_Road", Vector3(-250,0,-175), Vector3(6.5,0.14,150), false)
 	_road_strip("West_Village_Cross_Road", Vector3(-250,0,-175), Vector3(155,0.14,6.5), true)
 	for col in range(10):
