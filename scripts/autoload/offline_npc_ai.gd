@@ -1,0 +1,109 @@
+extends Node
+## GCS offline NPC AI bridge.
+## This is the Godot-side interface only. The Android native runtime/model package
+## must be built and added before live offline inference becomes available.
+
+signal listening_started
+signal listening_stopped
+signal player_transcript_ready(text: String)
+signal npc_reply_ready(character_id: String, text: String)
+signal npc_audio_ready(character_id: String, audio_data: PackedByteArray)
+signal ai_error(message: String)
+
+const NATIVE_SINGLETON := "GCSOfflineAI"
+
+const CHARACTER_PROFILES := {
+	"raju": {
+		"display_name": "राजू",
+		"personality": "गुस्सैल, अक्खड़, जल्दी चिढ़ने वाला, लेकिन काल्पनिक कहानी के भीतर।",
+		"voice_id": "hindi_male_rough_01"
+	},
+	"vikram": {
+		"display_name": "विक्रम",
+		"personality": "शांत, गंभीर, कम बोलने वाला और आत्मविश्वासी।",
+		"voice_id": "hindi_male_deep_01"
+	},
+	"inspector": {
+		"display_name": "इंस्पेक्टर",
+		"personality": "सख्त, स्पष्ट और अनुशासित पुलिस अधिकारी।",
+		"voice_id": "hindi_male_authority_01"
+	},
+	"shopkeeper": {
+		"display_name": "दुकानदार",
+		"personality": "बातूनी, थोड़ा चिड़चिड़ा और मजाकिया।",
+		"voice_id": "hindi_male_casual_01"
+	}
+}
+
+var _native: Object = null
+
+func _ready() -> void:
+	if Engine.has_singleton(NATIVE_SINGLETON):
+		_native = Engine.get_singleton(NATIVE_SINGLETON)
+		_connect_native_signals()
+	else:
+		push_warning("GCS Offline NPC AI native Android plugin is not installed yet.")
+
+func is_ready() -> bool:
+	return _native != null
+
+func get_character_profile(character_id: String) -> Dictionary:
+	return CHARACTER_PROFILES.get(character_id, {
+		"display_name": "नागरिक",
+		"personality": "सामान्य हिंदी में स्वाभाविक बातचीत करने वाला नागरिक।",
+		"voice_id": "hindi_default_01"
+	})
+
+func start_listening(character_id: String) -> bool:
+	if not is_ready():
+		ai_error.emit("ऑफलाइन AI Android plugin अभी जोड़ा नहीं गया है।")
+		return false
+	if not _native.has_method("startListening"):
+		ai_error.emit("Native AI plugin में startListening API उपलब्ध नहीं है।")
+		return false
+	_native.call("startListening", character_id)
+	return true
+
+func stop_listening() -> void:
+	if is_ready() and _native.has_method("stopListening"):
+		_native.call("stopListening")
+
+func speak_text(character_id: String, text: String) -> bool:
+	if not is_ready():
+		ai_error.emit("ऑफलाइन AI Android plugin अभी जोड़ा नहीं गया है।")
+		return false
+	if not _native.has_method("speakText"):
+		ai_error.emit("Native AI plugin में speakText API उपलब्ध नहीं है।")
+		return false
+	_native.call("speakText", character_id, text)
+	return true
+
+func _connect_native_signals() -> void:
+	_connect_if_present("listeningStarted", _on_listening_started)
+	_connect_if_present("listeningStopped", _on_listening_stopped)
+	_connect_if_present("transcriptReady", _on_transcript_ready)
+	_connect_if_present("npcReplyReady", _on_npc_reply_ready)
+	_connect_if_present("npcAudioReady", _on_npc_audio_ready)
+	_connect_if_present("aiError", _on_ai_error)
+
+func _connect_if_present(signal_name: String, callback: Callable) -> void:
+	if _native.has_signal(signal_name) and not _native.is_connected(signal_name, callback):
+		_native.connect(signal_name, callback)
+
+func _on_listening_started() -> void:
+	listening_started.emit()
+
+func _on_listening_stopped() -> void:
+	listening_stopped.emit()
+
+func _on_transcript_ready(text: String) -> void:
+	player_transcript_ready.emit(text)
+
+func _on_npc_reply_ready(character_id: String, text: String) -> void:
+	npc_reply_ready.emit(character_id, text)
+
+func _on_npc_audio_ready(character_id: String, audio_data: PackedByteArray) -> void:
+	npc_audio_ready.emit(character_id, audio_data)
+
+func _on_ai_error(message: String) -> void:
+	ai_error.emit(message)
