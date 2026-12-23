@@ -1,0 +1,230 @@
+extends Node3D
+## Angel Valley outer-world expansion: town, village, farms, forest, lake,
+## hills and connecting highways. All buildings here are exterior-only.
+## Hero gameplay remains inside the existing villa compound.
+
+@export var build_on_ready := true
+
+var _ground: StandardMaterial3D
+var _road: StandardMaterial3D
+var _road_line: StandardMaterial3D
+var _grass: StandardMaterial3D
+var _field_a: StandardMaterial3D
+var _field_b: StandardMaterial3D
+var _wall: Array[StandardMaterial3D] = []
+var _roof: Array[StandardMaterial3D] = []
+var _glass: StandardMaterial3D
+var _rock: StandardMaterial3D
+var _water: StandardMaterial3D
+var _trunk: StandardMaterial3D
+var _leaf: Array[StandardMaterial3D] = []
+
+func _ready() -> void:
+	if build_on_ready:
+		build_outer_world()
+
+func build_outer_world() -> void:
+	for child in get_children():
+		child.queue_free()
+	_make_materials()
+	_build_outer_highways()
+	_build_east_town()
+	_build_south_village()
+	_build_farms()
+	_build_forest()
+	_build_lake_and_hills()
+
+func _make_materials() -> void:
+	_ground = _mat(Color(0.20, 0.29, 0.16), 0.0, 1.0)
+	_road = _mat(Color(0.065, 0.075, 0.082), 0.0, 0.94)
+	_road_line = _mat(Color(0.92, 0.84, 0.60), 0.0, 0.8)
+	_grass = _mat(Color(0.18, 0.34, 0.15), 0.0, 1.0)
+	_field_a = _mat(Color(0.38, 0.43, 0.17), 0.0, 1.0)
+	_field_b = _mat(Color(0.49, 0.40, 0.18), 0.0, 1.0)
+	_glass = _mat(Color(0.035, 0.15, 0.20), 0.35, 0.22)
+	_rock = _mat(Color(0.27, 0.30, 0.29), 0.0, 0.98)
+	_water = StandardMaterial3D.new()
+	_water.albedo_color = Color(0.035, 0.27, 0.39, 0.86)
+	_water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_water.roughness = 0.14
+	_water.metallic = 0.12
+	_water.emission_enabled = true
+	_water.emission = Color(0.01, 0.07, 0.11)
+	_trunk = _mat(Color(0.25, 0.14, 0.075), 0.0, 1.0)
+	_wall.clear()
+	for c in [Color(0.72,0.65,0.52), Color(0.60,0.66,0.64), Color(0.78,0.72,0.61), Color(0.54,0.59,0.57)]:
+		_wall.append(_mat(c, 0.0, 0.82))
+	_roof.clear()
+	for c in [Color(0.16,0.18,0.19), Color(0.34,0.18,0.12), Color(0.23,0.25,0.25)]:
+		_roof.append(_mat(c, 0.0, 0.82))
+	_leaf.clear()
+	for c in [Color(0.10,0.25,0.11), Color(0.16,0.34,0.14), Color(0.22,0.31,0.12)]:
+		_leaf.append(_mat(c, 0.0, 0.98))
+
+func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _build_outer_highways() -> void:
+	# Wide perimeter connectors extend the existing city into outer districts.
+	_road_strip("West_Outer_Highway", Vector3(-218,0,-12), Vector3(9,0.18,390), false)
+	_road_strip("East_Outer_Highway", Vector3(218,0,-12), Vector3(9,0.18,390), false)
+	_road_strip("South_Outer_Highway", Vector3(0,0,-188), Vector3(450,0.18,9), true)
+	_road_strip("North_Outer_Connector", Vector3(0,0,188), Vector3(450,0.18,9), true)
+	for x in [-218.0, 218.0]:
+		for z in range(-190, 190, 18):
+			_box("Highway_Centre_Dash", Vector3(0.18,0.03,5.0), Vector3(x,0.12,float(z)), _road_line)
+	for z in [-188.0, 188.0]:
+		for x in range(-210, 211, 18):
+			_box("Highway_Centre_Dash", Vector3(5.0,0.03,0.18), Vector3(float(x),0.12,z), _road_line)
+
+func _build_east_town() -> void:
+	# Small town east of the main city: civic buildings, apartments and shops.
+	var centers := [Vector3(254,0,-70), Vector3(286,0,-70), Vector3(254,0,-34), Vector3(286,0,-34),
+		Vector3(254,0,4), Vector3(286,0,4), Vector3(254,0,42), Vector3(286,0,42)]
+	for i in range(centers.size()):
+		_town_building("East_Town_Building_%02d" % i, centers[i], i)
+	_road_strip("East_Town_Main_Street", Vector3(270,0,-12), Vector3(8,0.16,130), false)
+	_road_strip("East_Town_Cross_Street", Vector3(270,0,22), Vector3(82,0.16,8), true)
+	_town_building("Town_Clinic", Vector3(238,0,76), 1, 18.0, 10.0, 8.0)
+	_town_building("Town_School", Vector3(296,0,76), 2, 22.0, 9.0, 12.0)
+	_town_building("Town_Market_Hall", Vector3(270,0,-112), 3, 28.0, 11.0, 15.0)
+
+func _town_building(label: String, p: Vector3, idx: int, w: float = 15.0, h: float = 9.0, d: float = 13.0) -> void:
+	_box(label + "_Body", Vector3(w,h,d), p + Vector3(0,h*0.5,0), _wall[idx % _wall.size()])
+	_box(label + "_Roof", Vector3(w+0.8,0.55,d+0.8), p + Vector3(0,h+0.28,0), _roof[idx % _roof.size()])
+	for floor_y in [2.4, 6.2]:
+		if floor_y < h:
+			for side in [-1.0,1.0]:
+				_box(label + "_Window", Vector3(2.0,1.5,0.12), p + Vector3(side*w*0.27,floor_y,-d*0.5-0.07), _glass)
+	_box(label + "_Entrance", Vector3(1.5,2.6,0.14), p + Vector3(0,1.3,-d*0.5-0.08), _roof[0])
+
+func _build_south_village() -> void:
+	# Rural village with varied single-storey homes and a central lane.
+	_road_strip("Village_Main_Lane", Vector3(0,0,-252), Vector3(330,0.14,6.5), true)
+	for i in range(18):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var x := -145.0 + float(i) * 16.0
+		var z := -252.0 + side * (15.0 + float(i % 3) * 5.0)
+		_village_house("Village_House_%02d" % i, Vector3(x,0,z), i)
+		if i % 3 == 0:
+			_tree(Vector3(x+6.0,0,z+side*7.0), 1.2 + float(i%2)*0.2)
+	_town_building("Village_Community_Hall", Vector3(-8,0,-296), 0, 24, 7, 15)
+	_town_building("Village_Health_Post", Vector3(32,0,-296), 1, 15, 6, 12)
+
+func _village_house(label: String, p: Vector3, i: int) -> void:
+	var w := 8.0 + float(i % 3) * 1.8
+	var d := 7.0 + float(i % 2) * 1.5
+	var h := 3.8 + float(i % 3) * 0.35
+	_box(label + "_Walls", Vector3(w,h,d), p+Vector3(0,h*0.5,0), _wall[i%_wall.size()])
+	_box(label + "_Roof", Vector3(w+1.2,0.55,d+1.2), p+Vector3(0,h+0.25,0), _roof[i%_roof.size()])
+	_box(label + "_Door", Vector3(1.1,2.2,0.12), p+Vector3(0,1.1,-d*0.5-0.08), _roof[0])
+	_box(label + "_Window", Vector3(1.5,1.1,0.12), p+Vector3(w*0.28,2.1,-d*0.5-0.08), _glass)
+
+func _build_farms() -> void:
+	# Large field plots, crop rows, barns and connecting dirt tracks.
+	for i in range(6):
+		var x := -170.0 + float(i%3)*118.0
+		var z := -330.0 + float(i/3)*48.0
+		var field_mat := _field_a if i%2==0 else _field_b
+		_box("Farm_Field_%02d" % i, Vector3(92,0.12,38), Vector3(x,-0.01,z), field_mat)
+		for row in range(9):
+			_box("Crop_Row", Vector3(84,0.08,0.22), Vector3(x,0.08,z-16.0+float(row)*4.0), _grass)
+		_town_building("Farm_Barn_%02d" % i, Vector3(x+42,0,z+1), i, 13, 6, 11)
+	_road_strip("Farm_Dirt_Track", Vector3(0,0,-308), Vector3(390,0.14,5), true)
+
+func _build_forest() -> void:
+	# Mixed woodland belts create a natural transition around the town and lake.
+	for i in range(72):
+		var x := -315.0 + float((i*47)%620)
+		var z := 110.0 + float((i*29)%75)
+		_tree(Vector3(x,0,z), 1.0 + float(i%4)*0.18)
+	for i in range(48):
+		var x := -315.0 + float((i*61)%620)
+		var z := -145.0 - float((i*23)%55)
+		_tree(Vector3(x,0,z), 1.0 + float(i%3)*0.22)
+
+func _build_lake_and_hills() -> void:
+	# A separate scenic lake and rolling hill silhouettes on the western edge.
+	var lake := CylinderMesh.new()
+	lake.top_radius = 31.0
+	lake.bottom_radius = 31.0
+	lake.height = 0.35
+	var lake_node := MeshInstance3D.new()
+	lake_node.name = "West_Lake_Water"
+	lake_node.mesh = lake
+	lake_node.material_override = _water
+	lake_node.position = Vector3(-275,0.0,48)
+	add_child(lake_node)
+	for i in range(12):
+		var angle := float(i) * TAU / 12.0
+		var p := Vector3(-275 + cos(angle)*35.0, 0, 48 + sin(angle)*35.0)
+		_tree(p, 1.1 + float(i%3)*0.2)
+	for i in range(9):
+		var x := -320.0 + float(i)*78.0
+		var hill := SphereMesh.new()
+		hill.radius = 25.0 + float(i%3)*4.0
+		hill.height = 42.0 + float(i%3)*6.0
+		var node := MeshInstance3D.new()
+		node.name = "Outer_Hill_%02d" % i
+		node.mesh = hill
+		node.material_override = _rock
+		node.scale = Vector3(1.5,0.9,1.1)
+		node.position = Vector3(x,7.0,235.0 + float(i%2)*28.0)
+		add_child(node)
+
+func _road_strip(label: String, p: Vector3, size: Vector3, horizontal: bool) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = p
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = _road
+	body.add_child(visual)
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	if horizontal:
+		for x in range(-int(size.x*0.45), int(size.x*0.45), 12):
+			_box(label+"_Dash", Vector3(4.0,0.025,0.15), p+Vector3(float(x),size.y*0.5+0.02,0), _road_line)
+	else:
+		for z in range(-int(size.z*0.45), int(size.z*0.45), 12):
+			_box(label+"_Dash", Vector3(0.15,0.025,4.0), p+Vector3(0,size.y*0.5+0.02,float(z)), _road_line)
+
+func _tree(p: Vector3, scale_factor: float) -> void:
+	var stem := CylinderMesh.new()
+	stem.top_radius = 0.16*scale_factor
+	stem.bottom_radius = 0.28*scale_factor
+	stem.height = 3.0*scale_factor
+	var trunk_node := MeshInstance3D.new()
+	trunk_node.mesh = stem
+	trunk_node.material_override = _trunk
+	trunk_node.position = p+Vector3(0,1.5*scale_factor,0)
+	add_child(trunk_node)
+	var crown := SphereMesh.new()
+	crown.radius = 1.55*scale_factor
+	crown.height = 3.0*scale_factor
+	var leaves := MeshInstance3D.new()
+	leaves.mesh = crown
+	leaves.material_override = _leaf[int(abs(p.x+p.z))%_leaf.size()]
+	leaves.position = p+Vector3(0,3.5*scale_factor,0)
+	add_child(leaves)
+
+func _box(label: String, size: Vector3, p: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	add_child(node)
+	return node
