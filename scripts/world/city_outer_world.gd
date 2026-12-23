@@ -546,11 +546,7 @@ func _build_super_region_expansion() -> void:
 		_box("Great_River_Water_Segment", Vector3(58.0,0.24,122.0), Vector3(360.0,-0.04,z), river_mat)
 		_box("River_West_Bank", Vector3(3.0,0.7,122.0), Vector3(329.0,0.25,z), _rock)
 		_box("River_East_Bank", Vector3(3.0,0.7,122.0), Vector3(391.0,0.25,z), _rock)
-	# Road bridges cross the river at several points.
-	for z in [-660.0,-540.0,-420.0,-300.0,-180.0,-60.0,60.0,180.0,300.0,420.0,540.0,660.0]:
-		_road_strip("Great_River_Bridge", Vector3(360,0.45,z), Vector3(300.0,0.35,18.0), true)
-		for side in [-1.0,1.0]:
-			_box("Bridge_Railing", Vector3(300.0,1.0,0.45), Vector3(360,1.15,z+side*8.0), _wall[1])
+	# The twelve connected crossings are built in _build_second_city_and_bridges().
 	# Coastal bay, marina piers and small decorative boats.
 	var bay := CylinderMesh.new()
 	bay.top_radius = 112.0
