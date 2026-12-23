@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## GCS Angel Valley map: minimap HUD plus full-screen district overview.
-@export var world_extent := 900.0
+@export var world_extent := 1400.0
 var hero: Node3D
 var expanded := false
 var panel: Control
