@@ -13,11 +13,20 @@ var _pants_materials: Array[StandardMaterial3D] = []
 var _shoe_material: StandardMaterial3D
 var _hair_material: StandardMaterial3D
 var _time := 0.0
+var _model_walkers: Array[Dictionary] = []
+const NPC_MODEL_PATHS := [
+	"res://blonde-man.glb",
+	"res://businessman-with-briefcase.glb",
+	"res://chinese-man-in-casual-clothes.glb",
+	"res://indian-businessman-in-suit.glb",
+	"res://a-pose-male-character.glb"
+]
 
 func _ready() -> void:
 	_make_materials()
 	_make_routes()
 	_spawn_crowd()
+	_spawn_model_citizens()
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -45,6 +54,7 @@ func _process(delta: float) -> void:
 		(data.left_arm as Node3D).rotation.x = -swing * 0.75
 		(data.right_arm as Node3D).rotation.x = swing * 0.75
 		(data.body as Node3D).position.y = 0.03 + abs(sin(phase * 2.0)) * 0.035
+	_process_model_citizens(delta)
 
 func _make_materials() -> void:
 	for c in [Color(0.66,0.43,0.29), Color(0.82,0.61,0.43), Color(0.48,0.30,0.20), Color(0.91,0.72,0.55)]:
@@ -125,3 +135,50 @@ func _limb(parent: Node3D, label: String, pivot: Vector3, size: Vector3, materia
 	parent.add_child(limb)
 	_box_part(limb, "Segment", size, Vector3(0,-size.y*0.5,0), material)
 	return limb
+
+
+func _spawn_model_citizens() -> void:
+	# Reuse the five uploaded character models as distinct everyday citizens.
+	# Several instances of each model are spread across separate sidewalk routes.
+	for model_index in range(NPC_MODEL_PATHS.size()):
+		var packed := load(NPC_MODEL_PATHS[model_index]) as PackedScene
+		if packed == null:
+			push_warning("NPC model could not be loaded: " + NPC_MODEL_PATHS[model_index])
+			continue
+		for copy_index in range(4):
+			var route_index := (model_index * 4 + copy_index) % _routes.size()
+			var route: Array = _routes[route_index]
+			var start_index := (model_index + copy_index * 2) % route.size()
+			var root := Node3D.new()
+			root.name = "City_Citizen_%02d_%02d" % [model_index + 1, copy_index + 1]
+			root.position = route[start_index] + Vector3(0.0, 0.0, float(copy_index % 2) * 1.4)
+			var model := packed.instantiate()
+			model.name = "Character_Model"
+			root.add_child(model)
+			model.position = Vector3.ZERO
+			add_child(root)
+			_model_walkers.append({
+				"root": root,
+				"route": route,
+				"target": (start_index + 1) % route.size(),
+				"speed": 1.05 + float((model_index + copy_index) % 4) * 0.16
+			})
+
+func _process_model_citizens(delta: float) -> void:
+	for data in _model_walkers:
+		var root: Node3D = data.root
+		var route: Array = data.route
+		var target_index: int = data.target
+		var target: Vector3 = route[target_index]
+		var direction := target - root.position
+		direction.y = 0.0
+		if direction.length() < 0.9:
+			target_index = (target_index + 1) % route.size()
+			data.target = target_index
+			target = route[target_index]
+			direction = target - root.position
+			direction.y = 0.0
+		if direction.length() > 0.01:
+			var heading := direction.normalized()
+			root.position += heading * float(data.speed) * delta
+			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 3.5)
