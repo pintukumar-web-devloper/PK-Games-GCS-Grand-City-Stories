@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/city_vehicle_fleet.gd" id="1_vehicle_fleet"]
+
+[node name="CityVehicleFleet" type="Node3D"]
+script = ExtResource("1_vehicle_fleet")
+traffic_cars = 14
+traffic_bikes = 6
+parked_cars = 8
+aircraft_count = 2
+helicopter_count = 2
+traffic_speed = 7.0
