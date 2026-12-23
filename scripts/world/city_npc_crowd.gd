@@ -56,8 +56,6 @@ func _process(delta: float) -> void:
 		(data.body as Node3D).position.y = 0.03 + abs(sin(phase * 2.0)) * 0.035
 	_process_model_citizens(delta)
 
-	_process_model_citizens(delta)
-
 func _make_materials() -> void:
 	for c in [Color(0.66,0.43,0.29), Color(0.82,0.61,0.43), Color(0.48,0.30,0.20), Color(0.91,0.72,0.55)]:
 		_skin_materials.append(_mat(c))
