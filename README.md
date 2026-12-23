@@ -4,38 +4,46 @@
 **City:** Angel Valley  
 **Tagline:** The City Never Sleeps
 
-GCS is an original Android open-world game project built with Godot 4.x. The project targets landscape 16:9 and uses the Compatibility renderer as its initial mobile baseline.
+GCS is an original Android open-world game project built with Godot 4.3. The target is landscape 16:9 with the Compatibility renderer as the mobile baseline.
 
-## Current milestone: opening flow
+## Connected project flow
 
-The repository now contains the connected first-screen flow:
 1. PK Games opening splash.
-2. Angel Valley sunrise intro loading screen.
-3. Angel Valley city-view main menu.
-4. Four mission preview entries.
-5. Settings for movement joystick style, vehicle steering style, and graphics preset.
-6. Separate in-car city loading presentation after Play.
-7. A clearly marked temporary world presentation screen.
+2. Angel Valley sunrise intro/loading.
+3. Main menu with Play, Missions and Settings.
+4. City loading presentation.
+5. `scenes/world/world_root.tscn` loads the current 3D world foundation.
 
-The loading bars in this milestone are presentation progress indicators. They do not represent streamed 3D city assets yet. The mission entries are previews, not playable missions. The world screen is a placeholder until the Angel Valley 3D environment is built.
+## Current 3D world foundation
+
+The world scene currently assembles:
+- Hero character scene and mobile third-person controller.
+- Imported Hero Idle, Walk, Run and Punch animation GLBs (Punch is stored but not yet wired to a gameplay action).
+- Existing villa exterior/interior assets and procedural courtyard.
+- Procedural road network, river corridor, bridges, mountain range and waterfall.
+- Downtown exterior buildings and a new outer residential/commercial district.
+- Collision for major downtown building shells, suburban building shells and bridge decks/approaches.
+
+The procedural city buildings are a **visual blockout foundation**, not GTA V-level photorealistic assets. Higher-quality building meshes, PBR textures, terrain materials, traffic, NPCs, enterable interiors and gameplay systems remain future work. Existing car GLBs are preserved in `assets/vehicles/cars/`; they are not yet integrated into a vehicle driving system.
 
 ## Open in Godot
 
 1. Download the repository ZIP from GitHub.
 2. Extract it.
-3. In Godot, import the folder containing `project.godot`.
-4. Run the project.
+3. Open the folder containing `project.godot` in Godot 4.3.
+4. Let Godot import the GLB assets, then run the project.
 
 ## Project structure
 
-- `assets/characters/hero/` — current user-provided hero model.
-- `assets/ui/backgrounds/` — original SVG backgrounds for sunrise, city menu, and in-car loading.
-- `assets/ui/branding/` — PK Games logo artwork.
-- `scenes/` — boot, loading, menu, player, and world scenes.
-- `scripts/` — autoloads, UI flow, player, and world scripts.
-- `docs/` — architecture, roadmap, and 3D asset handoff notes.
+- `assets/characters/hero/` — current Hero model.
+- `assets/animations/hero/` — Hero animation GLBs.
+- `assets/vehicles/cars/` — existing car GLBs.
+- `assets/ui/` — opening-flow backgrounds and PK Games logo.
+- `scenes/` — boot, loading, menu, player and world scenes.
+- `scripts/` — autoloads, UI, player and procedural world systems.
+- `docs/` — architecture, roadmap, asset handoff and audit notes.
 - `ASSET_MANIFEST.md` — asset provenance and license tracking.
 
-## Honest status
+## Verification status
 
-This milestone is a visual/navigation foundation, not the finished game. The 3D city, player gameplay, traffic, NPCs, vehicles, and playable missions are future milestones. Android device testing is still required before calling this milestone verified on hardware.
+Repository paths and scene assembly have been reviewed and the malformed Downtown scene text file was corrected. This work has **not** been run through the Godot editor or on an Android device in this session, so runtime/import correctness and performance still need a Godot validation pass.
