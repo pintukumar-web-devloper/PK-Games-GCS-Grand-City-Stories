@@ -32,3 +32,16 @@ Every external or user-created asset must be recorded here before it is integrat
 8. Import into the integrated Godot project and verify on the target device before marking complete.
 
 Do not mark an asset as release-ready until its source/license and import checks are recorded.
+
+
+## Latest vehicle source checks — 2026-12-23
+
+| Asset | Current finding | Action |
+|---|---|---|
+| `r8.obj` + `r8.mtl` | The OBJ declares `mtllib r8.mtl`; that companion file was missing. | Added a fallback `r8.mtl` with neutral material-slot definitions. Original textures are still missing, so appearance is approximate. OBJ import and scale remain unverified. |
+| `Free+Brutalist+Automotive+3D+Scene+v01.obj` | This is a multi-object environment/automotive scene OBJ, not a single drivable car. It declares a companion MTL filename that is not present. | Kept as source-only; not added to the Cars phone menu. |
+| `Fortuner.mtl` | Material file only; no matching Fortuner OBJ is present at repository root. | Kept; cannot create a vehicle by itself. |
+| `glk.mtl` | Material file only; no matching GLK OBJ is present at repository root. | Kept; cannot create a vehicle by itself. |
+| `Mercedes_Benz_GLS_580.glb`, `black-car.glb`, `luxury-limousine.glb`, `gt-race-car.glb`, `supercar.glb` | All five direct GLB uploads are already listed in `scripts/player/mobile_hud.gd` under `IMPORTED_CARS`. | No duplicate entries added. They are spawnable from the phone menu, subject to Godot import and device testing. |
+
+The archive uploads (`68-transportation-001 (1).zip`, `Obj.zip`, `textures.rar`) remain source-only because their binary contents could not be extracted/inspected in this GitHub text operation. Gangster/thug-labelled archives were not opened or integrated. Nothing was deleted because the contents and dependencies of the archives have not been verified.
