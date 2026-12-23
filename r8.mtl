@@ -1,0 +1,162 @@
+# Fallback materials for r8.obj; original r8.mtl/textures were not included in the upload.
+# Neutral approximations keep material slots resolvable; replace with the creator's original MTL/textures when available.
+
+newmtl Paint Matte Black #1
+Ka 0.2 0.2 0.2
+Kd 0.035 0.038 0.042
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Paint Gloss Red #2
+Ka 0.2 0.2 0.2
+Kd 0.55 0.025 0.02
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Tire #1
+Ka 0.2 0.2 0.2
+Kd 0.018 0.018 0.02
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Steel Textured #1
+Ka 0.2 0.2 0.2
+Kd 0.28 0.30 0.32
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Paint Metallic Orange peel Cool Grey #1
+Ka 0.2 0.2 0.2
+Kd 0.42 0.44 0.46
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl interior roof
+Ka 0.2 0.2 0.2
+Kd 0.10 0.09 0.08
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Paint Gloss Black #2
+Ka 0.2 0.2 0.2
+Kd 0.025 0.025 0.03
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Carbon Fiber Gloss 5mm #3
+Ka 0.2 0.2 0.2
+Kd 0.025 0.03 0.035
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Soft Rough Black #1
+Ka 0.2 0.2 0.2
+Kd 0.045 0.045 0.045
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Cloth Beige #1
+Ka 0.2 0.2 0.2
+Kd 0.55 0.43 0.30
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Glass Basic White #2
+Ka 0.2 0.2 0.2
+Kd 0.60 0.78 0.85
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Steel Rough Scratched #1
+Ka 0.2 0.2 0.2
+Kd 0.22 0.23 0.24
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Emissive Cool #1
+Ka 0.2 0.2 0.2
+Kd 0.12 0.55 0.95
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Emissive Warm #3
+Ka 0.2 0.2 0.2
+Kd 0.95 0.48 0.08
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Paint Metallic Cool Grey #1
+Ka 0.2 0.2 0.2
+Kd 0.34 0.36 0.38
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl logo red
+Ka 0.2 0.2 0.2
+Kd 0.75 0.025 0.02
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Metal Rough Black 10mm Circular Mesh #1
+Ka 0.2 0.2 0.2
+Kd 0.08 0.08 0.09
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Aluminium 1
+Ka 0.2 0.2 0.2
+Kd 0.65 0.67 0.68
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Aluminum 2
+Ka 0.2 0.2 0.2
+Kd 0.55 0.57 0.59
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Default 150:150:150
+Ka 0.2 0.2 0.2
+Kd 0.59 0.59 0.59
+Ks 0.25 0.25 0.25
+Ns 80.0
+d 1.0
+illum 2
