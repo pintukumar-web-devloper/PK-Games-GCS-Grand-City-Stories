@@ -38,3 +38,27 @@
 4. Test collisions around the villa, downtown buildings and bridge approaches.
 5. Inspect the new suburb placement and bridge height transitions.
 6. Profile on Android before increasing environment density or shadow quality.
+
+
+## Follow-up audit after the latest user asset upload
+
+### New root-level uploads observed
+- `68-transportation-001 (1).zip` — 4.67 MB source archive; contents not inspectable through the current GitHub text-file interface.
+- `Gangster_0105_obj.zip` — 16.82 MB archive; not integrated.
+- `Obj.zip` — 3.36 MB source archive; contents not inspectable here.
+- `textures.rar` — 25.99 KB texture archive; contents not inspectable here.
+- `thug_usd.zip` — 128.7 KB archive; not integrated.
+- `Free+Brutalist+Automotive+3D+Scene+v01.obj` — 33.2 KB OBJ text file. It references a companion MTL filename that is not present at the repository root under that exact name, so material resolution is currently incomplete.
+- `Fortuner.mtl` and `glk.mtl` — material definition files only. No matching Fortuner OBJ or glk OBJ file is present at the repository root, so these MTL files alone cannot create a vehicle.
+- `r8.obj` — 17.49 MB OBJ; companion material/texture relationship has not yet been verified.
+
+### Safe integration and cleanup decision
+- No newly uploaded archive was deleted: archive contents and dependencies could not be inspected from the available GitHub interface, so deleting them would risk removing the only copy of useful source meshes or textures.
+- No archive was converted to GLB in this pass. GitHub text-file access does not expose the binary archive contents needed for extraction and conversion, and no Blender/Godot conversion runtime was available in this GitHub operation.
+- The five previously uploaded citizen GLBs remain referenced by `scripts/world/city_npc_crowd.gd`.
+- Fixed a confirmed code issue: removed a duplicate call to `_process_model_citizens(delta)` in the NPC crowd update loop. This avoids advancing the imported citizen models twice per frame.
+- The uploaded car GLBs remain present, but the current vehicle fleet still creates its traffic and catalogue vehicles procedurally. Their presence in the repository does not mean they are wired into driving gameplay.
+
+### Validation status
+- Repository tree and key scene/script references were inspected.
+- Godot import, scene parsing, visual model scale/orientation, materials, animations, and Android runtime were not executed or verified. Do not treat this audit as a successful game build.
