@@ -1,0 +1,127 @@
+extends Node3D
+## Ambient pedestrian crowd for Angel Valley. NPCs stay on sidewalk corridors.
+## Visual-only crowd: no collision bodies, so they do not obstruct the hero or traffic.
+
+@export_range(8, 48, 1) var pedestrian_count := 28
+@export var walking_speed := 1.25
+
+var _routes: Array = []
+var _walkers: Array[Dictionary] = []
+var _skin_materials: Array[StandardMaterial3D] = []
+var _shirt_materials: Array[StandardMaterial3D] = []
+var _pants_materials: Array[StandardMaterial3D] = []
+var _shoe_material: StandardMaterial3D
+var _hair_material: StandardMaterial3D
+var _time := 0.0
+
+func _ready() -> void:
+	_make_materials()
+	_make_routes()
+	_spawn_crowd()
+
+func _process(delta: float) -> void:
+	_time += delta
+	for data in _walkers:
+		var root: Node3D = data.root
+		var route: Array = data.route
+		var target_index: int = data.target
+		var target: Vector3 = route[target_index]
+		var direction := target - root.position
+		direction.y = 0.0
+		if direction.length() < 0.7:
+			target_index = (target_index + 1) % route.size()
+			data.target = target_index
+			target = route[target_index]
+			direction = target - root.position
+			direction.y = 0.0
+		if direction.length() > 0.01:
+			var heading := direction.normalized()
+			root.position += heading * walking_speed * float(data.speed_scale) * delta
+			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 5.0)
+		var phase: float = _time * 7.0 * float(data.speed_scale) + float(data.phase)
+		var swing := sin(phase) * 0.48
+		(data.left_leg as Node3D).rotation.x = swing
+		(data.right_leg as Node3D).rotation.x = -swing
+		(data.left_arm as Node3D).rotation.x = -swing * 0.75
+		(data.right_arm as Node3D).rotation.x = swing * 0.75
+		(data.body as Node3D).position.y = 0.03 + abs(sin(phase * 2.0)) * 0.035
+
+func _make_materials() -> void:
+	for c in [Color(0.66,0.43,0.29), Color(0.82,0.61,0.43), Color(0.48,0.30,0.20), Color(0.91,0.72,0.55)]:
+		_skin_materials.append(_mat(c))
+	for c in [Color(0.10,0.24,0.55), Color(0.65,0.16,0.12), Color(0.12,0.39,0.27), Color(0.72,0.48,0.12), Color(0.30,0.20,0.43), Color(0.72,0.72,0.68), Color(0.08,0.09,0.12)]:
+		_shirt_materials.append(_mat(c))
+	for c in [Color(0.10,0.12,0.18), Color(0.20,0.23,0.28), Color(0.36,0.25,0.17), Color(0.08,0.20,0.25)]:
+		_pants_materials.append(_mat(c))
+	_shoe_material = _mat(Color(0.045,0.045,0.05))
+	_hair_material = _mat(Color(0.055,0.045,0.035))
+
+func _mat(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.86
+	return m
+
+func _make_routes() -> void:
+	# Sidewalk-side lanes alongside central boulevard and the outer town avenues.
+	for x in [-88.0, -80.0, 80.0, 88.0, 116.0, 124.0, 166.0, 174.0, 216.0, 224.0, 266.0, 274.0, 316.0, 324.0]:
+		_routes.append([Vector3(x,0.12,-158), Vector3(x,0.12,-80), Vector3(x,0.12,0), Vector3(x,0.12,80), Vector3(x,0.12,158)])
+	# Cross-sidewalk routes around shopping and civic blocks.
+	for z in [-112.0, -62.0, 28.0, 68.0, 112.0]:
+		_routes.append([Vector3(-76,0.12,z), Vector3(-25,0.12,z), Vector3(25,0.12,z), Vector3(76,0.12,z)])
+
+func _spawn_crowd() -> void:
+	for i in range(pedestrian_count):
+		var route: Array = _routes[i % _routes.size()]
+		var start_index := int(i / _routes.size()) % route.size()
+		var root := Node3D.new()
+		root.name = "Pedestrian_%02d" % (i + 1)
+		root.position = route[start_index] + Vector3(0,0,float(i % 3) * 1.1)
+		add_child(root)
+		var skin: StandardMaterial3D = _skin_materials[i % _skin_materials.size()]
+		var shirt: StandardMaterial3D = _shirt_materials[i % _shirt_materials.size()]
+		var pants: StandardMaterial3D = _pants_materials[i % _pants_materials.size()]
+		var rig := Node3D.new()
+		rig.name = "Animated_Body"
+		root.add_child(rig)
+		var torso := _box_part(rig, "Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
+		var head := _sphere_part(rig, "Head", 0.19, Vector3(0,1.72,0), skin)
+		_box_part(rig, "Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
+		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
+		var right_leg := _limb(rig, "Right_Leg", Vector3(0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
+		_box_part(left_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
+		_box_part(right_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
+		var left_arm := _limb(rig, "Left_Arm", Vector3(-0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
+		var right_arm := _limb(rig, "Right_Arm", Vector3(0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
+		_walkers.append({"root":root, "route":route, "target":(start_index+1)%route.size(), "left_leg":left_leg, "right_leg":right_leg, "left_arm":left_arm, "right_arm":right_arm, "body":rig, "speed_scale":0.82 + float(i%5)*0.09, "phase":float(i)*0.9})
+
+func _box_part(parent: Node3D, label: String, size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = pos
+	parent.add_child(node)
+	return node
+
+func _sphere_part(parent: Node3D, label: String, radius: float, pos: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = pos
+	parent.add_child(node)
+	return node
+
+func _limb(parent: Node3D, label: String, pivot: Vector3, size: Vector3, material: Material) -> Node3D:
+	var limb := Node3D.new()
+	limb.name = label
+	limb.position = pivot
+	parent.add_child(limb)
+	_box_part(limb, "Segment", size, Vector3(0,-size.y*0.5,0), material)
+	return limb
