@@ -1,0 +1,283 @@
+extends Node3D
+## Procedural vehicle catalogue and ambient traffic for Angel Valley.
+## 60 car variants, 20 motorcycle variants, 3 aircraft and 3 helicopters.
+## Models are original low-poly procedural meshes; traffic is visual-only.
+
+@export var traffic_cars := 14
+@export var traffic_bikes := 6
+@export var parked_cars := 8
+@export var aircraft_count := 2
+@export var helicopter_count := 2
+@export var traffic_speed := 7.0
+
+var _palette: Array[StandardMaterial3D] = []
+var _glass: StandardMaterial3D
+var _rubber: StandardMaterial3D
+var _metal: StandardMaterial3D
+var _lamp: StandardMaterial3D
+var _traffic: Array[Dictionary] = []
+var _air: Array[Dictionary] = []
+var _clock := 0.0
+
+const CAR_NAMES := [
+	"Compact Hatchback","Family Hatchback","City Sedan","Executive Sedan","Luxury Sedan",
+	"Sport Sedan","Grand Tourer","Muscle Coupe","Supercar","Hypercar",
+	"Offroad SUV","Luxury SUV","Family SUV","Compact SUV","Pickup Truck",
+	"Double Cab Pickup","Delivery Van","Passenger Van","Minivan","Taxi Sedan",
+	"Police Sedan","Police SUV","Fire Response SUV","Ambulance Van","City Service Van",
+	"Electric Hatchback","Electric Sedan","Electric SUV","Classic Coupe","Retro Sedan",
+	"Convertible","Roadster","Track Coupe","Rally Hatchback","Rally Sedan",
+	"Racing Coupe","Armoured Utility","Airport Shuttle","City Mini Bus","Touring Van",
+	"Premium Crossover","Sport Crossover","Long Wheelbase Sedan","Estate Wagon","Compact Wagon",
+	"Offroad 4x4","Desert SUV","Urban Utility","Luxury Coupe","Grand Limousine",
+	"Performance SUV","Electric Coupe","Electric Pickup","Vintage Muscle","Modern Muscle",
+	"Compact Taxi","Premium Taxi","Police Interceptor","Rescue Utility","Concept GT"
+]
+const BIKE_NAMES := [
+	"Commuter 100","Commuter 125","Street 150","Street 200","Sport 250",
+	"Sport 300","Naked 400","Naked 650","Superbike 1000","Touring Bike",
+	"Adventure Bike","Dual Sport","Cruiser","Classic Roadster","Cafe Racer",
+	"Electric Scooter","City Scooter","Delivery Scooter","Police Motorcycle","Track Motorcycle"
+]
+
+func _ready() -> void:
+	_make_materials()
+	_spawn_traffic()
+	_spawn_parked_cars()
+	_spawn_aircraft()
+	_spawn_helicopters()
+
+func _process(delta: float) -> void:
+	_clock += delta
+	for item in _traffic:
+		var node: Node3D = item.node
+		var distance: float = float(item.distance) + traffic_speed * float(item.speed_scale) * delta
+		var length: float = float(item.length)
+		if distance >= length:
+			distance = fposmod(distance, length)
+		item.distance = distance
+		var route: int = int(item.route)
+		if route % 2 == 0:
+			node.position = Vector3(float(item.lane), 0.0, -160.0 + distance)
+		else:
+			node.position = Vector3(-160.0 + distance, 0.0, float(item.lane))
+		for wheel in item.wheels:
+			(wheel as Node3D).rotate_x(delta * 8.0 * float(item.speed_scale))
+	for item in _air:
+		var node: Node3D = item.node
+		var phase: float = _clock * float(item.speed) + float(item.phase)
+		if item.kind == "plane":
+			node.position = Vector3(cos(phase) * 125.0, 55.0 + sin(phase * 2.0) * 2.2, 292.0 + sin(phase) * 22.0)
+			node.rotation.y = -phase
+		else:
+			node.position = Vector3(float(item.base_x) + cos(phase) * 24.0, 18.0 + sin(phase * 1.7) * 1.8, float(item.base_z) + sin(phase) * 24.0)
+			node.rotation.y = -phase
+			(item.rotor as Node3D).rotate_y(delta * 16.0)
+
+func car_catalogue_size() -> int:
+	return 60
+
+func bike_catalogue_size() -> int:
+	return 20
+
+func create_car(index: int) -> Node3D:
+	return _make_car(index % 60)
+
+func create_bike(index: int) -> Node3D:
+	return _make_bike(index % 20)
+
+func create_aircraft(index: int) -> Node3D:
+	return _make_plane(index % 3)
+
+func create_helicopter(index: int) -> Node3D:
+	return _make_helicopter(index % 3)
+
+func get_car_name(index: int) -> String:
+	return CAR_NAMES[index % CAR_NAMES.size()]
+
+func get_bike_name(index: int) -> String:
+	return BIKE_NAMES[index % BIKE_NAMES.size()]
+
+func _make_materials() -> void:
+	for color in [
+		Color(0.78,0.08,0.07), Color(0.05,0.18,0.42), Color(0.78,0.78,0.74),
+		Color(0.07,0.08,0.09), Color(0.72,0.53,0.12), Color(0.10,0.35,0.23),
+		Color(0.43,0.12,0.52), Color(0.12,0.53,0.62), Color(0.65,0.65,0.67),
+		Color(0.22,0.24,0.28), Color(0.86,0.82,0.70), Color(0.30,0.39,0.48)
+	]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		m.roughness = 0.48
+		m.metallic = 0.28
+		_palette.append(m)
+	_glass = _material(Color(0.035,0.12,0.18), 0.35, 0.18)
+	_rubber = _material(Color(0.025,0.028,0.032), 0.0, 0.94)
+	_metal = _material(Color(0.43,0.47,0.50), 0.75, 0.28)
+	_lamp = _material(Color(0.95,0.86,0.57), 0.1, 0.3)
+	_lamp.emission_enabled = true
+	_lamp.emission = Color(0.9,0.72,0.35)
+
+func _material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _spawn_traffic() -> void:
+	for i in range(traffic_cars):
+		var car := _make_car(i * 4 + 3)
+		car.name = "AI_Traffic_Car_%02d" % i
+		add_child(car)
+		var route := i % 4
+		var lane := [-82.0,-44.0,44.0,82.0][route]
+		var distance := float(i) * 22.0 + 8.0
+		_traffic.append({"node":car,"route":route,"lane":lane,"distance":distance,"length":320.0,"speed_scale":0.75+float(i%5)*0.1,"wheels":car.get_meta("wheels")})
+
+func _spawn_parked_cars() -> void:
+	for i in range(parked_cars):
+		var car := _make_car(i * 7 + 11)
+		car.name = "Parked_Car_%02d" % i
+		car.position = Vector3(-105.0 + float(i)*13.0, 0.0, 34.0 if i%2==0 else 38.0)
+		car.rotation.y = PI if i%2==0 else 0.0
+		add_child(car)
+
+func _make_car(index: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Car_%02d_%s" % [index+1, CAR_NAMES[index]]
+	var paint: Material = _palette[index % _palette.size()]
+	var length := 4.0 + float(index%4)*0.28
+	var width := 1.85 + float(index%3)*0.12
+	var height := 1.05 + float(index%4)*0.10
+	var body := _box(root,"Body",Vector3(width,height,length),Vector3(0,0.88,0),paint)
+	var cabin_width := width*0.78
+	var cabin_len := length*0.52
+	var cabin_height := 0.78 + float(index%3)*0.08
+	_box(root,"Cabin",Vector3(cabin_width,cabin_height,cabin_len),Vector3(0,1.72,-0.08),paint)
+	_box(root,"Windshield",Vector3(cabin_width*0.92,0.55,0.07),Vector3(0,1.72,-cabin_len*0.5-0.035),_glass)
+	_box(root,"Rear_Window",Vector3(cabin_width*0.9,0.48,0.07),Vector3(0,1.72,cabin_len*0.5+0.035),_glass)
+	for side in [-1.0,1.0]:
+		_box(root,"Side_Window",Vector3(0.06,0.48,cabin_len*0.72),Vector3(side*cabin_width*0.5,1.74,0),_glass)
+		_box(root,"Headlight",Vector3(0.42,0.18,0.08),Vector3(side*width*0.32,0.91,-length*0.5-0.045),_lamp)
+		_box(root,"Tail_Light",Vector3(0.34,0.2,0.08),Vector3(side*width*0.34,0.9,length*0.5+0.045),_palette[0])
+		_box(root,"Mirror",Vector3(0.18,0.16,0.24),Vector3(side*(width*0.5+0.08),1.48,-0.58),_metal)
+	var wheels: Array[Node3D] = []
+	for x in [-width*0.48,width*0.48]:
+		for z in [-length*0.31,length*0.31]:
+			var wheel := _wheel(root,Vector3(x,0.53,z),0.39)
+			wheels.append(wheel)
+	_box(root,"Front_Bumper",Vector3(width*0.94,0.2,0.18),Vector3(0,0.48,-length*0.5),_metal)
+	_box(root,"Rear_Bumper",Vector3(width*0.94,0.2,0.18),Vector3(0,0.48,length*0.5),_metal)
+	root.set_meta("wheels",wheels)
+	return root
+
+func _wheel(parent: Node3D, pos: Vector3, radius: float) -> Node3D:
+	var wheel := Node3D.new()
+	wheel.position = pos
+	parent.add_child(wheel)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.22
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = _rubber
+	visual.rotation.z = PI*0.5
+	wheel.add_child(visual)
+	var hub := CylinderMesh.new()
+	hub.top_radius = radius*0.43
+	hub.bottom_radius = radius*0.43
+	hub.height = 0.235
+	var hub_node := MeshInstance3D.new()
+	hub_node.mesh = hub
+	hub_node.material_override = _metal
+	hub_node.rotation.z = PI*0.5
+	wheel.add_child(hub_node)
+	return wheel
+
+func _make_bike(index: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Bike_%02d_%s" % [index+1, BIKE_NAMES[index]]
+	var paint: Material = _palette[(index*3+1)%_palette.size()]
+	for z in [-0.92,0.92]:
+		var tire := _wheel(root,Vector3(0,0.55,z),0.43)
+		# Motorcycle wheels are narrow and aligned with the bike's travel axis.
+		for child in tire.get_children():
+			(child as Node3D).rotation = Vector3(PI*0.5,0,0)
+	_box(root,"Main_Frame",Vector3(0.22,0.28,1.35),Vector3(0,0.92,0),_metal)
+	_box(root,"Fuel_Tank",Vector3(0.66,0.48,0.72),Vector3(0,1.18,-0.12),paint)
+	_box(root,"Seat",Vector3(0.48,0.16,0.7),Vector3(0,1.42,0.52),_rubber)
+	_box(root,"Front_Fork",Vector3(0.12,0.85,0.14),Vector3(0,0.9,-0.72),_metal)
+	_box(root,"Handlebar",Vector3(1.0,0.1,0.12),Vector3(0,1.43,-0.7),_metal)
+	_box(root,"Headlamp",Vector3(0.34,0.28,0.18),Vector3(0,1.27,-0.86),_lamp)
+	_box(root,"Rear_Light",Vector3(0.25,0.16,0.12),Vector3(0,1.25,0.95),_palette[0])
+	return root
+
+func _spawn_aircraft() -> void:
+	for i in range(aircraft_count):
+		var plane := _make_plane(i)
+		plane.name = "Airport_Aircraft_%02d" % i
+		add_child(plane)
+		_air.append({"node":plane,"kind":"plane","speed":0.075+float(i)*0.012,"phase":float(i)*PI})
+func _make_plane(index: int) -> Node3D:
+	var root := Node3D.new()
+	var paint: Material = _palette[(index*4+2)%_palette.size()]
+	_box(root,"Fuselage",Vector3(3.0,2.7,22.0),Vector3(0,0,0),paint)
+	_box(root,"Nose",Vector3(2.5,2.2,4.2),Vector3(0,0,-12.1),_glass)
+	_box(root,"Main_Wings",Vector3(31.0,0.42,4.8),Vector3(0,0.1,1.0),paint)
+	_box(root,"Tail_Wing",Vector3(10.0,0.3,2.8),Vector3(0,1.1,8.8),paint)
+	_box(root,"Tail_Fin",Vector3(0.35,3.8,3.6),Vector3(0,1.8,9.0),paint)
+	for side in [-1.0,1.0]:
+		var engine := _cylinder(root,"Jet_Engine",0.72,3.5,Vector3(side*7.0,-0.7,1.8),_metal)
+	return root
+
+func _spawn_helicopters() -> void:
+	for i in range(helicopter_count):
+		var heli := _make_helicopter(i)
+		heli.name = "Airport_Helicopter_%02d" % i
+		add_child(heli)
+		var rotor: Node3D = heli.get_node("Main_Rotor")
+		_air.append({"node":heli,"kind":"heli","speed":0.12+float(i)*0.02,"phase":float(i)*PI,"base_x":-70.0+float(i)*140.0,"base_z":270.0,"rotor":rotor})
+
+func _make_helicopter(index: int) -> Node3D:
+	var root := Node3D.new()
+	var paint: Material = _palette[(index*5+3)%_palette.size()]
+	_box(root,"Cabin_Body",Vector3(3.2,2.6,5.8),Vector3(0,0,0),paint)
+	_box(root,"Cockpit_Glass",Vector3(2.6,1.6,0.12),Vector3(0,0.25,-2.96),_glass)
+	_box(root,"Tail_Boom",Vector3(0.65,0.7,7.0),Vector3(0,0.1,6.0),_metal)
+	_box(root,"Tail_Fin",Vector3(0.25,2.0,1.5),Vector3(0,1.0,9.0),paint)
+	_box(root,"Tail_Rotor",Vector3(0.18,2.2,0.18),Vector3(0,0.7,9.6),_metal)
+	var rotor := Node3D.new()
+	rotor.name = "Main_Rotor"
+	rotor.position.y = 1.65
+	root.add_child(rotor)
+	_box(rotor,"Rotor_Blade_A",Vector3(12.0,0.12,0.38),Vector3.ZERO,_metal)
+	_box(rotor,"Rotor_Blade_B",Vector3(0.38,0.12,12.0),Vector3.ZERO,_metal)
+	for x in [-1.1,1.1]:
+		_cylinder(root,"Landing_Skid_Pillar",0.09,1.1,Vector3(x,-1.45,0),_metal)
+		_box(root,"Landing_Skid",Vector3(0.16,0.16,5.0),Vector3(x,-1.95,0),_metal)
+	return root
+
+func _box(parent: Node3D, label: String, size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = pos
+	parent.add_child(node)
+	return node
+
+func _cylinder(parent: Node3D, label: String, radius: float, height: float, pos: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = pos
+	parent.add_child(node)
+	return node
