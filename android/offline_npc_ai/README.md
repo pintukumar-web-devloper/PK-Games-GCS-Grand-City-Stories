@@ -1,0 +1,26 @@
+# GCS Offline NPC AI — Android plugin scaffold
+
+This is the native Android plugin source scaffold for the Godot 4.3 project.
+
+## Current state
+
+- Godot Android Plugin v2 module structure is present.
+- Plugin singleton name: `GCSOfflineAI`.
+- Godot-callable methods: `startListening(characterId)`, `stopListening()`, `speakText(characterId, text)`.
+- Signals: `listeningStarted`, `listeningStopped`, `transcriptReady`, `npcReplyReady`, `aiError`.
+- Android microphone permission is declared.
+
+## Not implemented yet
+
+The current Kotlin methods intentionally emit an explanatory error. They do not yet capture audio, transcribe Hindi, run a local LLM, or synthesize speech. No model weights or AAR binary are committed.
+
+## Next implementation stages
+
+1. Add runtime microphone permission request and audio capture.
+2. Integrate a compatible offline Hindi ASR model.
+3. Integrate a small ARM64 local LLM runtime with strict memory limits.
+4. Add offline Hindi TTS and NPC-specific voice profiles.
+5. Build the AAR with Android Gradle tooling and package it through Godot's Android export plugin.
+6. Test on the target 4 GB RAM Android device; keep only one NPC AI session active.
+
+The project must not claim offline AI is operational until the AAR is built, model assets are bundled, and on-device tests pass.
