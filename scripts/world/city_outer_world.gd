@@ -28,6 +28,7 @@ func build_outer_world() -> void:
 		child.queue_free()
 	_make_materials()
 	_build_outer_highways()
+	_build_complete_city_roads()
 	_build_east_town()
 	_build_dense_town_district()
 	_build_landmarks_and_transport()
@@ -95,6 +96,38 @@ func _build_outer_highways() -> void:
 	_road_strip("South_City_To_Highway", Vector3(0,0,-126), Vector3(8,0.16,132), false)
 	_road_strip("South_Highway_To_Village", Vector3(0,0,-220), Vector3(8,0.16,64), false)
 	_road_strip("South_Highway_To_Farms", Vector3(-115,0,-248), Vector3(8,0.16,120), false)
+
+
+func _build_complete_city_roads() -> void:
+	# Extend the four central north-south streets to the perimeter highways.
+	for x in [-84.0, -42.0, 42.0, 84.0]:
+		_road_strip("Central_North_South_Connector", Vector3(x,0,0), Vector3(8.0,0.18,376.0), false)
+		for side in [-1.0,1.0]:
+			_box("Central_Road_Sidewalk", Vector3(1.8,0.12,376.0), Vector3(x+side*6.0,0.09,0), _wall[2])
+	# Boulevard and avenues link west/east access roads and the outer town.
+	for z in [24.0,66.0,108.0]:
+		_road_strip("Central_East_West_Connector", Vector3(0,0,z), Vector3(436.0,0.18,10.0), true)
+		for side in [-1.0,1.0]:
+			_box("Central_Road_Sidewalk", Vector3(436.0,0.12,1.8), Vector3(0,0.09,z+side*7.0), _wall[2])
+	# A connected street grid through the dense eastern town blocks.
+	for x in [120.0,170.0,220.0,270.0,320.0]:
+		_road_strip("East_Town_Grid_Road", Vector3(x,0,0), Vector3(8.0,0.18,260.0), false)
+	for z in [-120.0,-60.0,0.0,60.0,120.0]:
+		_road_strip("East_Town_Grid_Crossroad", Vector3(232.0,0,z), Vector3(232.0,0.18,8.0), true)
+	# Links from the town grid to the north/east perimeter and airport.
+	_road_strip("North_Town_Highway_Link", Vector3(220,0,154), Vector3(8.0,0.18,68.0), false)
+	_road_strip("Airport_West_Access_Link", Vector3(-82,0,218), Vector3(8.0,0.18,60.0), false)
+	_road_strip("Airport_East_Access_Link", Vector3(82,0,218), Vector3(8.0,0.18,60.0), false)
+	# Additional village lanes connect homes to the south and west highways.
+	_road_strip("South_Village_Connector", Vector3(0,0,-220), Vector3(8.0,0.18,64.0), false)
+	_road_strip("West_Village_Connector", Vector3(-218,0,-175), Vector3(64.0,0.18,8.0), true)
+	# Visible dashed centre lines on the added long connectors.
+	for x in [-84.0,-42.0,42.0,84.0,120.0,170.0,220.0,270.0,320.0]:
+		for z in range(-180,181,18):
+			_box("City_Road_Centre_Dash", Vector3(0.16,0.035,5.0), Vector3(x,0.13,float(z)), _road_line)
+	for z in [-120.0,-60.0,0.0,24.0,66.0,108.0,120.0]:
+		for x in range(-200,341,18):
+			_box("City_Road_Centre_Dash", Vector3(5.0,0.035,0.16), Vector3(float(x),0.13,z), _road_line)
 
 func _build_east_town() -> void:
 	# Small town east of the main city: civic buildings, apartments and shops.
