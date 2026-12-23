@@ -40,6 +40,7 @@ func build_outer_world() -> void:
 	_build_forest()
 	_build_lake_and_hills()
 	_build_super_region_expansion()
+	_build_second_city_and_bridges()
 
 func _make_materials() -> void:
 	_ground = _mat(Color(0.20, 0.29, 0.16), 0.0, 1.0)
@@ -546,10 +547,10 @@ func _build_super_region_expansion() -> void:
 		_box("River_West_Bank", Vector3(3.0,0.7,122.0), Vector3(329.0,0.25,z), _rock)
 		_box("River_East_Bank", Vector3(3.0,0.7,122.0), Vector3(391.0,0.25,z), _rock)
 	# Road bridges cross the river at several points.
-	for z in [-520.0,-280.0,-40.0,200.0,440.0]:
-		_road_strip("Great_River_Bridge", Vector3(360,0.45,z), Vector3(92.0,0.35,17.0), true)
+	for z in [-660.0,-540.0,-420.0,-300.0,-180.0,-60.0,60.0,180.0,300.0,420.0,540.0,660.0]:
+		_road_strip("Great_River_Bridge", Vector3(360,0.45,z), Vector3(300.0,0.35,18.0), true)
 		for side in [-1.0,1.0]:
-			_box("Bridge_Railing", Vector3(92.0,1.0,0.45), Vector3(360,1.15,z+side*8.0), _wall[1])
+			_box("Bridge_Railing", Vector3(300.0,1.0,0.45), Vector3(360,1.15,z+side*8.0), _wall[1])
 	# Coastal bay, marina piers and small decorative boats.
 	var bay := CylinderMesh.new()
 	bay.top_radius = 112.0
@@ -580,3 +581,43 @@ func _build_super_region_expansion() -> void:
 		hill_node.scale = Vector3(1.7,1.0,1.3)
 		hill_node.position = Vector3(-760.0 + float(i % 7) * 245.0, 10.0, 650.0 if i < 7 else -650.0)
 		add_child(hill_node)
+
+
+func _build_second_city_and_bridges() -> void:
+	# Twelve drivable crossings over the Great River connect Angel Valley to
+	# a separate regional city on the far eastern bank.
+	for z in [-660.0,-540.0,-420.0,-300.0,-180.0,-60.0,60.0,180.0,300.0,420.0,540.0,660.0]:
+		_road_strip("Twin_City_River_Approach_West", Vector3(265,0.42,z), Vector3(190.0,0.32,18.0), true)
+		_road_strip("Twin_City_River_Bridge", Vector3(360,0.48,z), Vector3(190.0,0.36,18.0), true)
+		_road_strip("Twin_City_River_Approach_East", Vector3(455,0.42,z), Vector3(190.0,0.32,18.0), true)
+		for side in [-1.0,1.0]:
+			_box("Twin_City_Bridge_Railing", Vector3(570.0,1.0,0.45), Vector3(455,1.25,z+side*8.8), _wall[1])
+	# A long arterial links every bridge approach to the new city's street grid.
+	_road_strip("New_Harbor_City_West_Boulevard", Vector3(760,0,0), Vector3(8.0,0.18,1450.0), false)
+	for z in [-660.0,-540.0,-420.0,-300.0,-180.0,-60.0,60.0,180.0,300.0,420.0,540.0,660.0]:
+		_road_strip("New_Harbor_City_Bridge_Connector", Vector3(650,0.36,z), Vector3(410.0,0.18,12.0), true)
+	# Second city: 120 exterior buildings, civic landmarks, and a walkable road grid.
+	var city_center := Vector2(970.0, 0.0)
+	for street in range(-3,4):
+		var sx := city_center.x + float(street) * 52.0
+		var sz := city_center.y + float(street) * 52.0
+		_road_strip("New_Harbor_City_Avenue", Vector3(sx,0,0), Vector3(8.0,0.18,430.0), false)
+		_road_strip("New_Harbor_City_Cross_Street", Vector3(city_center.x,0,sz), Vector3(430.0,0.18,8.0), true)
+	for col in range(12):
+		for row in range(10):
+			var x := 830.0 + float(col) * 25.0
+			var z := -112.0 + float(row) * 25.0
+			var idx := col * 10 + row
+			var h := 7.0 + float((idx * 5) % 9) * 2.0
+			_town_building("New_Harbor_City_Building_%03d" % idx, Vector3(x,0,z), idx + 2, 14.0 + float(idx % 3) * 2.0, h, 14.0)
+	_town_building("New_Harbor_City_Hall", Vector3(970,0,205), 1, 34,18,24)
+	_town_building("New_Harbor_City_Hospital", Vector3(1080,0,205), 2, 30,14,22)
+	_town_building("New_Harbor_City_Station", Vector3(860,0,205), 0, 32,11,22)
+	_town_building("New_Harbor_City_Market", Vector3(970,0,-205), 3, 42,12,30)
+	# Green waterfront park, trees, and a promenade beside the far bank.
+	_box("New_Harbor_Waterfront_Park", Vector3(360,0.12,54), Vector3(970,0.01,270), _grass)
+	_road_strip("New_Harbor_Waterfront_Promenade", Vector3(970,0.08,238), Vector3(360,0.16,5.0), true)
+	for i in range(28):
+		var tx := 800.0 + float((i * 37) % 340)
+		var tz := 250.0 + float((i * 19) % 42)
+		_tree(Vector3(tx,0,tz), 1.0 + float(i % 4) * 0.16)
