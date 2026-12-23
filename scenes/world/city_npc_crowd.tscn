@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/city_npc_crowd.gd" id="1_npc_crowd"]
+
+[node name="CityNPCCrowd" type="Node3D"]
+script = ExtResource("1_npc_crowd")
+pedestrian_count = 28
+walking_speed = 1.25
