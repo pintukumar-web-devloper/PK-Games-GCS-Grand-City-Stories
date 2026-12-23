@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/city_river_bridge.tscn" id="6_river"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_mountains_waterfall.tscn" id="7_mountains"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_downtown.tscn" id="8_downtown"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_suburbs.tscn" id="9_suburbs"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -58,6 +59,9 @@ position = Vector3(0, 0, 0)
 position = Vector3(0, 0, 0)
 
 [node name="CityDowntown" parent="." instance=ExtResource("8_downtown")]
+position = Vector3(0, 0, 0)
+
+[node name="CitySuburbs" parent="." instance=ExtResource("9_suburbs")]
 position = Vector3(0, 0, 0)
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
