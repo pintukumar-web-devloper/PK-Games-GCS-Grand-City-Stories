@@ -4,9 +4,9 @@
 
 [node name="CityVehicleFleet" type="Node3D"]
 script = ExtResource("1_vehicle_fleet")
-traffic_cars = 18
+traffic_cars = 0
 traffic_bikes = 8
-parked_cars = 8
+parked_cars = 0
 aircraft_count = 2
 helicopter_count = 2
 traffic_speed = 7.0
