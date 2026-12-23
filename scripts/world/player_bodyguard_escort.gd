@@ -2,12 +2,12 @@ extends Node3D
 ## Original, non-combat escort bodyguard crowd for the player.
 ## Up to twenty guards unlock across progression tiers and follow the hero.
 
-@export_range(1, 5, 1) var guard_level := 1
+@export_range(1, 6, 1) var guard_level := 1
 @export var follow_speed := 4.2
 @export var follow_distance := 3.2
 
 const MAX_GUARDS := 20
-const LEVEL_COUNTS := [6, 8, 10, 16, 20]
+const LEVEL_COUNTS := [6, 8, 10, 12, 16, 20]
 var _guards: Array[Node3D] = []
 var _hero: Node3D
 var _time := 0.0
@@ -55,13 +55,13 @@ func _process(delta: float) -> void:
 			(guard.get_node("RightLeg") as Node3D).rotation.x = 0.0
 
 func set_guard_level(level: int) -> void:
-	guard_level = clampi(level, 1, 5)
+	guard_level = clampi(level, 1, 6)
 	var active := get_active_guard_count()
 	for i in range(_guards.size()):
 		_guards[i].visible = i < active
 
 func get_active_guard_count() -> int:
-	return LEVEL_COUNTS[clampi(guard_level, 1, 5) - 1]
+	return LEVEL_COUNTS[clampi(guard_level, 1, 6) - 1]
 
 func get_max_guard_count() -> int:
 	return MAX_GUARDS
