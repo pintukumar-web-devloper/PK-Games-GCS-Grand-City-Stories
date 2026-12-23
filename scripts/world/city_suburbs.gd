@@ -59,8 +59,6 @@ func _build_feeder_roads() -> void:
 	_solid_box("South_Suburb_Road", Vector3(300, 0.16, 8.0), Vector3(0, -0.03, -91), _asphalt)
 	_solid_box("West_Suburb_Road", Vector3(8.0, 0.16, 150.0), Vector3(-146, -0.03, -5), _asphalt)
 	_solid_box("East_Suburb_Road", Vector3(8.0, 0.16, 150.0), Vector3(146, -0.03, -5), _asphalt)
-	for x in [-128.0, -104.0, 104.0, 128.0]:
-		_solid_box("Residential_Access_Lane", Vector3(5.0, 0.14, 115.0), Vector3(x, -0.02, -8), _asphalt)
 
 func _house(label: String, p: Vector3, index: int) -> void:
 	var w := 13.0 + float(index % 3) * 1.5
