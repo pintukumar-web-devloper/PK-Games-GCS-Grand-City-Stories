@@ -43,6 +43,7 @@ const BIKE_NAMES := [
 func _ready() -> void:
 	_make_materials()
 	_spawn_traffic()
+	_spawn_bike_traffic()
 	_spawn_parked_cars()
 	_spawn_aircraft()
 	_spawn_helicopters()
@@ -134,6 +135,16 @@ func _spawn_traffic() -> void:
 		var distance := float(i) * 22.0 + 8.0
 		_traffic.append({"node":car,"route":route,"lane":lane,"distance":distance,"length":320.0,"speed_scale":0.75+float(i%5)*0.1,"wheels":car.get_meta("wheels")})
 
+func _spawn_bike_traffic() -> void:
+	for i in range(traffic_bikes):
+		var bike := _make_bike(i * 3 + 1)
+		bike.name = "AI_Traffic_Bike_%02d" % i
+		add_child(bike)
+		var route := (i + 1) % 4
+		var lane := [-76.0,-38.0,38.0,76.0][route]
+		var distance := float(i) * 31.0 + 18.0
+		_traffic.append({"node":bike,"route":route,"lane":lane,"distance":distance,"length":320.0,"speed_scale":0.9+float(i%4)*0.1,"wheels":bike.get_meta("wheels")})
+
 func _spawn_parked_cars() -> void:
 	for i in range(parked_cars):
 		var car := _make_car(i * 7 + 11)
@@ -199,11 +210,9 @@ func _make_bike(index: int) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Bike_%02d_%s" % [index+1, BIKE_NAMES[index]]
 	var paint: Material = _palette[(index*3+1)%_palette.size()]
+	var bike_wheels: Array[Node3D] = []
 	for z in [-0.92,0.92]:
-		var tire := _wheel(root,Vector3(0,0.55,z),0.43)
-		# Motorcycle wheels are narrow and aligned with the bike's travel axis.
-		for child in tire.get_children():
-			(child as Node3D).rotation = Vector3(PI*0.5,0,0)
+		bike_wheels.append(_wheel(root,Vector3(0,0.55,z),0.43))
 	_box(root,"Main_Frame",Vector3(0.22,0.28,1.35),Vector3(0,0.92,0),_metal)
 	_box(root,"Fuel_Tank",Vector3(0.66,0.48,0.72),Vector3(0,1.18,-0.12),paint)
 	_box(root,"Seat",Vector3(0.48,0.16,0.7),Vector3(0,1.42,0.52),_rubber)
@@ -211,6 +220,7 @@ func _make_bike(index: int) -> Node3D:
 	_box(root,"Handlebar",Vector3(1.0,0.1,0.12),Vector3(0,1.43,-0.7),_metal)
 	_box(root,"Headlamp",Vector3(0.34,0.28,0.18),Vector3(0,1.27,-0.86),_lamp)
 	_box(root,"Rear_Light",Vector3(0.25,0.16,0.12),Vector3(0,1.25,0.95),_palette[0])
+	root.set_meta("wheels",bike_wheels)
 	return root
 
 func _spawn_aircraft() -> void:
