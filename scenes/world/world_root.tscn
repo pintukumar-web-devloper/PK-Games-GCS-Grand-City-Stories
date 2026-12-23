@@ -27,7 +27,7 @@ size = Vector2(760, 760)
 material = SubResource("GroundMaterial")
 
 [sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
-size = Vector2(360, 360)
+size = Vector2(760, 760)
 
 [node name="WorldRoot" type="Node3D"]
 script = ExtResource("1_world")
