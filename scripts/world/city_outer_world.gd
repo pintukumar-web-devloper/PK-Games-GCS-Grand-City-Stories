@@ -76,12 +76,22 @@ func _build_outer_highways() -> void:
 	_road_strip("East_Outer_Highway_6_Lane", Vector3(218,0,-12), Vector3(27,0.18,650), false)
 	_road_strip("South_Outer_Highway_6_Lane", Vector3(0,0,-188), Vector3(650,0.18,27), true)
 	_road_strip("North_Outer_Highway_6_Lane", Vector3(0,0,188), Vector3(650,0.18,27), true)
+	# Lane dividers on all six-lane perimeter highways.
 	for x in [-218.0, 218.0]:
-		for z in range(-190, 190, 18):
-			_box("Highway_Centre_Dash", Vector3(0.18,0.03,5.0), Vector3(x,0.12,float(z)), _road_line)
+		for lane in [-8.0, -4.0, 0.0, 4.0, 8.0]:
+			for z in range(-320, 321, 18):
+				_box("Highway_Lane_Dash", Vector3(0.16,0.035,5.0), Vector3(x+lane,0.13,float(z)), _road_line)
 	for z in [-188.0, 188.0]:
-		for x in range(-210, 211, 18):
-			_box("Highway_Centre_Dash", Vector3(5.0,0.03,0.18), Vector3(float(x),0.12,z), _road_line)
+		for lane in [-8.0, -4.0, 0.0, 4.0, 8.0]:
+			for x in range(-320, 321, 18):
+				_box("Highway_Lane_Dash", Vector3(5.0,0.035,0.16), Vector3(float(x),0.13,z+lane), _road_line)
+	# Feeder roads connect the central grid, town, village and farms.
+	_road_strip("West_City_To_Highway", Vector3(-165,0,24), Vector3(110,0.16,8), true)
+	_road_strip("East_City_To_Town", Vector3(165,0,24), Vector3(110,0.16,8), true)
+	_road_strip("East_Town_Highway_Link", Vector3(270,0,106), Vector3(8,0.16,150), false)
+	_road_strip("South_City_To_Highway", Vector3(0,0,-126), Vector3(8,0.16,132), false)
+	_road_strip("South_Highway_To_Village", Vector3(0,0,-220), Vector3(8,0.16,64), false)
+	_road_strip("South_Highway_To_Farms", Vector3(-115,0,-248), Vector3(8,0.16,120), false)
 
 func _build_east_town() -> void:
 	# Small town east of the main city: civic buildings, apartments and shops.
@@ -96,7 +106,7 @@ func _build_east_town() -> void:
 	_town_building("Town_Market_Hall", Vector3(270,0,-112), 3, 28.0, 11.0, 15.0)
 
 func _town_building(label: String, p: Vector3, idx: int, w: float = 15.0, h: float = 9.0, d: float = 13.0) -> void:
-	_box(label + "_Body", Vector3(w,h,d), p + Vector3(0,h*0.5,0), _wall[idx % _wall.size()])
+	_solid_box(label + "_Body", Vector3(w,h,d), p + Vector3(0,h*0.5,0), _wall[idx % _wall.size()])
 	_box(label + "_Roof", Vector3(w+0.8,0.55,d+0.8), p + Vector3(0,h+0.28,0), _roof[idx % _roof.size()])
 	for floor_y in [2.4, 6.2]:
 		if floor_y < h:
@@ -106,33 +116,29 @@ func _town_building(label: String, p: Vector3, idx: int, w: float = 15.0, h: flo
 
 
 func _build_dense_town_district() -> void:
-	# 320 exterior buildings arranged in connected residential/commercial blocks.
-	# Four-building blocks are separated by broad streets and service avenues.
+	# 320 exterior buildings in 4x5 blocks, with streets kept clear.
 	for col in range(16):
 		for row in range(20):
-			var x := 112.0 + float(col) * 13.0
-			var z := -124.0 + float(row) * 12.0
+			var block_x := int(col / 4)
+			var local_x := col % 4
+			var block_z := int(row / 4)
+			var local_z := row % 4
+			var x := 130.0 + float(block_x) * 50.0 + float(local_x) * 10.0
+			var z := -110.0 + float(block_z) * 60.0 + float(local_z) * 10.0
 			var idx := col * 20 + row
-			var w := 8.4 + float(idx % 3) * 0.7
-			var d := 7.2 + float(idx % 2) * 0.8
-			var h := 5.5 + float(idx % 5) * 1.1
-			_town_building("Town_Block_%03d" % idx, Vector3(x,0,z), idx, w,h,d)
-	# Cross streets form a navigable grid through the district.
-	for col in range(4):
-		var x := 106.0 + float(col) * 52.0
-		_road_strip("Town_Avenue_%02d" % col, Vector3(x,0,-10), Vector3(7.5,0.16,270), false)
-	for row in range(5):
-		var z := -130.0 + float(row) * 50.0
-		_road_strip("Town_Crossroad_%02d" % row, Vector3(210,0,z), Vector3(220,0.16,7.5), true)
-	# Clearly marked civic/commercial landmarks along the district edge.
-	_town_building("Angel_Valley_Police_Station", Vector3(310,0,135), 0, 24,11,18)
-	_town_building("Angel_Valley_Fire_Station", Vector3(345,0,135), 1, 22,9,16)
-	_town_building("Angel_Valley_Central_Hospital", Vector3(310,0,170), 2, 30,14,22)
-	_town_building("Angel_Valley_College", Vector3(345,0,170), 3, 27,12,20)
-	_town_building("Angel_Valley_Petrol_Pump", Vector3(310,0,-160), 1, 23,5,16)
-	_town_building("Angel_Valley_Bus_Terminal", Vector3(345,0,-160), 0, 27,7,19)
-	_town_building("Angel_Valley_Auto_Garage", Vector3(310,0,-195), 2, 22,7,16)
-	_town_building("Angel_Valley_Supermarket", Vector3(345,0,-195), 3, 24,8,18)
+			_town_building("Town_Block_%03d" % idx, Vector3(x,0,z), idx, 7.6, 5.5 + float(idx%5)*0.7, 7.6)
+	for x in [120.0,170.0,220.0,270.0,320.0]:
+		_road_strip("Town_Avenue", Vector3(x,0,0), Vector3(7.0,0.16,260.0), false)
+	for z in [-120.0,-60.0,0.0,60.0,120.0]:
+		_road_strip("Town_Crossroad", Vector3(220,0,z), Vector3(207.0,0.16,7.0), true)
+	_town_building("Angel_Valley_Police_Station", Vector3(345,0,125), 0, 20,9,15)
+	_town_building("Angel_Valley_Fire_Station", Vector3(345,0,155), 1, 20,8,15)
+	_town_building("Angel_Valley_Central_Hospital", Vector3(345,0,185), 2, 22,12,18)
+	_town_building("Angel_Valley_College", Vector3(345,0,215), 3, 22,10,17)
+	_town_building("Angel_Valley_Petrol_Pump", Vector3(345,0,-145), 1, 20,5,15)
+	_town_building("Angel_Valley_Bus_Terminal", Vector3(345,0,-175), 0, 22,7,16)
+	_town_building("Angel_Valley_Auto_Garage", Vector3(345,0,-205), 2, 20,7,15)
+	_town_building("Angel_Valley_Supermarket", Vector3(345,0,-235), 3, 22,8,16)
 
 func _build_village_expansion() -> void:
 	# 110 more rural homes: 11 columns x 10 rows, with lanes and community services.
@@ -167,7 +173,7 @@ func _village_house(label: String, p: Vector3, i: int) -> void:
 	var w := 8.0 + float(i % 3) * 1.8
 	var d := 7.0 + float(i % 2) * 1.5
 	var h := 3.8 + float(i % 3) * 0.35
-	_box(label + "_Walls", Vector3(w,h,d), p+Vector3(0,h*0.5,0), _wall[i%_wall.size()])
+	_solid_box(label + "_Walls", Vector3(w,h,d), p+Vector3(0,h*0.5,0), _wall[i%_wall.size()])
 	_box(label + "_Roof", Vector3(w+1.2,0.55,d+1.2), p+Vector3(0,h+0.25,0), _roof[i%_roof.size()])
 	_box(label + "_Door", Vector3(1.1,2.2,0.12), p+Vector3(0,1.1,-d*0.5-0.08), _roof[0])
 	_box(label + "_Window", Vector3(1.5,1.1,0.12), p+Vector3(w*0.28,2.1,-d*0.5-0.08), _glass)
@@ -265,6 +271,24 @@ func _tree(p: Vector3, scale_factor: float) -> void:
 	leaves.material_override = _leaf[int(abs(p.x+p.z))%_leaf.size()]
 	leaves.position = p+Vector3(0,3.5*scale_factor,0)
 	add_child(leaves)
+
+func _solid_box(label: String, size: Vector3, p: Vector3, material: Material) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = p
+	var visual_mesh := BoxMesh.new()
+	visual_mesh.size = size
+	var visual := MeshInstance3D.new()
+	visual.mesh = visual_mesh
+	visual.material_override = material
+	body.add_child(visual)
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	return body
 
 func _box(label: String, size: Vector3, p: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
