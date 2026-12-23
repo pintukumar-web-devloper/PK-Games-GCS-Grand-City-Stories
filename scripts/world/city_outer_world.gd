@@ -39,6 +39,7 @@ func build_outer_world() -> void:
 	_build_farms()
 	_build_forest()
 	_build_lake_and_hills()
+	_build_super_region_expansion()
 
 func _make_materials() -> void:
 	_ground = _mat(Color(0.20, 0.29, 0.16), 0.0, 1.0)
@@ -495,3 +496,87 @@ func _box(label: String, size: Vector3, p: Vector3, material: Material) -> MeshI
 	node.position = p
 	add_child(node)
 	return node
+
+
+func _build_super_region_expansion() -> void:
+	# A much larger regional world beyond the original downtown. Five districts
+	# are connected by arterial roads; scenery remains procedural and lightweight.
+	var districts := [
+		{"name":"North Heights","center":Vector2(-120.0, 560.0),"count":110,"kind":0},
+		{"name":"East Bay City","center":Vector2(520.0, 160.0),"count":130,"kind":1},
+		{"name":"South Green County","center":Vector2(120.0, -560.0),"count":110,"kind":2},
+		{"name":"West Lake Township","center":Vector2(-560.0, 80.0),"count":100,"kind":3},
+		{"name":"Coastal Port","center":Vector2(560.0, -520.0),"count":90,"kind":4}
+	]
+	# Long regional highways and connectors.
+	for x in [-720.0,-480.0,-240.0,0.0,240.0,480.0,720.0]:
+		_road_strip("Regional_North_South_Highway", Vector3(x,0,0), Vector3(13.0,0.20,1500.0), false)
+	for z in [-720.0,-480.0,-240.0,0.0,240.0,480.0,720.0]:
+		_road_strip("Regional_East_West_Highway", Vector3(0,0,z), Vector3(1500.0,0.20,13.0), true)
+	# Dense local streets and varied building blocks in each district.
+	for district in districts:
+		var center: Vector2 = district["center"]
+		var kind: int = district["kind"]
+		var count: int = district["count"]
+		var label: String = district["name"]
+		for street in range(-2,3):
+			var sx := center.x + float(street) * 58.0
+			var sz := center.y + float(street) * 58.0
+			_road_strip(label + "_Avenue", Vector3(sx,0,center.y), Vector3(8.0,0.16,270.0), false)
+			_road_strip(label + "_Cross_Street", Vector3(center.x,0,sz), Vector3(270.0,0.16,8.0), true)
+		for i in range(count):
+			var col := i % 11
+			var row := int(i / 11)
+			var x := center.x - 130.0 + float(col) * 25.0
+			var z := center.y - 120.0 + float(row) * 25.0
+			var height := 6.0 + float((i * 7 + kind * 11) % 8) * 2.2
+			var width := 12.0 + float((i + kind) % 4) * 2.0
+			var depth := 12.0 + float((i * 3) % 4) * 2.0
+			_town_building(label.replace(" ","_") + "_Building_%03d" % i, Vector3(x,0,z), i + kind, width, height, depth)
+		# Pocket parks and planted tree avenues make the districts feel natural.
+		for tree_index in range(34):
+			var tx := center.x - 145.0 + float((tree_index * 37) % 290)
+			var tz := center.y - 145.0 + float((tree_index * 53) % 290)
+			_tree(Vector3(tx,0,tz), 1.0 + float(tree_index % 4) * 0.18)
+	# Broad river estuary and coastal waterway. Decorative water, not a navigation mesh.
+	var river_mat := _water
+	for segment in range(12):
+		var z := -660.0 + float(segment) * 115.0
+		_box("Great_River_Water_Segment", Vector3(58.0,0.24,122.0), Vector3(360.0,-0.04,z), river_mat)
+		_box("River_West_Bank", Vector3(3.0,0.7,122.0), Vector3(329.0,0.25,z), _rock)
+		_box("River_East_Bank", Vector3(3.0,0.7,122.0), Vector3(391.0,0.25,z), _rock)
+	# Road bridges cross the river at several points.
+	for z in [-520.0,-280.0,-40.0,200.0,440.0]:
+		_road_strip("Great_River_Bridge", Vector3(360,0.45,z), Vector3(92.0,0.35,17.0), true)
+		for side in [-1.0,1.0]:
+			_box("Bridge_Railing", Vector3(92.0,1.0,0.45), Vector3(360,1.15,z+side*8.0), _wall[1])
+	# Coastal bay, marina piers and small decorative boats.
+	var bay := CylinderMesh.new()
+	bay.top_radius = 112.0
+	bay.bottom_radius = 112.0
+	bay.height = 0.3
+	var bay_node := MeshInstance3D.new()
+	bay_node.name = "Angel_Bay_Coastal_Water"
+	bay_node.mesh = bay
+	bay_node.material_override = _water
+	bay_node.position = Vector3(650,-0.03,-650)
+	add_child(bay_node)
+	for pier in range(4):
+		_box("Marina_Pier", Vector3(7.0,0.5,48.0), Vector3(540.0 + float(pier)*22.0,0.25,-650.0), _roof[0])
+	# Coastal and mountain scenery ring around the extended playable region.
+	for i in range(42):
+		var angle := float(i) * TAU / 42.0
+		var x := cos(angle) * 790.0
+		var z := sin(angle) * 790.0
+		_tree(Vector3(x,0,z), 1.2 + float(i % 3) * 0.2)
+	for i in range(14):
+		var hill := SphereMesh.new()
+		hill.radius = 38.0 + float(i % 4) * 8.0
+		hill.height = 62.0 + float(i % 4) * 12.0
+		var hill_node := MeshInstance3D.new()
+		hill_node.name = "Outer_Regional_Mountain_%02d" % i
+		hill_node.mesh = hill
+		hill_node.material_override = _rock
+		hill_node.scale = Vector3(1.7,1.0,1.3)
+		hill_node.position = Vector3(-760.0 + float(i % 7) * 245.0, 10.0, 650.0 if i < 7 else -650.0)
+		add_child(hill_node)
