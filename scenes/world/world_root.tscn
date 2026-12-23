@@ -28,11 +28,11 @@ albedo_color = Color(0.20, 0.29, 0.16, 1)
 roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(1000, 1000)
+size = Vector2(1800, 1800)
 material = SubResource("GroundMaterial")
 
 [sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
-size = Vector2(760, 760)
+size = Vector2(1800, 1800)
 
 [node name="WorldRoot" type="Node3D"]
 script = ExtResource("1_world")
