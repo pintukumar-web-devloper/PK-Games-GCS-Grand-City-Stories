@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/city_npc_crowd.tscn" id="11_npc_crowd"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_vehicle_fleet.tscn" id="12_vehicle_fleet"]
 [ext_resource type="PackedScene" path="res://scenes/world/player_bodyguard_escort.tscn" id="13_bodyguards"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_boutique_district.tscn" id="14_boutiques"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -26,7 +27,7 @@ albedo_color = Color(0.20, 0.29, 0.16, 1)
 roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(760, 760)
+size = Vector2(1000, 1000)
 material = SubResource("GroundMaterial")
 
 [sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
@@ -81,6 +82,8 @@ position = Vector3(0, 0, 0)
 [node name="CityVehicleFleet" parent="." instance=ExtResource("12_vehicle_fleet")]
 
 [node name="PlayerBodyguardEscort" parent="." instance=ExtResource("13_bodyguards")]
+
+[node name="CityBoutiqueDistrict" parent="." instance=ExtResource("14_boutiques")]
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.15, 5.8)
