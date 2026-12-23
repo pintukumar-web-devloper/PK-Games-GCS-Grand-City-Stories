@@ -58,10 +58,18 @@ func _process(delta: float) -> void:
 			distance = fposmod(distance, length)
 		item.distance = distance
 		var route: int = int(item.route)
-		if route % 2 == 0:
-			node.position = Vector3(float(item.lane), 0.0, -160.0 + distance)
+		if route == 0:
+			node.position = Vector3(-82.0, 0.0, -188.0 + distance)
+			node.rotation.y = PI
+		elif route == 1:
+			node.position = Vector3(-218.0 + distance, 0.0, 64.0)
+			node.rotation.y = PI * 0.5
+		elif route == 2:
+			node.position = Vector3(44.0, 0.0, 188.0 - distance)
+			node.rotation.y = 0.0
 		else:
-			node.position = Vector3(-160.0 + distance, 0.0, float(item.lane))
+			node.position = Vector3(218.0 - distance, 0.0, 110.0)
+			node.rotation.y = -PI * 0.5
 		for wheel in item.wheels:
 			(wheel as Node3D).rotate_x(delta * 8.0 * float(item.speed_scale))
 	for item in _air:
@@ -131,9 +139,9 @@ func _spawn_traffic() -> void:
 		car.name = "AI_Traffic_Car_%02d" % i
 		add_child(car)
 		var route := i % 4
-		var lane := [-82.0,-44.0,44.0,82.0][route]
-		var distance := float(i) * 22.0 + 8.0
-		_traffic.append({"node":car,"route":route,"lane":lane,"distance":distance,"length":320.0,"speed_scale":0.75+float(i%5)*0.1,"wheels":car.get_meta("wheels")})
+		var length := 376.0 if route == 0 or route == 2 else 436.0
+		var distance := float(i / 4) * 72.0 + 8.0
+		_traffic.append({"node":car,"route":route,"distance":distance,"length":length,"speed_scale":0.75+float(i%5)*0.1,"wheels":car.get_meta("wheels")})
 
 func _spawn_bike_traffic() -> void:
 	for i in range(traffic_bikes):
@@ -141,9 +149,9 @@ func _spawn_bike_traffic() -> void:
 		bike.name = "AI_Traffic_Bike_%02d" % i
 		add_child(bike)
 		var route := (i + 1) % 4
-		var lane := [-76.0,-38.0,38.0,76.0][route]
-		var distance := float(i) * 31.0 + 18.0
-		_traffic.append({"node":bike,"route":route,"lane":lane,"distance":distance,"length":320.0,"speed_scale":0.9+float(i%4)*0.1,"wheels":bike.get_meta("wheels")})
+		var length := 376.0 if route == 0 or route == 2 else 436.0
+		var distance := float(i / 4) * 88.0 + 36.0
+		_traffic.append({"node":bike,"route":route,"distance":distance,"length":length,"speed_scale":0.9+float(i%4)*0.1,"wheels":bike.get_meta("wheels")})
 
 func _spawn_parked_cars() -> void:
 	for i in range(parked_cars):
