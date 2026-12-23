@@ -80,8 +80,11 @@ func _make_bridges() -> void:
 func _bridge(x: float) -> void:
 	# Elevated central deck and sloped approaches let the road pass over the river.
 	_box("Bridge_Main_Deck", Vector3(9.8, 0.55, 20.0), Vector3(x, 1.65, RIVER_Z), _bridge_mat)
+	_add_bridge_collision("Bridge_Deck_Collision", Vector3(9.8, 0.55, 20.0), Vector3(x, 1.65, RIVER_Z))
 	_box("Bridge_South_Approach", Vector3(9.8, 0.42, 10.0), Vector3(x, 0.92, RIVER_Z - 15.0), _bridge_mat)
+	_add_bridge_collision("Bridge_South_Approach_Collision", Vector3(9.8, 0.42, 10.0), Vector3(x, 0.92, RIVER_Z - 15.0))
 	_box("Bridge_North_Approach", Vector3(9.8, 0.42, 10.0), Vector3(x, 0.92, RIVER_Z + 15.0), _bridge_mat)
+	_add_bridge_collision("Bridge_North_Approach_Collision", Vector3(9.8, 0.42, 10.0), Vector3(x, 0.92, RIVER_Z + 15.0))
 	for side in [-1.0, 1.0]:
 		_box("Bridge_Parapet", Vector3(0.38, 1.05, 38.0), Vector3(x + side * 4.85, 2.25, RIVER_Z), _rail_mat)
 		_box("Bridge_Parapet_Top", Vector3(0.48, 0.16, 38.0), Vector3(x + side * 4.85, 2.82, RIVER_Z), _stone_mat)
@@ -132,3 +135,14 @@ func _box(label: String, size: Vector3, pos: Vector3, material: Material) -> Mes
 	instance.position = pos
 	add_child(instance)
 	return instance
+
+func _add_bridge_collision(label: String, size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
