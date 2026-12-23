@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/city_roads.tscn" id="5_city_roads"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_river_bridge.tscn" id="6_river"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_mountains_waterfall.tscn" id="7_mountains"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_downtown.tscn" id="8_downtown"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -19,7 +20,7 @@ ambient_light_energy = 0.8
 size = Vector2(360, 360)
 
 [sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
-size = Vector2(240, 240)
+size = Vector2(360, 360)
 
 [node name="WorldRoot" type="Node3D"]
 script = ExtResource("1_world")
@@ -54,6 +55,9 @@ position = Vector3(0, 0, 0)
 position = Vector3(0, 0, 0)
 
 [node name="CityMountainsWaterfall" parent="." instance=ExtResource("7_mountains")]
+position = Vector3(0, 0, 0)
+
+[node name="CityDowntown" parent="." instance=ExtResource("8_downtown")]
 position = Vector3(0, 0, 0)
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
