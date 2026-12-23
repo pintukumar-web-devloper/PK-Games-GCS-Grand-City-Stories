@@ -4,5 +4,5 @@
 
 [node name="CityNPCCrowd" type="Node3D"]
 script = ExtResource("1_npc_crowd")
-pedestrian_count = 28
+pedestrian_count = 36
 walking_speed = 1.25
