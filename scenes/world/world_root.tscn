@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/city_vehicle_fleet.tscn" id="12_vehicle_fleet"]
 [ext_resource type="PackedScene" path="res://scenes/world/player_bodyguard_escort.tscn" id="13_bodyguards"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_boutique_district.tscn" id="14_boutiques"]
+[ext_resource type="PackedScene" path="res://scenes/world/angel_valley_map.tscn" id="15_map"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -84,6 +85,8 @@ position = Vector3(0, 0, 0)
 [node name="PlayerBodyguardEscort" parent="." instance=ExtResource("13_bodyguards")]
 
 [node name="CityBoutiqueDistrict" parent="." instance=ExtResource("14_boutiques")]
+
+[node name="AngelValleyMapSystem" parent="." instance=ExtResource("15_map")]
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.15, 5.8)
