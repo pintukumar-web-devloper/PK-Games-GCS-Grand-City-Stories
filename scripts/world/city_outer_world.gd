@@ -29,7 +29,9 @@ func build_outer_world() -> void:
 	_make_materials()
 	_build_outer_highways()
 	_build_east_town()
+	_build_dense_town_district()
 	_build_south_village()
+	_build_village_expansion()
 	_build_farms()
 	_build_forest()
 	_build_lake_and_hills()
@@ -70,10 +72,10 @@ func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
 
 func _build_outer_highways() -> void:
 	# Wide perimeter connectors extend the existing city into outer districts.
-	_road_strip("West_Outer_Highway", Vector3(-218,0,-12), Vector3(9,0.18,390), false)
-	_road_strip("East_Outer_Highway", Vector3(218,0,-12), Vector3(9,0.18,390), false)
-	_road_strip("South_Outer_Highway", Vector3(0,0,-188), Vector3(450,0.18,9), true)
-	_road_strip("North_Outer_Connector", Vector3(0,0,188), Vector3(450,0.18,9), true)
+	_road_strip("West_Outer_Highway_6_Lane", Vector3(-218,0,-12), Vector3(27,0.18,650), false)
+	_road_strip("East_Outer_Highway_6_Lane", Vector3(218,0,-12), Vector3(27,0.18,650), false)
+	_road_strip("South_Outer_Highway_6_Lane", Vector3(0,0,-188), Vector3(650,0.18,27), true)
+	_road_strip("North_Outer_Highway_6_Lane", Vector3(0,0,188), Vector3(650,0.18,27), true)
 	for x in [-218.0, 218.0]:
 		for z in range(-190, 190, 18):
 			_box("Highway_Centre_Dash", Vector3(0.18,0.03,5.0), Vector3(x,0.12,float(z)), _road_line)
@@ -101,6 +103,52 @@ func _town_building(label: String, p: Vector3, idx: int, w: float = 15.0, h: flo
 			for side in [-1.0,1.0]:
 				_box(label + "_Window", Vector3(2.0,1.5,0.12), p + Vector3(side*w*0.27,floor_y,-d*0.5-0.07), _glass)
 	_box(label + "_Entrance", Vector3(1.5,2.6,0.14), p + Vector3(0,1.3,-d*0.5-0.08), _roof[0])
+
+
+func _build_dense_town_district() -> void:
+	# 320 exterior buildings arranged in connected residential/commercial blocks.
+	# Four-building blocks are separated by broad streets and service avenues.
+	for col in range(16):
+		for row in range(20):
+			var x := 112.0 + float(col) * 13.0
+			var z := -124.0 + float(row) * 12.0
+			var idx := col * 20 + row
+			var w := 8.4 + float(idx % 3) * 0.7
+			var d := 7.2 + float(idx % 2) * 0.8
+			var h := 5.5 + float(idx % 5) * 1.1
+			_town_building("Town_Block_%03d" % idx, Vector3(x,0,z), idx, w,h,d)
+	# Cross streets form a navigable grid through the district.
+	for col in range(4):
+		var x := 106.0 + float(col) * 52.0
+		_road_strip("Town_Avenue_%02d" % col, Vector3(x,0,-10), Vector3(7.5,0.16,270), false)
+	for row in range(5):
+		var z := -130.0 + float(row) * 50.0
+		_road_strip("Town_Crossroad_%02d" % row, Vector3(210,0,z), Vector3(220,0.16,7.5), true)
+	# Clearly marked civic/commercial landmarks along the district edge.
+	_town_building("Angel_Valley_Police_Station", Vector3(310,0,135), 0, 24,11,18)
+	_town_building("Angel_Valley_Fire_Station", Vector3(345,0,135), 1, 22,9,16)
+	_town_building("Angel_Valley_Central_Hospital", Vector3(310,0,170), 2, 30,14,22)
+	_town_building("Angel_Valley_College", Vector3(345,0,170), 3, 27,12,20)
+	_town_building("Angel_Valley_Petrol_Pump", Vector3(310,0,-160), 1, 23,5,16)
+	_town_building("Angel_Valley_Bus_Terminal", Vector3(345,0,-160), 0, 27,7,19)
+	_town_building("Angel_Valley_Auto_Garage", Vector3(310,0,-195), 2, 22,7,16)
+	_town_building("Angel_Valley_Supermarket", Vector3(345,0,-195), 3, 24,8,18)
+
+func _build_village_expansion() -> void:
+	# 110 more rural homes: 11 columns x 10 rows, with lanes and community services.
+	_road_strip("West_Village_Main_Road", Vector3(-250,0,-175), Vector3(6.5,0.14,150), false)
+	_road_strip("West_Village_Cross_Road", Vector3(-250,0,-175), Vector3(155,0.14,6.5), true)
+	for col in range(11):
+		for row in range(10):
+			var x := -315.0 + float(col) * 13.0
+			var z := -230.0 + float(row) * 12.0
+			var idx := col * 10 + row
+			_village_house("West_Village_House_%03d" % idx, Vector3(x,0,z), idx)
+			if idx % 9 == 0:
+				_tree(Vector3(x+4.5,0,z+5.0), 1.0 + float(idx%3)*0.15)
+	_town_building("West_Village_Grocery", Vector3(-320,0,-105), 0, 15,5,11)
+	_town_building("West_Village_School", Vector3(-285,0,-105), 1, 19,7,14)
+	_town_building("West_Village_Fuel_Stop", Vector3(-250,0,-105), 2, 17,5,12)
 
 func _build_south_village() -> void:
 	# Rural village with varied single-storey homes and a central lane.
