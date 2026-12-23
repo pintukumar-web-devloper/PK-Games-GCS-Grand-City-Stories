@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/player_bodyguard_escort.gd" id="1_bodyguards"]
+
+[node name="PlayerBodyguardEscort" type="Node3D"]
+script = ExtResource("1_bodyguards")
+guard_level = 1
+follow_speed = 4.2
+follow_distance = 3.2
