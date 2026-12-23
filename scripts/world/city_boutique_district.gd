@@ -6,13 +6,13 @@ extends Node3D
 const BOUTIQUE_SCENE: PackedScene = preload("res://clothing-boutique.glb")
 
 const SHOP_SITES := [
-	{"name": "Central Fashion Boutique", "position": Vector3(-300.0, 0.0, 82.0), "road_end": Vector3(-84.0, 0.0, 82.0)},
-	{"name": "Westside Style Boutique", "position": Vector3(-300.0, 0.0, -82.0), "road_end": Vector3(-84.0, 0.0, -82.0)},
-	{"name": "Airport Fashion Boutique", "position": Vector3(300.0, 0.0, 250.0), "road_end": Vector3(300.0, 0.0, 188.0)},
-	{"name": "South Fashion Boutique", "position": Vector3(300.0, 0.0, -270.0), "road_end": Vector3(300.0, 0.0, -188.0)},
-	{"name": "North Plaza Boutique", "position": Vector3(0.0, 0.0, 360.0), "road_end": Vector3(0.0, 0.0, 188.0)},
-	{"name": "South Plaza Boutique", "position": Vector3(0.0, 0.0, -360.0), "road_end": Vector3(0.0, 0.0, -188.0)},
-	{"name": "Eastside Fashion Boutique", "position": Vector3(380.0, 0.0, 0.0), "road_end": Vector3(320.0, 0.0, 0.0)}
+	{"name": "Central Fashion Boutique", "position": Vector3(-300.0, 0.0, 82.0), "road_start": Vector3(-280.0, 0.0, 82.0), "road_end": Vector3(-84.0, 0.0, 82.0)},
+	{"name": "Westside Style Boutique", "position": Vector3(-300.0, 0.0, -82.0), "road_start": Vector3(-280.0, 0.0, -82.0), "road_end": Vector3(-84.0, 0.0, -82.0)},
+	{"name": "Airport Fashion Boutique", "position": Vector3(300.0, 0.0, 250.0), "road_start": Vector3(300.0, 0.0, 230.0), "road_end": Vector3(300.0, 0.0, 188.0)},
+	{"name": "South Fashion Boutique", "position": Vector3(300.0, 0.0, -270.0), "road_start": Vector3(300.0, 0.0, -260.0), "road_end": Vector3(300.0, 0.0, -188.0)},
+	{"name": "North Plaza Boutique", "position": Vector3(0.0, 0.0, 360.0), "road_start": Vector3(0.0, 0.0, 330.0), "road_end": Vector3(0.0, 0.0, 188.0)},
+	{"name": "South Plaza Boutique", "position": Vector3(0.0, 0.0, -360.0), "road_start": Vector3(0.0, 0.0, -350.0), "road_end": Vector3(0.0, 0.0, -188.0)},
+	{"name": "Eastside Fashion Boutique", "position": Vector3(380.0, 0.0, 0.0), "road_start": Vector3(360.0, 0.0, 0.0), "road_end": Vector3(320.0, 0.0, 0.0)}
 ]
 
 var _asphalt: StandardMaterial3D
@@ -47,7 +47,7 @@ func _add_shop(site: Dictionary) -> void:
 	add_child(shop)
 
 func _add_access_road(site: Dictionary) -> void:
-	var a: Vector3 = site["position"]
+	var a: Vector3 = site["road_start"]
 	var b: Vector3 = site["road_end"]
 	var delta := b - a
 	var length := Vector2(delta.x, delta.z).length()
