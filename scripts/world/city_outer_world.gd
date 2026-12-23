@@ -138,7 +138,7 @@ func _build_village_expansion() -> void:
 	# 110 more rural homes: 11 columns x 10 rows, with lanes and community services.
 	_road_strip("West_Village_Main_Road", Vector3(-250,0,-175), Vector3(6.5,0.14,150), false)
 	_road_strip("West_Village_Cross_Road", Vector3(-250,0,-175), Vector3(155,0.14,6.5), true)
-	for col in range(11):
+	for col in range(10):
 		for row in range(10):
 			var x := -315.0 + float(col) * 13.0
 			var z := -230.0 + float(row) * 12.0
