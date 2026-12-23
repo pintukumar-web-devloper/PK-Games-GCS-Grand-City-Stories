@@ -85,6 +85,7 @@ func _draw_map() -> void:
 	_draw_marker(Vector2(0.34,-0.34), Color(0.4,0.75,1.0), "A")
 	_draw_marker(Vector2(-0.36,-0.30), Color(0.75,0.85,0.55), "V")
 	_draw_marker(Vector2(0.30,0.20), Color(1.0,0.45,0.75), "M")
+	_draw_marker(Vector2(0.69,0.0), Color(0.35,0.9,1.0), "N")
 	if is_instance_valid(hero):
 		var hp := Vector2(hero.global_position.x / world_extent, hero.global_position.z / world_extent)
 		var dot := origin + Vector2(hp.x, hp.y) * s * 0.5
