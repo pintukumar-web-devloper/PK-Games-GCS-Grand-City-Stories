@@ -31,6 +31,8 @@ func build_outer_world() -> void:
 	_build_east_town()
 	_build_dense_town_district()
 	_build_landmarks_and_transport()
+	_build_transport_models()
+	_build_malls_and_streetscape()
 	_build_south_village()
 	_build_village_expansion()
 	_build_farms()
@@ -176,6 +178,133 @@ func _build_landmarks_and_transport() -> void:
 	_box("Airport_Control_Tower_Roof", Vector3(13.0,0.8,13.0), Vector3(52,15.4,350), _roof[0])
 	# Airport access road joins the north perimeter highway.
 	_road_strip("Airport_Access_Road", Vector3(0,0,244), Vector3(9.0,0.16,92.0), false)
+
+var _moving_train: Node3D
+var _moving_plane: Node3D
+var _transport_time := 0.0
+
+func _process(delta: float) -> void:
+	_transport_time += delta
+	if is_instance_valid(_moving_train):
+		_moving_train.position.z = 12.0 + fposmod(_transport_time * 8.0, 245.0)
+	if is_instance_valid(_moving_plane):
+		var a := _transport_time * 0.10
+		_moving_plane.position = Vector3(cos(a) * 118.0, 52.0 + sin(a * 2.0) * 2.0, 292.0 + sin(a) * 24.0)
+		_moving_plane.rotation.y = -a
+
+func _build_transport_models() -> void:
+	# Moving passenger train: locomotive plus two connected carriages.
+	_moving_train = Node3D.new()
+	_moving_train.name = "Moving_Passenger_Train"
+	_moving_train.position = Vector3(-190, 0, 12)
+	add_child(_moving_train)
+	for i in range(3):
+		var car := Node3D.new()
+		car.position.z = -float(i) * 24.0
+		_moving_train.add_child(car)
+		var body := BoxMesh.new()
+		body.size = Vector3(3.5, 3.6, 21.0)
+		var shell := MeshInstance3D.new()
+		shell.mesh = body
+		shell.material_override = _wall[1] if i == 0 else _glass
+		car.add_child(shell)
+		var roof := BoxMesh.new()
+		roof.size = Vector3(3.7, 0.35, 21.2)
+		var roof_node := MeshInstance3D.new()
+		roof_node.mesh = roof
+		roof_node.material_override = _roof[0]
+		roof_node.position.y = 1.95
+		car.add_child(roof_node)
+		for side in [-1.0, 1.0]:
+			for win in range(5):
+				var window_mesh := BoxMesh.new()
+				window_mesh.size = Vector3(0.08, 1.0, 2.6)
+				var window_node := MeshInstance3D.new()
+				window_node.mesh = window_mesh
+				window_node.material_override = _glass
+				window_node.position = Vector3(side * 1.78, 0.45, -8.0 + float(win) * 4.0)
+				car.add_child(window_node)
+	# Original low-poly aircraft silhouette, animated above the airport.
+	_moving_plane = Node3D.new()
+	_moving_plane.name = "Moving_Passenger_Aircraft"
+	_moving_plane.position = Vector3(-118, 52, 292)
+	add_child(_moving_plane)
+	var fuselage := BoxMesh.new()
+	fuselage.size = Vector3(3.4, 3.0, 22.0)
+	var fuselage_node := MeshInstance3D.new()
+	fuselage_node.mesh = fuselage
+	fuselage_node.material_override = _wall[2]
+	_moving_plane.add_child(fuselage_node)
+	var nose := SphereMesh.new()
+	nose.radius = 1.7
+	nose.height = 3.0
+	var nose_node := MeshInstance3D.new()
+	nose_node.mesh = nose
+	nose_node.material_override = _wall[2]
+	nose_node.position.z = -11.0
+	nose_node.scale = Vector3(1.0, 0.85, 1.8)
+	_moving_plane.add_child(nose_node)
+	var wing := BoxMesh.new()
+	wing.size = Vector3(31.0, 0.45, 5.0)
+	var wing_node := MeshInstance3D.new()
+	wing_node.mesh = wing
+	wing_node.material_override = _roof[0]
+	wing_node.position.z = 1.0
+	_moving_plane.add_child(wing_node)
+	var tail_wing := BoxMesh.new()
+	tail_wing.size = Vector3(10.0, 0.35, 3.0)
+	var tail_node := MeshInstance3D.new()
+	tail_node.mesh = tail_wing
+	tail_node.material_override = _roof[0]
+	tail_node.position = Vector3(0, 1.5, 8.5)
+	_moving_plane.add_child(tail_node)
+	var fin := BoxMesh.new()
+	fin.size = Vector3(0.45, 4.0, 3.5)
+	var fin_node := MeshInstance3D.new()
+	fin_node.mesh = fin
+	fin_node.material_override = _wall[2]
+	fin_node.position = Vector3(0, 2.0, 9.0)
+	_moving_plane.add_child(fin_node)
+	for side in [-1.0, 1.0]:
+		var engine := CylinderMesh.new()
+		engine.top_radius = 0.75
+		engine.bottom_radius = 0.75
+		engine.height = 4.0
+		var engine_node := MeshInstance3D.new()
+		engine_node.mesh = engine
+		engine_node.material_override = _rock
+		engine_node.rotation.x = PI / 2.0
+		engine_node.position = Vector3(side * 7.0, -0.9, 1.0)
+		_moving_plane.add_child(engine_node)
+
+func _build_malls_and_streetscape() -> void:
+	# Eleven additional exterior malls: twelve total including the east-town mega mall.
+	var mall_sites := [Vector3(-145,0,-65), Vector3(-72,0,-145), Vector3(8,0,-145), Vector3(82,0,-145), Vector3(145,0,155), Vector3(72,0,235), Vector3(-72,0,235), Vector3(-145,0,185), Vector3(285,0,105), Vector3(285,0,-285), Vector3(-285,0,5)]
+	for i in range(mall_sites.size()):
+		var p: Vector3 = mall_sites[i]
+		_town_building("Angel_Valley_Mall_%02d" % (i + 2), p, i, 34.0, 12.0, 25.0)
+		_box("Mall_Glass_Front_%02d" % i, Vector3(27.0,5.0,0.18), p + Vector3(0,6.0,-12.65), _glass)
+		_box("Mall_Sign_%02d" % i, Vector3(15.0,1.4,0.3), p + Vector3(0,11.0,-12.8), _roof[1])
+	# Sidewalks beside major town and city roads (visual only, no collision).
+	for x in [-88.0, -80.0, 80.0, 88.0, 116.0, 124.0, 166.0, 174.0, 216.0, 224.0, 266.0, 274.0, 316.0, 324.0]:
+		_box("Roadside_Sidewalk", Vector3(1.8,0.12,500.0), Vector3(x,0.07,0), _wall[2])
+	for z in [-192.0, -184.0, -112.0, -104.0, 20.0, 28.0, 62.0, 70.0, 104.0, 112.0, 184.0, 192.0]:
+		_box("Roadside_Sidewalk", Vector3(650.0,0.12,1.8), Vector3(0,0.07,z), _wall[2])
+	# Street lamps and electricity poles along the main corridors.
+	for x in [-84.0, -42.0, 42.0, 84.0, 120.0, 170.0, 220.0, 270.0, 320.0]:
+		for z in range(-180, 181, 34):
+			var pole := _box("Street_Light_Pole", Vector3(0.22,6.0,0.22), Vector3(x + 5.0,3.0,float(z)), _roof[0])
+			_box("Street_Light_Arm", Vector3(1.8,0.16,0.16), pole.position + Vector3(0.8,2.7,0), _roof[0])
+			_box("Street_Light_Lamp", Vector3(0.7,0.18,0.5), pole.position + Vector3(1.5,2.62,0), _road_line)
+			if int(abs(z)) % 68 == 0:
+				_box("Electricity_Utility_Pole", Vector3(0.28,8.0,0.28), Vector3(x - 4.0,4.0,float(z)), _trunk)
+				_box("Utility_Crossarm", Vector3(2.2,0.16,0.16), Vector3(x - 4.0,7.5,float(z)), _roof[0])
+	# Decorative benches along selected promenades; no interaction or collision.
+	for i in range(14):
+		var z := -150.0 + float(i) * 22.0
+		var x := 92.0 if i % 2 == 0 else -92.0
+		_box("Park_Bench_Seat", Vector3(2.2,0.18,0.65), Vector3(x,0.65,z), _roof[0])
+		_box("Park_Bench_Back", Vector3(2.2,0.8,0.16), Vector3(x,1.05,z+0.28), _wall[1])
 
 func _build_village_expansion() -> void:
 	# 100 more rural homes: 10 columns x 10 rows, with lanes and community services.
