@@ -147,19 +147,19 @@ func _build_landmarks_and_transport() -> void:
 	_box("Mega_Mall_Glass_Front", Vector3(34.0,7.0,0.22), Vector3(345,6.2,-93.1), _glass)
 	_box("Mega_Mall_Main_Sign", Vector3(20.0,2.0,0.35), Vector3(345,14.0,-93.3), _roof[1])
 	# Train station west of downtown, with platforms, rails and a stationary train.
-	_town_building("Angel_Valley_Railway_Station", Vector3(-160,0,5), 1, 38.0, 9.0, 20.0)
+	_town_building("Angel_Valley_Railway_Station", Vector3(-145,0,5), 1, 38.0, 9.0, 20.0)
 	_box("Railway_Station_Canopy", Vector3(48.0,0.55,13.0), Vector3(-160,7.0,20.0), _roof[2])
-	for track_x in [-174.0,-166.0]:
+	for track_x in [-190.0,-182.0]:
 		_box("Railway_Track_Bed", Vector3(3.0,0.25,280.0), Vector3(track_x,0.12,145.0), _rock)
 		_box("Railway_Rail_Left", Vector3(0.16,0.22,280.0), Vector3(track_x-0.85,0.32,145.0), _road_line)
 		_box("Railway_Rail_Right", Vector3(0.16,0.22,280.0), Vector3(track_x+0.85,0.32,145.0), _road_line)
 		for z in range(8,280,4):
 			_box("Railway_Sleeper", Vector3(3.0,0.18,0.42), Vector3(track_x,0.25,float(z)), _roof[0])
 	# A simple static passenger train exterior at the station; no interior access.
-	_solid_box("Station_Train_Carriage_01", Vector3(3.6,3.8,22.0), Vector3(-174,2.3,10), _glass)
-	_solid_box("Station_Train_Carriage_02", Vector3(3.6,3.8,22.0), Vector3(-174,2.3,34), _glass)
+	_solid_box("Station_Train_Carriage_01", Vector3(3.6,3.8,22.0), Vector3(-190,2.3,10), _glass)
+	_solid_box("Station_Train_Carriage_02", Vector3(3.6,3.8,22.0), Vector3(-190,2.3,34), _glass)
 	for z in [1.0,5.0,9.0,13.0,25.0,29.0,33.0,37.0]:
-		_box("Train_Window", Vector3(0.08,1.2,2.2), Vector3(-172.12,3.0,z), _road_line)
+		_box("Train_Window", Vector3(0.08,1.2,2.2), Vector3(-188.12,3.0,z), _road_line)
 	# Airport on the northern outskirts: runway, taxiway, terminal and control tower.
 	_box("Angel_Valley_Airport_Runway", Vector3(250.0,0.22,26.0), Vector3(0,0.02,292), _road)
 	_box("Airport_Runway_Centre_Line", Vector3(226.0,0.035,0.22), Vector3(0,0.15,292), _road_line)
