@@ -22,7 +22,7 @@ var mobile_run := false
 var animation_player: AnimationPlayer
 var current_animation := ""
 var extra_animation_director: Node
-var _was_on_floor := false
+var _was_airborne := false
 var _landing_animation_lock := 0.0
 var _swimming := false
 
@@ -235,17 +235,18 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 	if is_on_floor() and Input.is_key_just_pressed(KEY_SPACE):
 		velocity.y = jump_velocity
+		_was_airborne = true
 		play_extra_animation("Run Jump")
 		_landing_animation_lock = 0.25
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
-		if not _was_on_floor and _landing_animation_lock <= 0.0:
+		if _was_airborne:
+			_was_airborne = false
 			_landing_animation_lock = 0.45
 			play_extra_animation("Land Three Point")
 		velocity.y = maxf(velocity.y, 0.0)
 	move_and_slide()
-	_was_on_floor = is_on_floor()
 	if _landing_animation_lock > 0.0:
 		_landing_animation_lock = maxf(0.0, _landing_animation_lock - delta)
 		if _landing_animation_lock > 0.0:
