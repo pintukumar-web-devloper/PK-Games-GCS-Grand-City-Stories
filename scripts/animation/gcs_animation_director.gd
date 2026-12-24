@@ -45,6 +45,10 @@ func play_animation(clip_name: String, blend: float = -1.0, custom_speed: float 
 	animation_player.play(library_name + "/" + clip_name, fade, custom_speed)
 	return true
 
+func stop_animation() -> void:
+	if animation_player != null:
+		animation_player.stop()
+
 func has_animation(clip_name: String) -> bool:
 	return animation_player != null and animation_player.has_animation(library_name + "/" + clip_name)
 
