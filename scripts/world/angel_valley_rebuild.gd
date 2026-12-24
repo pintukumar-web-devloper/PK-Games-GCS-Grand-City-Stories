@@ -57,6 +57,7 @@ func build_city() -> void:
 	_build_skyline_helipads_and_bypass()
 	_build_named_city_malls()
 	_build_city_utility_and_public_details()
+	_build_citywide_night_accents()
 	_build_outer_village_hamlets()
 
 func _make_materials() -> void:
@@ -1959,6 +1960,60 @@ func _build_city_utility_and_public_details() -> void:
 		_cylinder("Road_Sign_Post",0.10,0.08,3.4,Vector3(x,1.7,z),pole_mat,8)
 		_architectural_shell("Road_Direction_Sign",Vector3(x,3.15,z),2.8,0.22,0.85,sign_blue)
 
+
+
+func _build_citywide_night_accents() -> void:
+	# Emissive accent markers add a readable night-time city identity without
+	# spawning hundreds of real-time lights on low-memory mobile devices.
+	var glow_material := StandardMaterial3D.new()
+	glow_material.albedo_color = Color(0.95,0.66,0.28)
+	glow_material.emission_enabled = true
+	glow_material.emission = Color(1.0,0.42,0.12)
+	glow_material.emission_energy_multiplier = 1.35
+	glow_material.roughness = 0.32
+	var marker_mesh := SphereMesh.new()
+	marker_mesh.radius = 0.16
+	marker_mesh.height = 0.32
+	marker_mesh.radial_segments = 7
+	marker_mesh.rings = 4
+	var markers := MultiMesh.new()
+	markers.transform_format = MultiMesh.TRANSFORM_3D
+	markers.mesh = marker_mesh
+	var marker_positions: Array[Vector3] = []
+	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		for z in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+			marker_positions.append(Vector3(x,0.32,z))
+	markers.instance_count = marker_positions.size()
+	for i in range(marker_positions.size()):
+		markers.set_instance_transform(i,Transform3D(Basis.IDENTITY,marker_positions[i]))
+	var marker_node := MultiMeshInstance3D.new()
+	marker_node.name = "Citywide_Emissive_Night_Intersection_Markers"
+	marker_node.multimesh = markers
+	marker_node.material_override = glow_material
+	add_child(marker_node)
+	# Small skyline beacons are emissive meshes, not expensive per-tower lights.
+	var beacon_mesh := SphereMesh.new()
+	beacon_mesh.radius = 0.42
+	beacon_mesh.height = 0.84
+	beacon_mesh.radial_segments = 8
+	beacon_mesh.rings = 4
+	var beacon_multi := MultiMesh.new()
+	beacon_multi.transform_format = MultiMesh.TRANSFORM_3D
+	beacon_multi.mesh = beacon_mesh
+	var beacon_positions: Array[Vector3] = []
+	for i in range(22):
+		var x := -1370.0 + float((i*19)%2740)
+		var z := -1360.0 + float((i*37)%2720)
+		var h := 48.0 + float((i*17)%8)*13.0
+		beacon_positions.append(Vector3(x,h+8.2,z))
+	beacon_multi.instance_count = beacon_positions.size()
+	for i in range(beacon_positions.size()):
+		beacon_multi.set_instance_transform(i,Transform3D(Basis.IDENTITY,beacon_positions[i]))
+	var beacon_node := MultiMeshInstance3D.new()
+	beacon_node.name = "Skyline_Emissive_Rooftop_Beacons"
+	beacon_node.multimesh = beacon_multi
+	beacon_node.material_override = glow_material
+	add_child(beacon_node)
 
 func _build_outer_village_hamlets() -> void:
 	# Four rural hamlets extend the village beyond the original southern roadside row.
