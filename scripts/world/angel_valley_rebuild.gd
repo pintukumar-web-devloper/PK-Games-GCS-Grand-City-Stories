@@ -43,6 +43,8 @@ func build_city() -> void:
 	_build_outer_town_and_village()
 	_build_airport_and_rail_hub()
 	_build_harbour_and_lighthouse()
+	_build_fortress_jungle_details()
+	_build_outer_city_expansion()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -838,3 +840,105 @@ func _build_harbour_and_lighthouse() -> void:
 	_cylinder("Lighthouse_Lantern_Room", 4.0, 4.0, 4.0, Vector3(820, 34.0, 1110), glass, 20)
 	_cylinder("Lighthouse_Roof", 4.8, 0.25, 2.8, Vector3(820, 37.4, 1110), red, 20)
 	_sphere("Lighthouse_Beacon", 0.7, Vector3(820, 34.0, 1110), lamp_glow)
+
+
+func _build_fortress_jungle_details() -> void:
+	# Monumental outer approach: layered cliff terraces, old stone bridges and jungle reclaiming the ruin.
+	var basalt := _mat(Color(0.105,0.12,0.115),0.0,1.0)
+	var moss_stone := _mat(Color(0.25,0.29,0.23),0.0,1.0)
+	var ancient_gold := _mat(Color(0.43,0.34,0.19),0.22,0.72)
+	var fx := -80.0
+	var fz := -1640.0
+	var summit := 228.0
+	# Huge broken retaining walls make the mountain fortress silhouette readable from the valley.
+	for tier in range(3):
+		var radius := 270.0-float(tier)*47.0
+		var y := 28.0+float(tier)*61.0
+		for segment in range(14):
+			var angle := TAU*float(segment)/14.0
+			var x := fx+cos(angle)*radius
+			var z := fz+sin(angle)*radius+75.0
+			if segment%5 != 2:
+				_architectural_shell("Fortress_Outer_Terrace_Wall_%d_%d" % [tier,segment],Vector3(x,y,z),34.0,9.0,12.0+float(segment%3)*3.0,basalt if segment%2==0 else weathered_fort_material())
+			if segment%3==0:
+				_cylinder("Fortress_Terrace_Round_Turret",7.0,5.0,19.0,Vector3(x,y+9.0,z),moss_stone,12)
+	# Two ancient stone spans cross the ravine approach; broken parapets frame the drop.
+	for bridge_index in range(2):
+		var bridge_z := fz+175.0-float(bridge_index)*82.0
+		var bridge_y := 54.0+float(bridge_index)*66.0
+		var deck := _plane("Fortress_Ravine_Stone_Bridge_Deck_%d" % bridge_index,Vector2(76.0,15.0),Vector3(fx+155.0,bridge_y,bridge_z),moss_stone)
+		deck.rotation.y = -0.16
+		for side in [-1.0,1.0]:
+			for post in range(7):
+				var px := fx+119.0+float(post)*12.0
+				_cylinder("Fortress_Bridge_Broken_Parapet_Post",0.75,0.62,3.2,Vector3(px,bridge_y+1.6,bridge_z+side*7.0),ancient_gold,7)
+		for side in [-1.0,1.0]:
+			_cylinder("Fortress_Bridge_Stone_Arch_Pier",4.0,3.0,bridge_y+8.0,Vector3(fx+155.0,bridge_y*0.5,bridge_z+side*6.0),basalt,10)
+	# Tall carved gateway fragments and a monumental fallen lintel on the final ascent.
+	for side in [-1.0,1.0]:
+		_architectural_shell("Fortress_Great_Approach_Gate_Pier",Vector3(fx+side*25.0,summit-2.0,fz+137.0),8.0,10.0,31.0,weathered_fort_material())
+		_cylinder("Fortress_Gate_Pier_Capital",5.5,4.2,3.2,Vector3(fx+side*25.0,summit+30.0,fz+137.0),ancient_gold,8)
+	_quad_mesh("Fortress_Fallen_Gate_Lintel",Vector3(fx-30.0,summit+26.0,fz+132.0),Vector3(fx+30.0,summit+26.0,fz+132.0),Vector3(fx+27.0,summit+31.0,fz+137.0),Vector3(fx-27.0,summit+31.0,fz+137.0),moss_stone)
+	# Jungle roots and vines climb the outer walls and abandoned towers.
+	for i in range(26):
+		var angle := float(i)*2.399963
+		var x := fx+cos(angle)*(88.0+float(i%4)*4.0)
+		var z := fz+sin(angle)*(68.0+float(i%3)*5.0)
+		var height := 7.0+float((i*7)%13)
+		var vine := _cylinder("Fortress_Hanging_Jungle_Vine_%02d" % i,0.22,0.08,height,Vector3(x,summit+height*0.5+8.0,z),foliage[i%foliage.size()],7)
+		vine.rotation.z = cos(angle)*0.18
+		vine.rotation.x = sin(angle)*0.18
+		if i%2==0:
+			_tree(Vector3(x+cos(angle)*7.0,summit,z+sin(angle)*7.0),0.62+float(i%3)*0.12)
+	# Broken royal courtyard altar, stone relief panels and an eerie blue-green beacon.
+	_architectural_shell("Fortress_Ancient_Courtyard_Altar",Vector3(fx+7.0,summit+0.2,fz+19.0),18.0,13.0,5.0,moss_stone)
+	for i in range(6):
+		var x := fx-22.0+float(i)*8.8
+		_cylinder("Fortress_Courtyard_Carved_Pillar",1.0,0.75,9.0,Vector3(x,summit+4.5,fz+43.0),ancient_gold,8)
+	var eerie := OmniLight3D.new()
+	eerie.name = "Fortress_Overgrown_Ruin_Eerie_Beacon"
+	eerie.position = Vector3(fx+8.0,summit+18.0,fz+12.0)
+	eerie.light_color = Color(0.12,0.42,0.32)
+	eerie.light_energy = 1.05
+	eerie.omni_range = 52.0
+	add_child(eerie)
+
+
+func weathered_fort_material() -> Material:
+	return _mat(Color(0.29,0.28,0.24),0.0,0.99)
+
+
+func _build_outer_city_expansion() -> void:
+	# New low-rise neighbourhoods extend Angel Valley beyond the original central grid.
+	var town_asphalt := _mat(Color(0.075,0.082,0.085),0.0,0.96)
+	var market_trim := _mat(Color(0.76,0.61,0.39),0.0,0.84)
+	var civic_stone := _mat(Color(0.48,0.47,0.41),0.0,0.94)
+	var district_index := 0
+	for side in [-1.0,1.0]:
+		var district_x := side*930.0
+		for z in [-470.0,-320.0,-170.0,170.0,320.0,470.0]:
+			var road := _plane("Outer_District_Access_Road",Vector2(13.0,128.0),Vector3(district_x, -0.025,z),town_asphalt)
+			for dash in range(4):
+				_plane("Outer_District_Road_Marking",Vector2(0.18,8.0),Vector3(district_x,0.015,z-45.0+float(dash)*28.0),road_mark)
+			for lane_side in [-1.0,1.0]:
+				_plane("Outer_District_Footpath",Vector2(3.0,128.0),Vector3(district_x+lane_side*9.0,0.01,z),concrete)
+			for offset in [-52.0,52.0]:
+				var house_x := district_x+offset
+				_build_house("Outer_District_Home_%03d" % district_index,Vector3(house_x,0,z),district_index+80)
+				district_index += 1
+	# A distinct old-town market with arcaded shopfronts and a public square.
+	for i in range(6):
+		var x := -390.0+float(i)*156.0
+		_architectural_shell("Old_Town_Market_Arcade_%02d" % i,Vector3(x,0,790.0),26.0,18.0,8.0,market_trim if i%2==0 else warm_wall)
+		for bay in range(3):
+			var wx := x-7.0+float(bay)*7.0
+			_quad_mesh("Old_Town_Market_Shutter",Vector3(wx,1.0,780.75),Vector3(wx+4.2,1.0,780.75),Vector3(wx+4.2,5.8,780.75),Vector3(wx,5.8,780.75),glass)
+			_cylinder("Old_Town_Arcade_Column",0.48,0.38,7.5,Vector3(wx+5.2,3.75,779.0),civic_stone,9)
+	# Small civic landmarks give the new suburbs recognisable destinations.
+	_architectural_shell("Outer_District_Civic_Hall",Vector3(900.0,0,680.0),54.0,36.0,17.0,civic_stone)
+	_architectural_shell("Outer_District_Bus_Terminal",Vector3(-900.0,0,680.0),68.0,28.0,8.0,concrete)
+	for i in range(5):
+		var x := -940.0+float(i)*20.0
+		_cylinder("Bus_Terminal_Canopy_Support",0.42,0.32,7.0,Vector3(x,3.5,664.0),roof_mat,8)
+	for x in [-1050.0,-850.0,850.0,1050.0]:
+		_tree(Vector3(x,0,760.0),1.15)
