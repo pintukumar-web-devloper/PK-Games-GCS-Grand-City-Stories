@@ -5,6 +5,7 @@ class_name GCSForceWeaponAttachment
 
 @export var player_weapon_scene: PackedScene
 @export var police_weapon_scene: PackedScene
+@export var police_dual_pistol_scene: PackedScene
 @export var army_weapon_scene: PackedScene
 @export var navy_weapon_scene: PackedScene
 @export var commando_weapon_scene: PackedScene
@@ -31,6 +32,9 @@ const HAND_HINTS := [
 const SHARED_VISUAL_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
 const PLAYER_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
 const POLICE_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
+# The repository currently contains Glock17.rar, not an importable GLB.
+# If it is extracted/imported later, these paths enable a two-hand visual loadout.
+const POLICE_DUAL_PISTOL_CANDIDATES := ["res://converted_assets/Glock17_visual.glb", "res://Glock17.glb", "res://glock17.glb"]
 const ARMY_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
 const NAVY_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
 const COMMANDO_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
@@ -50,6 +54,8 @@ func _process(delta: float) -> void:
 		_scan_world()
 
 func _resolve_default_scenes() -> void:
+	if police_dual_pistol_scene == null:
+		police_dual_pistol_scene = _load_first_scene(POLICE_DUAL_PISTOL_CANDIDATES)
 	if player_weapon_scene == null:
 		player_weapon_scene = _load_first_scene(PLAYER_MODEL_CANDIDATES)
 	if police_weapon_scene == null:
@@ -117,6 +123,10 @@ func _attach_to_skeleton(skeleton: Skeleton3D, role: String) -> void:
 	var key := skeleton.get_instance_id()
 	if _attached_skeletons.has(key):
 		return
+	if role == "police" and police_dual_pistol_scene != null:
+		_attach_dual_pistols(skeleton, police_dual_pistol_scene)
+		_attached_skeletons[key] = role + "_dual_pistol"
+		return
 	var scene := _weapon_for_role(role)
 	if scene == null:
 		if not _warned_roles.has(role):
@@ -140,10 +150,32 @@ func _attach_to_skeleton(skeleton: Skeleton3D, role: String) -> void:
 		visual.scale = weapon_scale
 	_attached_skeletons[key] = role
 
-func _find_hand_bone(skeleton: Skeleton3D) -> int:
+
+
+func _attach_dual_pistols(skeleton: Skeleton3D, scene: PackedScene) -> void:
+	var right_index := _find_hand_bone(skeleton, false)
+	var left_index := _find_hand_bone(skeleton, true)
+	if right_index < 0 or left_index < 0:
+		return
+	for hand_data in [{"index": right_index, "label": "Right"}, {"index": left_index, "label": "Left"}]:
+		var attachment := BoneAttachment3D.new()
+		attachment.name = "GCSVisualPistolAttachment_" + str(hand_data.label)
+		attachment.bone_name = skeleton.get_bone_name(int(hand_data.index))
+		skeleton.add_child(attachment)
+		var pistol := scene.instantiate()
+		pistol.name = "GCSVisualPistol_" + str(hand_data.label)
+		attachment.add_child(pistol)
+		if pistol is Node3D:
+			var visual := pistol as Node3D
+			visual.position = hand_position_offset
+			visual.rotation_degrees = hand_rotation_degrees
+			visual.scale = weapon_scale
+
+func _find_hand_bone(skeleton: Skeleton3D, left_hand: bool = false) -> int:
+	var hints := ["bip01 l hand", "l hand", "left hand", "hand_l", "hand.l", "mixamorig:lefthand", "mixamorig:left_hand", "lefthand", "handleft"] if left_hand else HAND_HINTS
 	for i in range(skeleton.get_bone_count()):
 		var bone := skeleton.get_bone_name(i).to_lower().replace("_", "").replace(" ", "")
-		for hint in HAND_HINTS:
+		for hint in hints:
 			var normalized_hint := hint.to_lower().replace("_", "").replace(" ", "")
 			if bone == normalized_hint or bone.ends_with(normalized_hint):
 				return i
