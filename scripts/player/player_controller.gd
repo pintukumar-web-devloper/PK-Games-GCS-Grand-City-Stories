@@ -148,8 +148,11 @@ func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePat
 		var source_track_path := clip.track_get_path(track_index)
 		if source_track_path.get_subname_count() < 1:
 			continue
-		var bone_name := source_track_path.get_subname(source_track_path.get_subname_count() - 1)
-		clip.track_set_path(track_index, NodePath(str(target_skeleton_path) + ":" + str(bone_name)))
+		var source_bone_name := source_track_path.get_subname(source_track_path.get_subname_count() - 1)
+		var target_bone_name := _find_bone_name(source_bone_name)
+		if target_bone_name.is_empty():
+			continue
+		clip.track_set_path(track_index, NodePath(str(target_skeleton_path) + ":" + target_bone_name))
 		compatible_tracks += 1
 	source_root.queue_free()
 	if compatible_tracks == 0:
@@ -158,6 +161,19 @@ func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePat
 	library.add_animation(clip_name, clip)
 	print("GCS imported ", clip_name, " animation with ", compatible_tracks, " bone tracks.")
 	return 1
+
+func _find_bone_name(wanted: String) -> String:
+	var skeleton := _find_skeleton(visual)
+	if skeleton == null:
+		return ""
+	var exact := skeleton.find_bone(wanted)
+	if exact >= 0:
+		return skeleton.get_bone_name(exact)
+	for index in range(skeleton.get_bone_count()):
+		var actual := skeleton.get_bone_name(index)
+		if actual.to_lower() == wanted.to_lower():
+			return actual
+	return ""
 
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:
