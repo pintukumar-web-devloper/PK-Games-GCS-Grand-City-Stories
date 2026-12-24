@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[node name="AngelValleyMilitaryBase" type="Node3D"]
+metadata/description = "Military base layout anchors; authored building and soldier assets are pending."
+
+[node name="SquadSpawn01" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="SquadSpawn02" type="Marker3D" parent="."]
+position = Vector3(3, 0, 2)
+
+[node name="SquadSpawn03" type="Marker3D" parent="."]
+position = Vector3(-3, 0, 2)
+
+[node name="SquadSpawn04" type="Marker3D" parent="."]
+position = Vector3(6, 0, 4)
+
+[node name="SquadSpawn05" type="Marker3D" parent="."]
+position = Vector3(-6, 0, 4)
+
+[node name="SquadSpawn06" type="Marker3D" parent="."]
+position = Vector3(0, 0, 6)
+
+[node name="PatrolPoint01" type="Marker3D" parent="."]
+position = Vector3(24, 0, 0)
+
+[node name="PatrolPoint02" type="Marker3D" parent="."]
+position = Vector3(24, 0, 24)
+
+[node name="PatrolPoint03" type="Marker3D" parent="."]
+position = Vector3(0, 0, 24)
+
+[node name="PatrolPoint04" type="Marker3D" parent="."]
+position = Vector3(-24, 0, 24)
+
+[node name="PatrolPoint05" type="Marker3D" parent="."]
+position = Vector3(-24, 0, 0)
