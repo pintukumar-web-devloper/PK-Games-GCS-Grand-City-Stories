@@ -112,3 +112,13 @@ Do not mark an asset as release-ready until its source/license and import checks
 - The current weapon attachment manager attempts to use the AK47 source as a generic visual prop for matching force-role skeletons. It does not yet provide distinct per-role AK47/pistol assignments, and character coverage is not verified.
 - Army/Navy character scene files are not currently confirmed in the world scene. Police GLBs and the bodyguard escort scene exist, but their exact hand-bone compatibility is untested.
 - Do not treat the weapon wheel labels, grenade signal or RPG-7 catalogue entry as a functioning inventory, grenade mechanic or mounted ship weapon until the corresponding models, handlers and Godot runtime checks are completed.
+
+
+## Mobile weapon HUD — 2026-12-24
+
+- Expanded `scripts/player/mobile_hud.gd` weapon wheel from four generic quadrants to five named slots: Fist, Pistol, AK-47, RPG-7 and Grenade.
+- Added a query method for the selected weapon name and a setter for per-slot availability. Unverified models are shown as unavailable until their import/attachment is validated.
+- Current default availability is Fist only. Pistol, AK-47, RPG-7 and Grenade remain listed but locked because the Glock archive has not been extracted, AK47.blend is not yet a verified Godot PackedScene, and separate RPG-7 / grenade model files have not been found in the current repository tree.
+- The weapon wheel emits the existing `weapon_selected(slot)` signal. This does not yet connect to a complete weapon inventory, character hand props, grenade action, projectile visuals, or Navy ship equipment.
+- The current player mobile HUD is not a separate Navy crew HUD. Navy ship visual equipment and crew loadouts still need their own scenes and verified source models.
+- No Godot runtime or Android HUD test has been run for this change.
