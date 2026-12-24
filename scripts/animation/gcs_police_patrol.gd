@@ -29,7 +29,7 @@ func _ready() -> void:
 			var director := Node.new()
 			director.name = "GCSExtraAnimationDirector"
 			director.set_script(director_script)
-			director.set("target_visual_path", visual_path)
+			director.set("target_visual_path", NodePath("../" + str(visual_path)))
 			director.set("source_glb_path", "res://assets/animations/hero/Hero_Walk.glb")
 			director.set("allowed_animation_names", PackedStringArray(["Walks_forward_like_a_ninja"]))
 			add_child(director)
