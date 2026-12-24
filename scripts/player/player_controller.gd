@@ -22,6 +22,7 @@ var mobile_run := false
 var animation_player: AnimationPlayer
 var current_animation := ""
 var extra_animation_director: Node
+var action_animation_rig: Node
 var _was_airborne := false
 var _landing_animation_lock := 0.0
 var _swimming := false
@@ -32,6 +33,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_setup_hero_animations()
 	_setup_extra_animations()
+	_setup_action_animation_rig()
 	_setup_mobile_hud()
 
 func _setup_extra_animations() -> void:
@@ -45,6 +47,28 @@ func _setup_extra_animations() -> void:
 	director.set("target_visual_path", NodePath("../HeroVisual"))
 	add_child(director)
 	extra_animation_director = director
+
+func _setup_action_animation_rig() -> void:
+	var rig_script := load("res://scripts/animation/gcs_police_animation_rig.gd") as Script
+	if rig_script == null:
+		push_warning("GCS action animation rig could not be loaded.")
+		return
+	action_animation_rig = Node.new()
+	action_animation_rig.name = "GCSActionAnimationRig"
+	action_animation_rig.set_script(rig_script)
+	action_animation_rig.set("character_root_path", NodePath(".."))
+	action_animation_rig.set("initial_animation", "Idle")
+	visual.add_child(action_animation_rig)
+
+func play_gameplay_action(action_name: String, blend: float = 0.12) -> bool:
+	if action_animation_rig == null:
+		return false
+	if animation_player != null:
+		animation_player.stop()
+	if extra_animation_director != null:
+		extra_animation_director.call("stop_animation")
+	current_animation = "action:" + action_name
+	return bool(action_animation_rig.call("play", action_name, blend))
 
 func set_swimming(active: bool) -> void:
 	_swimming = active
