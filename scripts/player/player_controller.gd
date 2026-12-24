@@ -20,12 +20,34 @@ var mobile_input := Vector2.ZERO
 var mobile_run := false
 var animation_player: AnimationPlayer
 var current_animation := ""
+var extra_animation_director: Node
 
 func _ready() -> void:
 	camera_yaw = rotation.y
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_setup_hero_animations()
+	_setup_extra_animations()
 	_setup_mobile_hud()
+
+func _setup_extra_animations() -> void:
+	var director_script := load("res://scripts/animation/gcs_animation_director.gd") as Script
+	if director_script == null:
+		push_warning("GCS extra animation director could not be loaded.")
+		return
+	var director := Node.new()
+	director.name = "GCSExtraAnimationDirector"
+	director.set_script(director_script)
+	director.set("target_visual_path", NodePath("../HeroVisual"))
+	add_child(director)
+	extra_animation_director = director
+
+func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
+	if extra_animation_director == null:
+		return false
+	if animation_player != null:
+		animation_player.stop()
+	var played: bool = bool(extra_animation_director.call("play_animation", clip_name, blend))
+	return played
 
 func _setup_mobile_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -144,6 +166,8 @@ func _play_animation(animation_name: String) -> void:
 	if current_animation == animation_name:
 		return
 	current_animation = animation_name
+	if extra_animation_director != null:
+		extra_animation_director.call("stop_animation")
 	animation_player.play("gcs/" + animation_name, 0.18)
 
 func _unhandled_input(event: InputEvent) -> void:
