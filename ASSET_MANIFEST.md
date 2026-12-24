@@ -56,3 +56,18 @@ Do not mark an asset as release-ready until its source/license and import checks
 - `r8.obj` contains 169,840 vertices, 169,840 UV coordinates, 169,840 normals and 72,202 faces. Its companion `r8.mtl` supplies fallback materials but no original texture maps; retain as a source model, not a verified final textured car.
 - Removed the orphan `Fortuner.mtl` and `glk.mtl` files because neither had a matching standalone OBJ/GLB in the repository root and neither file is a vehicle model by itself. The ZIP archives were not unpacked in this check, so their internal contents remain unverified.
 - Structural file validation does not prove that a car looks complete in-game. Godot import, visual inspection, scale, wheel placement and Android rendering still require runtime testing.
+
+
+## Police vehicle integration — 2026-12-24
+
+| Asset | Source | Confirmed contents | Status | Remaining work |
+|---|---|---|---|---|
+| Constable — Ford Crown Victoria Police Interceptor | Chat attachment: `Ford+Crown+Victoria+Police+Interceptor.blend` (12 MB, Blender 2.79) plus previously supplied texture archive | Blend data contains Crown Victoria body/interior and named wheel, steering, brake and suspension rig elements | Inspected locally in chat; **not yet in GitHub** and not exported to Godot format | Add the source asset to the repository, export/convert to GLB or a Godot-supported scene, inspect materials and pivots, create collision and wheel/driving setup |
+| Inspector — Police Car 8 | `Police_Car_8.zip` (already in repository root) | ZIP contains FBX (82.8 MB), OBJ (2.4 MB), MTL and six BMP textures. OBJ has 20,462 vertices, 23,607 faces and groups for Body, Steer, four doors and four wheels | Source archive present; **not yet extracted/imported as a Godot vehicle scene** | Extract/import source, connect the correct texture maps, inspect green inspector livery, create collision and wheel/driving setup |
+
+### Police vehicle wiring status
+
+- Intended assignment: Crown Victoria = Constable patrol car; Police Car 8 = Inspector patrol car.
+- Existing `scripts/world/gcs_police_response.gd` calls `CityVehicleFleet.create_car()`, but a matching `CityVehicleFleet` implementation was not found in the current repository tree inspection.
+- Do not mark either police vehicle as integrated or game-ready until both vehicle scenes exist, the fleet implementation instantiates them by role, and Godot import/runtime checks pass.
+- No Godot editor/runtime test has been run as part of this audit.
