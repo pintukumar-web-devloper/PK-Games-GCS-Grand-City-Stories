@@ -22,6 +22,7 @@ var _leg_parts: Array[Node3D] = []
 var _wing_parts: Array[Node3D] = []
 var _tail_parts: Array[Node3D] = []
 var _head_parts: Array[Node3D] = []
+var _trunk_parts: Array[Node3D] = []
 var _body_parts: Array[Node3D] = []
 
 func _ready() -> void:
@@ -63,6 +64,7 @@ func _collect_animated_parts() -> void:
 	_wing_parts.clear()
 	_tail_parts.clear()
 	_head_parts.clear()
+	_trunk_parts.clear()
 	_body_parts.clear()
 	_collect_recursive(self)
 
@@ -76,6 +78,8 @@ func _collect_recursive(parent: Node) -> void:
 				_wing_parts.append(part)
 			elif part.name.contains("Tail"):
 				_tail_parts.append(part)
+			elif part.name.contains("Trunk"):
+				_trunk_parts.append(part)
 			elif part.name.contains("Head") or part.name.contains("Face"):
 				_head_parts.append(part)
 			elif part.name.contains("Body") or part.name.contains("Chest"):
@@ -98,6 +102,9 @@ func _update_animation() -> void:
 		tail.rotation.z = sin(_phase * 1.7) * 0.10
 	for head in _head_parts:
 		head.rotation.x = sin(_phase * 1.3) * 0.035
+	for trunk in _trunk_parts:
+		trunk.rotation.x = sin(_phase * 1.1) * 0.16
+		trunk.rotation.z = sin(_phase * 0.8) * 0.08
 	position.y = _base_y + sin(_phase * 2.0) * vertical_bob
 
 func _try_animal_call() -> void:
