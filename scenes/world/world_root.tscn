@@ -1,21 +1,14 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/villa_courtyard.tscn" id="3_courtyard"]
 [ext_resource type="PackedScene" path="res://scenes/world/villa_home_assembly.tscn" id="4_villa_home"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_roads.tscn" id="5_city_roads"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_river_bridge.tscn" id="6_river"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_mountains_waterfall.tscn" id="7_mountains"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_downtown.tscn" id="8_downtown"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_suburbs.tscn" id="9_suburbs"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_outer_world.tscn" id="10_outer"]
+[ext_resource type="PackedScene" path="res://scenes/world/angel_valley_rebuilt_city.tscn" id="5_city"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_npc_crowd.tscn" id="11_npc_crowd"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_vehicle_fleet.tscn" id="12_vehicle_fleet"]
 [ext_resource type="PackedScene" path="res://scenes/world/player_bodyguard_escort.tscn" id="13_bodyguards"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_boutique_district.tscn" id="14_boutiques"]
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_map.tscn" id="15_map"]
-[ext_resource type="PackedScene" path="res://scenes/world/city_signature_district.tscn" id="16_signature"]
 [ext_resource type="PackedScene" path="res://scenes/world/gcs_police_response.tscn" id="17_police_response"]
 [ext_resource type="Script" path="res://scripts/world/gcs_navy_interception_director.gd" id="18_navy_director"]
 [ext_resource type="Script" path="res://scripts/animation/gcs_force_weapon_attachment.gd" id="19_force_weapons"]
@@ -66,25 +59,8 @@ position = Vector3(0, 0, 0)
 [node name="VillaHomeAssembly" parent="." instance=ExtResource("4_villa_home")]
 position = Vector3(0, 0, 0)
 
-[node name="CityRoadNetwork" parent="." instance=ExtResource("5_city_roads")]
+[node name="AngelValleyRebuiltCity" parent="." instance=ExtResource("5_city")]
 position = Vector3(0, 0, 0)
-
-[node name="CityRiverBridge" parent="." instance=ExtResource("6_river")]
-position = Vector3(0, 0, 0)
-
-[node name="CityMountainsWaterfall" parent="." instance=ExtResource("7_mountains")]
-position = Vector3(0, 0, 0)
-
-[node name="CityDowntown" parent="." instance=ExtResource("8_downtown")]
-position = Vector3(0, 0, 0)
-
-[node name="CitySuburbs" parent="." instance=ExtResource("9_suburbs")]
-position = Vector3(0, 0, 0)
-
-[node name="CityOuterWorld" parent="." instance=ExtResource("10_outer")]
-position = Vector3(0, 0, 0)
-
-[node name="CitySignatureDistrict" parent="." instance=ExtResource("16_signature")]
 
 [node name="CityNPCCrowd" parent="." instance=ExtResource("11_npc_crowd")]
 
@@ -93,8 +69,6 @@ position = Vector3(0, 0, 0)
 [node name="GCSPoliceResponse" parent="." instance=ExtResource("17_police_response")]
 
 [node name="PlayerBodyguardEscort" parent="." instance=ExtResource("13_bodyguards")]
-
-[node name="CityBoutiqueDistrict" parent="." instance=ExtResource("14_boutiques")]
 
 [node name="AngelValleyMapSystem" parent="." instance=ExtResource("15_map")]
 
