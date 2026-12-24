@@ -46,6 +46,7 @@ func build_city() -> void:
 	_build_fortress_jungle_details()
 	_build_outer_city_expansion()
 	_build_mega_city_districts()
+	_build_skyline_helipads_and_bypass()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -985,3 +986,52 @@ func _build_mega_city_districts() -> void:
 		var x := -1450.0 + float(i%6)*580.0
 		var z := 1450.0 + float(int(i/6))*190.0
 		_build_tower("Mega_City_District_Landmark_%02d" % i,Vector3(x,0.0,z),15.0+float(i%3)*3.0,34.0+float(i%4)*9.0,i+20)
+
+
+func _build_skyline_helipads_and_bypass() -> void:
+	# Landmark skyline: detailed facade towers distributed across central and outer districts.
+	var tower_sites := [
+		Vector3(-620,0,-610),Vector3(-300,0,-650),Vector3(40,0,-620),Vector3(380,0,-640),Vector3(690,0,-560),
+		Vector3(-700,0,-120),Vector3(-350,0,-80),Vector3(360,0,80),Vector3(700,0,130),
+		Vector3(-680,0,540),Vector3(-330,0,610),Vector3(80,0,590),Vector3(420,0,620),Vector3(720,0,570),
+		Vector3(-1370,0,-1360),Vector3(-820,0,-1360),Vector3(820,0,-1360),Vector3(1370,0,-1360),
+		Vector3(-1370,0,1360),Vector3(-820,0,1360),Vector3(820,0,1360),Vector3(1370,0,1360)
+	]
+	for i in range(tower_sites.size()):
+		var p: Vector3 = tower_sites[i]
+		var height := 48.0 + float((i*17)%8)*13.0
+		var radius := 16.0 + float(i%4)*3.0
+		_build_tower("Angel_Valley_Skyline_Tower_%02d" % i,p,radius,height,i+31)
+		# Selected towers receive a clearly marked rooftop helipad.
+		if i%3 == 0:
+			var pad_y := p.y + height + 7.8
+			_cylinder("Tower_Helipad_Raised_Platform_%02d" % i,10.5,10.5,0.45,Vector3(p.x,pad_y,p.z),concrete,32)
+			_cylinder("Tower_Helipad_Perimeter_Ring_%02d" % i,11.0,11.0,0.12,Vector3(p.x,pad_y+0.28,p.z),lamp_glow,32)
+			_plane("Tower_Helipad_Horizontal_Mark_%02d" % i,Vector2(5.5,0.75),Vector3(p.x,pad_y+0.53,p.z),road_mark)
+			_plane("Tower_Helipad_Vertical_Mark_%02d" % i,Vector2(0.75,5.5),Vector3(p.x,pad_y+0.54,p.z),road_mark)
+			_plane("Tower_Helipad_Approach_Mark_%02d" % i,Vector2(2.2,0.55),Vector3(p.x,pad_y+0.53,p.z-6.5),road_mark)
+	# Wide peripheral bypass: four connected sides around the expanded city footprint.
+	var bypass_mat := _mat(Color(0.045,0.052,0.058),0.0,0.92)
+	var bypass_edge := _mat(Color(0.58,0.59,0.54),0.0,0.88)
+	_plane("Angel_Valley_North_Bypass",Vector2(3900.0,24.0),Vector3(0,-0.025,-1900.0),bypass_mat)
+	_plane("Angel_Valley_South_Bypass",Vector2(3900.0,24.0),Vector3(0,-0.025,1900.0),bypass_mat)
+	_plane("Angel_Valley_West_Bypass",Vector2(24.0,3800.0),Vector3(-1900.0,-0.025,0),bypass_mat)
+	_plane("Angel_Valley_East_Bypass",Vector2(24.0,3800.0),Vector3(1900.0,-0.025,0),bypass_mat)
+	for x in range(-1850,1851,48):
+		_plane("North_Bypass_Lane_Dash",Vector2(14.0,0.28),Vector3(float(x),0.012,-1900.0),road_mark)
+		_plane("South_Bypass_Lane_Dash",Vector2(14.0,0.28),Vector3(float(x),0.012,1900.0),road_mark)
+	for z in range(-1850,1851,48):
+		_plane("West_Bypass_Lane_Dash",Vector2(0.28,14.0),Vector3(-1900.0,0.012,float(z)),road_mark)
+		_plane("East_Bypass_Lane_Dash",Vector2(0.28,14.0),Vector3(1900.0,0.012,float(z)),road_mark)
+	for offset in [-14.0,14.0]:
+		_plane("North_Bypass_Shoulder",Vector2(3900.0,1.2),Vector3(0,0.0,-1900.0+offset),bypass_edge)
+		_plane("South_Bypass_Shoulder",Vector2(3900.0,1.2),Vector3(0,0.0,1900.0+offset),bypass_edge)
+		_plane("West_Bypass_Shoulder",Vector2(1.2,3800.0),Vector3(-1900.0+offset,0.0,0),bypass_edge)
+		_plane("East_Bypass_Shoulder",Vector2(1.2,3800.0),Vector3(1900.0+offset,0.0,0),bypass_edge)
+	# Green jungle buffer along the bypass, spaced as a continuous roadside forest belt.
+	for i in range(220):
+		var angle := float(i)*TAU/220.0
+		var radius := 1760.0 + float(i%4)*24.0
+		var x := cos(angle)*radius
+		var z := sin(angle)*radius
+		_tree(Vector3(x,_terrain_height(x,z),z),0.85+float(i%5)*0.12)
