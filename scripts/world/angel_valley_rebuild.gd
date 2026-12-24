@@ -28,6 +28,7 @@ func build_city() -> void:
 	_make_materials()
 	_build_terrain()
 	_build_road_network()
+	_build_tunnel_network()
 	_build_river_and_bridges()
 	_build_downtown()
 	_build_residential_districts()
@@ -212,6 +213,43 @@ func _build_road_network() -> void:
 	for x in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
 		for z in range(-500, 501, 32):
 			var dash := _plane("Lane_Dash", Vector2(0.20, 7.0), Vector3(x, 0.014, float(z)), road_mark)
+
+func _build_tunnel_network() -> void:
+	# A hierarchy of narrow lanes, local streets, collector roads and major highway links.
+	var local_road := _mat(Color(0.105, 0.112, 0.118), 0.0, 0.94)
+	for z in [-350.0, -175.0, 175.0, 350.0]:
+		_road_strip("Residential_Local_Street", Vector3(0.0, -0.052, z), 980.0, 6.5, true)
+	for x in [-350.0, -175.0, 175.0, 350.0]:
+		_road_strip("Residential_Local_Street", Vector3(x, -0.052, 0.0), 980.0, 6.5, false)
+	for z in [-490.0, -245.0, 245.0, 490.0]:
+		_road_strip("District_Collector_Road", Vector3(0.0, -0.048, z), 1160.0, 10.0, true)
+	for x in [-490.0, -245.0, 245.0, 490.0]:
+		_road_strip("District_Collector_Road", Vector3(x, -0.048, 0.0), 1160.0, 10.0, false)
+	# Wider multi-lane radial connectors tie the downtown ring to outer districts.
+	for z in [-820.0, 820.0]:
+		_road_strip("Four_Lane_Outer_Connector", Vector3(0.0, -0.035, z), 2100.0, 20.0, true)
+	for x in [-820.0, 820.0]:
+		_road_strip("Four_Lane_Outer_Connector", Vector3(x, -0.035, 0.0), 2100.0, 20.0, false)
+	# Three mountain-pass tunnels with paved approaches, portal frames and repeated roof ribs.
+	var tunnel_positions := [Vector3(-1320.0, 0.0, -1450.0), Vector3(1320.0, 0.0, -1450.0), Vector3(0.0, 0.0, 1510.0)]
+	var stone := _mat(Color(0.19, 0.205, 0.20), 0.0, 0.96)
+	for tunnel_index in range(tunnel_positions.size()):
+		var p: Vector3 = tunnel_positions[tunnel_index]
+		var tunnel_length := 360.0
+		_road_strip("Mountain_Tunnel_Approach", Vector3(p.x, -0.025, p.z), tunnel_length + 180.0, 16.0, true)
+		for end_sign in [-1.0, 1.0]:
+			var portal_z := p.z + end_sign * tunnel_length * 0.5
+			_cylinder("Tunnel_Portal_Left_Pier", 1.15, 0.9, 12.0, Vector3(p.x - 8.0, 6.0, portal_z), stone, 12)
+			_cylinder("Tunnel_Portal_Right_Pier", 1.15, 0.9, 12.0, Vector3(p.x + 8.0, 6.0, portal_z), stone, 12)
+			_cylinder("Tunnel_Portal_Crown", 1.0, 1.0, 17.0, Vector3(p.x, 11.5, portal_z), stone, 12)
+			for lamp_index in range(4):
+				_sphere("Tunnel_Entrance_Lamp", 0.32, Vector3(p.x - 5.0 + float(lamp_index) * 3.3, 8.8, portal_z - end_sign * 5.0), lamp_glow, Vector3(1.2, 0.45, 0.7))
+		for rib_index in range(13):
+			var rz := p.z - tunnel_length * 0.5 + float(rib_index) * (tunnel_length / 12.0)
+			_cylinder("Tunnel_Interior_Roof_Rib", 0.38, 0.38, 18.0, Vector3(p.x, 9.0, rz), stone, 10)
+		for dash_index in range(18):
+			_plane("Tunnel_Centre_Lane_Dash", Vector2(8.0, 0.18), Vector3(p.x, 0.025, p.z - 160.0 + float(dash_index) * 18.0), road_mark)
+		_plane("Tunnel_Interior_Asphalt", Vector2(16.0, tunnel_length), Vector3(p.x, -0.02, p.z), local_road)
 
 func _road_strip(label: String, p: Vector3, length: float, width: float, horizontal: bool) -> void:
 	var size := Vector2(length, width) if horizontal else Vector2(width, length)
