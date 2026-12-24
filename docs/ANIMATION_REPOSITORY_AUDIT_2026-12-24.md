@@ -64,3 +64,24 @@ No new file was deleted in this pass:
 ## Integration note
 
 The new `scripts/animation/gcs_animation_director.gd` is a reusable allow-list importer. It maps animation bone tracks to the target skeleton by exact or case-insensitive bone name. It must be attached/configured on a rigged character before the extra clips can play. A successful GLB parse is not the same as a verified in-engine animation preview; run the project in Godot 4.3 to confirm final motion and retarget quality.
+
+
+## Additional animation-system code — 2026-12-24
+
+The following reusable scripts were added:
+- `scripts/animation/gcs_animation_director.gd`: imports allow-listed GLB clips and retargets bone tracks by matching bone names.
+- `scripts/animation/gcs_vehicle_occupant.gd`: seat-marker based character attach/detach helper and driving-pose playback.
+- `scripts/animation/gcs_police_patrol.gd`: non-combat patrol movement and radio-pause controller. It can use the existing Hero_Walk GLB as a walking source when the target police rig has compatible bone names.
+- `scripts/animation/gcs_npc_animation_bridge.gd`: selects existing idle/walk/run clips on imported NPC models when those models contain an AnimationPlayer.
+- `scripts/world/city_npc_crowd.gd`: attaches the optional NPC bridge to the 20 imported model citizen instances.
+
+## Honest completion status
+
+Code scaffolding and initial Hero/NPC integration are committed, but this animation task is **not certified complete**:
+- No police-specific character model/rig is present in the inspected asset manifest, so the police controller is reusable code and is not attached to a final police character scene.
+- No dedicated character enter/exit car or bike skeletal clips were found in the checked GLB clip inventory. The vehicle occupant helper moves a character to seat/exit markers and plays the available Driving pose; it does not create a cinematic enter/exit skeletal animation.
+- The KinemIQ FBX archive directory was inventoried but its FBX files were not extracted/imported and tested in Godot.
+- Imported NPC models may not contain compatible animation clips; the bridge gracefully does nothing if no matching AnimationPlayer/clip exists.
+- No Godot executable/editor is available in this tool session, so GDScript parser, scene playback, rig compatibility, and Android device tests have not been run.
+
+Do not mark this task release-ready until the missing police rig and vehicle transition clips are supplied or authored, the FBX files are imported, and the whole project is tested in Godot 4.3.
