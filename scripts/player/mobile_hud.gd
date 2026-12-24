@@ -11,6 +11,9 @@ signal weapon_cycle_pressed
 signal weapon_selected(slot: int)
 signal grenade_pressed
 
+const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK-47", "RPG-7", "GRENADE"]
+signal grenade_pressed
+
 ## UI inventory catalogue. Model paths are enabled only after import validation.
 const WEAPON_HUD_SLOTS := ["FIST", "AK47", "GLOCK17", "GRENADE"]
 const NAVY_SHIP_EQUIPMENT := ["RPG-7"]
@@ -22,6 +25,7 @@ var _jump_id := -1
 var _weapon_fire_id := -1
 var _weapon_wheel_open := false
 var _selected_weapon_slot := 0
+var _weapon_slot_available := [true, true, true, false, false]
 var _joy_origin := Vector2.ZERO
 var _joy_value := Vector2.ZERO
 var _run_down := false
@@ -74,7 +78,7 @@ func _select_weapon_from_wheel(pos: Vector2) -> void:
 		queue_redraw()
 		return
 	var angle := fposmod(offset.angle() + TAU, TAU)
-	var sector := int(floor((angle + PI / 4.0) / (PI / 2.0))) % 4
+	var sector := int(floor(angle / (TAU / float(WEAPON_SLOT_NAMES.size())))) % WEAPON_SLOT_NAMES.size()
 	_selected_weapon_slot = sector
 	weapon_selected.emit(_selected_weapon_slot)
 	_weapon_wheel_open = false
@@ -189,26 +193,41 @@ func _draw() -> void:
 func _draw_weapon_wheel() -> void:
 	var center := _weapon_wheel_center()
 	var radius := 145.0
-	draw_circle(center, radius + 8.0, Color(0.015, 0.025, 0.04, 0.78))
-	var labels := WEAPON_HUD_SLOTS
-	for i in range(4):
-		var start_angle := -PI / 4.0 + float(i) * PI / 2.0
-		var end_angle := start_angle + PI / 2.0
+	var count := WEAPON_SLOT_NAMES.size()
+	draw_circle(center, radius + 8.0, Color(0.015, 0.025, 0.04, 0.84))
+	for i in range(count):
+		var start_angle := float(i) * TAU / float(count)
+		var end_angle := float(i + 1) * TAU / float(count)
 		var points := PackedVector2Array([center])
 		for step in range(13):
 			var a := lerpf(start_angle, end_angle, float(step) / 12.0)
 			points.append(center + Vector2(cos(a), sin(a)) * radius)
-		draw_colored_polygon(points, Color(0.20, 0.29, 0.36, 0.94) if i == 0 else Color(0.30, 0.22, 0.14, 0.94))
+		var available := bool(_weapon_slot_available[i])
+		var tint := Color(0.27, 0.34, 0.40, 0.96) if available else Color(0.12, 0.14, 0.17, 0.96)
+		if i == _selected_weapon_slot:
+			tint = Color(0.46, 0.29, 0.13, 0.98) if available else Color(0.25, 0.18, 0.12, 0.98)
+		draw_colored_polygon(points, tint)
 		draw_arc(center, radius, start_angle, end_angle, 24, Color(0.94, 0.78, 0.48, 0.95), 2.0)
-		var mid := start_angle + PI / 4.0
-		var label_pos := center + Vector2(cos(mid), sin(mid)) * 88.0
-		var width := ThemeDB.fallback_font.get_string_size(labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		draw_string(ThemeDB.fallback_font, label_pos - Vector2(width * 0.5, -5.0), labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.96, 0.86))
+		var mid := (start_angle + end_angle) * 0.5
+		var label := WEAPON_SLOT_NAMES[i] if available else WEAPON_SLOT_NAMES[i] + " •"
+		var font_size := 13 if label.length() > 6 else 15
+		var label_pos := center + Vector2(cos(mid), sin(mid)) * 91.0
+		var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		draw_string(ThemeDB.fallback_font, label_pos - Vector2(width * 0.5, -5.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 0.96, 0.86))
 	draw_circle(center, 30.0, Color(0.05, 0.08, 0.11, 0.98))
 	draw_arc(center, 30.0, 0.0, TAU, 32, Color(0.96, 0.80, 0.48), 2.0)
-	var current := WEAPON_HUD_SLOTS[_selected_weapon_slot]
-	var width := ThemeDB.fallback_font.get_string_size(current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	draw_string(ThemeDB.fallback_font, center - Vector2(width * 0.5, -4.0), current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	var current := WEAPON_SLOT_NAMES[_selected_weapon_slot]
+	var width := ThemeDB.fallback_font.get_string_size(current, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	draw_string(ThemeDB.fallback_font, center - Vector2(width * 0.5, -4.0), current, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+
+func set_weapon_slot_available(slot: int, available: bool) -> void:
+	if slot < 0 or slot >= _weapon_slot_available.size():
+		return
+	_weapon_slot_available[slot] = available
+	queue_redraw()
+
+func get_selected_weapon_name() -> String:
+	return WEAPON_SLOT_NAMES[_selected_weapon_slot]
 
 func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
 	var center := rect.get_center()
