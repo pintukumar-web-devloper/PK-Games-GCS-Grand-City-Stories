@@ -175,6 +175,7 @@ func _spawn_crowd() -> void:
 		var torso := _box_part(rig, "Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
 		var head := _sphere_part(rig, "Head", 0.19, Vector3(0,1.72,0), skin)
 		_box_part(rig, "Hair", Vector3(0.34,0.0,0.34), Vector3(0,1.87,0), _hair_material)
+		_add_face_and_outfit_details(rig, skin, shirt, pants)
 		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		var right_leg := _limb(rig, "Right_Leg", Vector3(0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		_box_part(left_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
@@ -182,6 +183,24 @@ func _spawn_crowd() -> void:
 		var left_arm := _limb(rig, "Left_Arm", Vector3(-0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
 		var right_arm := _limb(rig, "Right_Arm", Vector3(0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
 		_walkers.append({"root":root, "route":route, "target":(start_index+1)%route.size(), "left_leg":left_leg, "right_leg":right_leg, "left_arm":left_arm, "right_arm":right_arm, "body":rig, "speed_scale":0.82 + float(i%5)*0.09, "phase":float(i)*0.9})
+
+func _add_face_and_outfit_details(rig: Node3D, skin: Material, shirt: Material, pants: Material) -> void:
+	# Small shared details soften the mannequin-like look of lightweight crowd citizens.
+	var eye_mat := _mat(Color(0.035, 0.028, 0.022))
+	var highlight_mat := _mat(Color(0.92, 0.86, 0.72))
+	var trim_mat := _mat(Color(0.78, 0.70, 0.52))
+	for side in [-1.0, 1.0]:
+		_sphere_part(rig, "Eye_Sclera", 0.036, Vector3(side * 0.073, 1.755, -0.164), highlight_mat)
+		_sphere_part(rig, "Eye_Pupil", 0.019, Vector3(side * 0.073, 1.755, -0.194), eye_mat)
+		_sphere_part(rig, "Ear", 0.052, Vector3(side * 0.185, 1.70, 0.0), skin)
+		_box_part(rig, "Eyebrow", Vector3(0.075, 0.018, 0.025), Vector3(side * 0.073, 1.815, -0.17), _hair_material)
+	_sphere_part(rig, "Nose", 0.045, Vector3(0.0, 1.69, -0.19), skin)
+	_box_part(rig, "Shirt_Collar", Vector3(0.25, 0.075, 0.27), Vector3(0.0, 1.48, -0.015), trim_mat)
+	_box_part(rig, "Shirt_Pocket", Vector3(0.105, 0.13, 0.025), Vector3(0.115, 1.28, -0.137), shirt)
+	_box_part(rig, "Belt", Vector3(0.39, 0.055, 0.27), Vector3(0.0, 0.86, 0.0), _shoe_material)
+	_box_part(rig, "Belt_Buckle", Vector3(0.07, 0.065, 0.025), Vector3(0.0, 0.86, -0.145), trim_mat)
+	for side in [-1.0, 1.0]:
+		_box_part(rig, "Trouser_Seam", Vector3(0.018, 0.43, 0.018), Vector3(side * 0.105, 0.48, -0.09), pants)
 
 func _box_part(parent: Node3D, label: String, size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
@@ -311,6 +330,7 @@ func _spawn_tourists() -> void:
 		var outfit_accent: StandardMaterial3D = _shirt_materials[(i + 4) % _shirt_materials.size()]
 		_box_part(rig, "Tourist_Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
 		_sphere_part(rig, "Tourist_Head", 0.19, Vector3(0,1.72,0), skin)
+		_add_face_and_outfit_details(rig, skin, shirt, pants)
 		if is_woman:
 			# Casual summer dress / long beach tunic variants.
 			_box_part(rig, "Tourist_Long_Summer_Tunic", Vector3(0.48,0.48,0.27), Vector3(0,0.78,0), outfit_accent)
