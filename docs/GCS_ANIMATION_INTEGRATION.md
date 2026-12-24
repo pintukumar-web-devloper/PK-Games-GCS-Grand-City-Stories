@@ -18,6 +18,16 @@ The inspected mannequin GLB contains: Idle Shield Break, Death D, Hit Chest, Dri
 
 Only safe general-purpose clips are allow-listed by the GCS director. Combat-specific clips are not wired into this activity system.
 
+## Police response integration (2026-12-24)
+
+- Added `Police_Male_01.glb` as the Constable visual and `Police_Male_03.glb` as the Inspector visual. Both are present in the repository root and referenced by `gcs_police_response.gd`.
+- Added `scenes/world/gcs_police_response.tscn` and instanced it in `world_root.tscn`.
+- `request_constable_response()`: creates one police sedan and four Constable instances.
+- `request_inspector_response()`: creates two response cars; the lead car has one Inspector plus three Constables, and the second car has four Constables (eight officers total).
+- `clear_response()` removes the spawned group.
+- The response scene exposes these methods but the existing wanted/mission trigger has not yet been connected to call them. Seat placement is provisional and must be checked against the final vehicle interior.
+- Officer GLB animation names and visual fit have not yet been verified in Godot. If a model has an imported idle clip, the script tries common idle names; otherwise it remains in its bind pose.
+
 ## Still required before calling the animation system finished
 
 1. Import and test the KinemIQ FBX archive in Godot 4.3; the archive directory was inspected, but FBX payloads have not been imported or retargeted.
