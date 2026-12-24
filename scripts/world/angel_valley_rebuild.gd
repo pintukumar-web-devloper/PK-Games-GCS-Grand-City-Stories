@@ -635,11 +635,43 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	_architectural_shell(label+"_Stone_Plinth",p,width+0.55,depth+0.55,0.55,concrete)
 	for floor_y in [2.6,4.9]:
 		for bay in [-1.0,0.0,1.0]:
-			var center := Vector3(p.x+bay*width*0.27,p.y+floor_y,p.z-depth*0.5-0.04)
+			var wx := p.x+bay*width*0.27
+			var wy := p.y+floor_y
+			var wz := p.z-depth*0.5-0.04
+			var center := Vector3(wx,wy,wz)
 			_facade_window(label+"_Front_Window",center,Vector3.RIGHT,Vector3.UP,1.65,1.45,glass)
+			# Deep stone reveals, projecting sills and four-sided window surrounds.
+			var frame := trim
+			var left := wx-0.96
+			var right := wx+0.96
+			var bottom := wy-0.88
+			var top := wy+0.88
+			_house_detail_quad(label+"_Window_Left_Reveal",Vector3(left,bottom,wz-0.035),Vector3(left+0.13,bottom,wz-0.035),Vector3(left+0.13,top,wz-0.035),Vector3(left,top,wz-0.035),frame)
+			_house_detail_quad(label+"_Window_Right_Reveal",Vector3(right-0.13,bottom,wz-0.035),Vector3(right,bottom,wz-0.035),Vector3(right,top,wz-0.035),Vector3(right-0.13,top,wz-0.035),frame)
+			_house_detail_quad(label+"_Window_Head",Vector3(left,top-0.13,wz-0.045),Vector3(right,top-0.13,wz-0.045),Vector3(right,top,wz-0.045),Vector3(left,top,wz-0.045),frame)
+			_house_detail_quad(label+"_Window_Sill",Vector3(left-0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom,wz-0.22),Vector3(left-0.12,bottom,wz-0.22),concrete)
 	for side in [-1.0,1.0]:
 		for bay in [-1.0,1.0]:
-			_facade_window(label+"_Side_Window",Vector3(p.x+side*(width*0.5+0.04),p.y+3.5,p.z+bay*depth*0.24),Vector3.FORWARD,Vector3.UP,1.5,1.6,glass)
+			var side_center := Vector3(p.x+side*(width*0.5+0.04),p.y+3.5,p.z+bay*depth*0.24)
+			_facade_window(label+"_Side_Window",side_center,Vector3.FORWARD,Vector3.UP,1.5,1.6,glass)
+	# Continuous masonry string courses and corner pilasters break up broad wall surfaces.
+	for course_y in [0.72,6.05]:
+		_house_detail_quad(label+"_Front_String_Course",Vector3(p.x-width*0.5, p.y+course_y, p.z-depth*0.5-0.065),Vector3(p.x+width*0.5, p.y+course_y, p.z-depth*0.5-0.065),Vector3(p.x+width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065),Vector3(p.x-width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065),trim)
+	for corner_x in [-1.0,1.0]:
+		for corner_z in [-1.0,1.0]:
+			_architectural_shell(label+"_Corner_Stone_Pilaster",p+Vector3(corner_x*(width*0.5-0.16),height*0.5,corner_z*(depth*0.5-0.12)),0.32,0.28,height,trim)
+	# Roof fascia and fine raised battens add scale to both pitched roof planes.
+	for tile_row in range(1,9):
+		var t := float(tile_row)/9.0
+		var tile_y := eave_y+(ridge_y-eave_y)*t
+		var front_z := p.z-depth*0.58+(depth*0.58-depth*0.05)*t
+		var back_z := p.z+depth*0.58-(depth*0.58-depth*0.05)*t
+		_house_detail_quad(label+"_Front_Roof_Tile_Batten",Vector3(p.x-width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y+0.07,front_z),Vector3(p.x-width*0.56,tile_y+0.07,front_z),frame_mat)
+		_house_detail_quad(label+"_Back_Roof_Tile_Batten",Vector3(p.x-width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y+0.07,back_z),Vector3(p.x-width*0.56,tile_y+0.07,back_z),frame_mat)
+	_house_detail_quad(label+"_Front_Eave_Fascia",Vector3(p.x-width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y+0.12,p.z-depth*0.60),Vector3(p.x-width*0.60,eave_y+0.12,p.z-depth*0.60),trim)
+	# A recessed side bay and dormer create a non-identical residential silhouette.
+	_architectural_shell(label+"_Side_Bay_Window_Base",p+Vector3(width*0.5+0.42,3.0,0.0),0.9,3.8,2.5,trim)
+	_house_detail_quad(label+"_Side_Bay_Glazing",Vector3(p.x+width*0.5+0.90,2.25,p.z-1.55),Vector3(p.x+width*0.5+0.90,2.25,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z-1.55),glass)
 	_quad_mesh(label+"_Front_Door",Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07),frame_mat)
 	for side in [-1.0,1.0]:
 		_cylinder(label+"_Porch_Column",0.16,0.14,3.0,Vector3(p.x+side*1.6,p.y+1.5,p.z-depth*0.5-1.0),trim,12)
@@ -655,6 +687,10 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	if variant % 7 == 0:
 		_cylinder(label+"_Roof_Water_Tank",0.78,0.78,1.55,Vector3(p.x+width*0.27,ridge_y+0.9,p.z+depth*0.18),concrete,16)
 	_add_cylinder_collision(label+"_Collision",p+Vector3(0,height*0.5,0),maxf(width,depth)*0.46,height+0.5)
+
+func _house_detail_quad(label: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, material: Material) -> void:
+	_quad_mesh(label,a,b,c,d,material)
+
 
 func _build_commercial_strip() -> void:
 	for i in range(8):
