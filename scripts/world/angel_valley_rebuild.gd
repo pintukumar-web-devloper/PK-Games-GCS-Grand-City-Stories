@@ -956,8 +956,10 @@ func _build_mega_city_districts() -> void:
 	var district_walk := _mat(Color(0.49,0.50,0.47),0.0,0.9)
 	for row in range(4):
 		for col in range(6):
-			var center_x := -1500.0 + float(col) * 600.0
-			var center_z := -900.0 + float(row) * 600.0
+			var district_x_positions := [-1650.0,-1100.0,-550.0,550.0,1100.0,1650.0]
+			var district_z_positions := [-1650.0,-1050.0,1050.0,1650.0]
+			var center_x: float = district_x_positions[col]
+			var center_z: float = district_z_positions[row]
 			var sector_name := "Angel_Valley_Mega_District_%02d" % district_count
 			# A connected local street grid gives every neighbourhood a readable layout.
 			for road_row in range(3):
