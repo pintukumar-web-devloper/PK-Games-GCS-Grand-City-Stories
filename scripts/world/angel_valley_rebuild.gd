@@ -91,7 +91,7 @@ void fragment() {
 	warm_wall = _procedural_surface_material(Color(0.68, 0.59, 0.46), 0)
 	dark_wall = _procedural_surface_material(Color(0.27, 0.31, 0.32), 0)
 	roof_mat = _procedural_surface_material(Color(0.15, 0.17, 0.18), 1)
-	bark = _mat(Color(0.20, 0.105, 0.055), 0.0, 1.0)
+	bark = _procedural_surface_material(Color(0.20, 0.105, 0.055), 0)
 	var water_shader := Shader.new()
 	water_shader.code = """
 shader_type spatial;
@@ -132,7 +132,43 @@ void fragment() {
 	lamp_glow.emission_energy_multiplier = 1.5
 	foliage.clear()
 	for c in [Color(0.055, 0.20, 0.075), Color(0.10, 0.29, 0.10), Color(0.19, 0.34, 0.12), Color(0.08, 0.25, 0.17)]:
-		foliage.append(_mat(c, 0.0, 0.98))
+		foliage.append(_foliage_surface_material(c))
+
+func _foliage_surface_material(base_color: Color) -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform vec4 leaf_tint : source_color = vec4(0.08, 0.24, 0.09, 1.0);
+float leaf_hash(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+float leaf_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(leaf_hash(i), leaf_hash(i + vec2(1.0, 0.0)), f.x),
+		mix(leaf_hash(i + vec2(0.0, 1.0)), leaf_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() {
+	float sway = sin(TIME * 0.75 + VERTEX.x * 0.8 + VERTEX.z * 0.55);
+	VERTEX.x += sway * UV.y * 0.035;
+	VERTEX.z += cos(TIME * 0.62 + VERTEX.x * 0.6) * UV.y * 0.025;
+}
+void fragment() {
+	float clusters = leaf_noise(UV * vec2(42.0, 28.0));
+	float fine_leaf = leaf_noise(UV * vec2(170.0, 115.0));
+	float shade = 0.78 + clusters * 0.27 + fine_leaf * 0.10;
+	ALBEDO = leaf_tint.rgb * shade;
+	ROUGHNESS = 0.94;
+	SPECULAR = 0.12;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("leaf_tint", Color(base_color.r, base_color.g, base_color.b, 1.0))
+	return material
 
 func _procedural_surface_material(base_color: Color, surface_kind: int) -> ShaderMaterial:
 	# Procedural micro-texture gives large facades and roofs visible material breakup
@@ -789,12 +825,12 @@ func _build_dense_forest_belts() -> void:
 	trunk_mesh.top_radius = 0.22
 	trunk_mesh.bottom_radius = 0.42
 	trunk_mesh.height = 8.0
-	trunk_mesh.radial_segments = 7
+	trunk_mesh.radial_segments = 10
 	var canopy_mesh := SphereMesh.new()
 	canopy_mesh.radius = 3.8
 	canopy_mesh.height = 9.0
-	canopy_mesh.radial_segments = 8
-	canopy_mesh.rings = 5
+	canopy_mesh.radial_segments = 14
+	canopy_mesh.rings = 8
 	var trunks := MultiMesh.new()
 	trunks.transform_format = MultiMesh.TRANSFORM_3D
 	trunks.mesh = trunk_mesh
@@ -817,7 +853,8 @@ func _build_dense_forest_belts() -> void:
 		var scale_factor := 0.72 + float((i * 13) % 9) * 0.085
 		var yaw := float((i * 37) % 360) * PI / 180.0
 		var trunk_transform := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(scale_factor,scale_factor,scale_factor)),p+Vector3(0,4.0*scale_factor,0))
-		var crown_transform := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(scale_factor,scale_factor,scale_factor)),p+Vector3(0,8.6*scale_factor,0))
+		var crown_scale := Vector3(scale_factor * (0.86 + float((i * 7) % 5) * 0.055), scale_factor * (0.90 + float((i * 11) % 4) * 0.07), scale_factor * (0.84 + float((i * 5) % 6) * 0.06))
+		var crown_transform := Transform3D(Basis(Vector3.UP,yaw).scaled(crown_scale),p+Vector3(0,8.6*scale_factor,0))
 		trunks.set_instance_transform(i,trunk_transform)
 		crowns.set_instance_transform(i,crown_transform)
 	var trunk_node := MultiMeshInstance3D.new()
