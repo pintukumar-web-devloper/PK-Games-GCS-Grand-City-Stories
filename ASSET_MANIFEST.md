@@ -152,3 +152,12 @@ Do not mark an asset as release-ready until its source/license and import checks
 | Replacement city scene | `scenes/world/angel_valley_rebuilt_city.tscn` | Added and instanced | New city scene is now the active city environment in `scenes/world/world_root.tscn`. |
 | Legacy city scenes/scripts | `city_roads`, `city_downtown`, `city_suburbs`, `city_outer_world`, `city_river_bridge`, `city_mountains_waterfall`, `city_signature_district`, `city_boutique_district` | Disconnected from WorldRoot; retained temporarily | Keep until the replacement is validated in Godot and all cross-references are checked. Do not delete before that validation. |
 | Visual quality validation | Godot 4.3 runtime/device test | Pending | No runtime render, mobile performance test, water shader validation, or final GTA V-level quality claim has been made. Procedural geometry is a new foundation, not a substitute for detailed authored city assets. |
+
+
+## Angel Valley rebuild progress — 2026-12-24
+
+- Active WorldRoot continues to instance scenes/world/angel_valley_rebuilt_city.tscn; player, villa, NPC, vehicle, police, bodyguard, map, navy, equipment and military-base scene references were preserved.
+- scripts/world/angel_valley_rebuild.gd now includes a more detailed procedural residential facade pass (stone base, fascia, roof eaves, framed/inset windows, entrance portico, steps, chimney and garden posts).
+- Added a coastal district foundation with bay water surface, sand strip, Marine Drive promenade and carriageway, sea wall, railings, palm rows, breakwater arms, plus park benches, walkway, lawn, lamps, roundabout islands and pedestrian-crossing markings.
+- Removed the old duplicate flat GroundMesh from world_root.tscn so it no longer visually overlaps the replacement terrain surface. The existing ground collision remains.
+- Static source inspection only. No Godot editor/runtime render, water shader validation, collision walk-through, Android import or frame-rate test has been run. Coast/water is currently a visual foundation, not a finished swimmable/boat-ready system. Procedural building forms still need substantial architectural refinement and performance optimization for 4 GB Android devices.
