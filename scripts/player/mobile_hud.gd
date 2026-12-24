@@ -9,6 +9,11 @@ signal weapon_fire_pressed
 signal weapon_reload_pressed
 signal weapon_cycle_pressed
 signal weapon_selected(slot: int)
+signal grenade_pressed
+
+## UI inventory catalogue. Model paths are enabled only after import validation.
+const WEAPON_HUD_SLOTS := ["FIST", "AK47", "GLOCK17", "GRENADE"]
+const NAVY_SHIP_EQUIPMENT := ["RPG-7"]
 
 var _joy_id := -1
 var _camera_id := -1
@@ -103,7 +108,10 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		jump_pressed.emit()
 	elif _fire_rect().has_point(pos):
 		_weapon_fire_id = index
-		weapon_fire_pressed.emit()
+		if _selected_weapon_slot == 3:
+			grenade_pressed.emit()
+		else:
+			weapon_fire_pressed.emit()
 	elif _reload_rect().has_point(pos):
 		weapon_reload_pressed.emit()
 	elif _weapon_cycle_rect().has_point(pos):
@@ -182,7 +190,7 @@ func _draw_weapon_wheel() -> void:
 	var center := _weapon_wheel_center()
 	var radius := 145.0
 	draw_circle(center, radius + 8.0, Color(0.015, 0.025, 0.04, 0.78))
-	var labels := ["FIST", "SLOT 1", "SLOT 2", "SLOT 3"]
+	var labels := WEAPON_HUD_SLOTS
 	for i in range(4):
 		var start_angle := -PI / 4.0 + float(i) * PI / 2.0
 		var end_angle := start_angle + PI / 2.0
@@ -198,7 +206,7 @@ func _draw_weapon_wheel() -> void:
 		draw_string(ThemeDB.fallback_font, label_pos - Vector2(width * 0.5, -5.0), labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.96, 0.86))
 	draw_circle(center, 30.0, Color(0.05, 0.08, 0.11, 0.98))
 	draw_arc(center, 30.0, 0.0, TAU, 32, Color(0.96, 0.80, 0.48), 2.0)
-	var current := "FIST" if _selected_weapon_slot == 0 else "SLOT " + str(_selected_weapon_slot)
+	var current := WEAPON_HUD_SLOTS[_selected_weapon_slot]
 	var width := ThemeDB.fallback_font.get_string_size(current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(ThemeDB.fallback_font, center - Vector2(width * 0.5, -4.0), current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
