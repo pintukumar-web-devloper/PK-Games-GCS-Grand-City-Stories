@@ -5,6 +5,7 @@ extends CharacterBody3D
 @export var run_speed: float = 6.4
 @export var acceleration: float = 18.0
 @export var gravity: float = 18.0
+@export var jump_velocity: float = 5.4
 @export var camera_sensitivity: float = 0.006
 
 const IDLE_CLIP := "res://assets/animations/hero/Hero_Idle.glb"
@@ -21,6 +22,9 @@ var mobile_run := false
 var animation_player: AnimationPlayer
 var current_animation := ""
 var extra_animation_director: Node
+var _was_on_floor := false
+var _landing_animation_lock := 0.0
+var _swimming := false
 
 func _ready() -> void:
 	camera_yaw = rotation.y
@@ -40,6 +44,16 @@ func _setup_extra_animations() -> void:
 	director.set("target_visual_path", NodePath("../HeroVisual"))
 	add_child(director)
 	extra_animation_director = director
+
+func set_swimming(active: bool) -> void:
+	_swimming = active
+	if _swimming:
+		play_extra_animation("Swim Idle")
+	else:
+		current_animation = ""
+
+func play_character_activity(clip_name: String, blend: float = 0.18) -> bool:
+	return play_extra_animation(clip_name, blend)
 
 func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	if extra_animation_director == null:
@@ -188,6 +202,16 @@ func _update_camera() -> void:
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
 
 func _physics_process(delta: float) -> void:
+	if _swimming:
+		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
+		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+		velocity.y = 0.0
+		move_and_slide()
+		if mobile_input.length_squared() > 0.01:
+			play_extra_animation("Swim Forward")
+		else:
+			play_extra_animation("Swim Idle")
+		return
 	var input_2d := mobile_input
 	if input_2d.length_squared() < 0.01:
 		input_2d = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -209,11 +233,23 @@ func _physics_process(delta: float) -> void:
 	var target := direction * target_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
+	if is_on_floor() and Input.is_key_just_pressed(KEY_SPACE):
+		velocity.y = jump_velocity
+		play_extra_animation("Run Jump")
+		_landing_animation_lock = 0.25
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
-		velocity.y = 0.0
+		if not _was_on_floor and _landing_animation_lock <= 0.0:
+			_landing_animation_lock = 0.45
+			play_extra_animation("Land Three Point")
+		velocity.y = maxf(velocity.y, 0.0)
 	move_and_slide()
+	_was_on_floor = is_on_floor()
+	if _landing_animation_lock > 0.0:
+		_landing_animation_lock = maxf(0.0, _landing_animation_lock - delta)
+		if _landing_animation_lock > 0.0:
+			return
 	if direction.length_squared() > 0.01:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), delta * 10.0)
 		_play_animation("run" if running else "walk")
