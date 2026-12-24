@@ -74,13 +74,18 @@ void fragment() {
 	float grain = hash21(fine_cell);
 	float patch = hash21(broad_cell);
 	float wear = hash21(floor(UV * vec2(18.0, 5.0)));
-	float tone = 0.91 + grain * 0.11 + patch * 0.035;
+	float aggregate = hash21(floor(UV * vec2(2450.0, 185.0)));
+	float fine_grit = hash21(floor(UV * vec2(5100.0, 420.0)));
+	float patch_edge = smoothstep(0.34, 0.42, patch) * (1.0 - smoothstep(0.48, 0.58, patch));
+	float repair_patch = patch_edge * 0.10;
 	float faded = smoothstep(0.72, 0.96, wear) * 0.035;
+	float surface_tone = 0.88 + grain * 0.09 + aggregate * 0.045 + fine_grit * 0.018;
 	vec3 base = vec3(0.052, 0.060, 0.067);
-	ALBEDO = base * tone + vec3(faded);
-	METALLIC = 0.015;
-	ROUGHNESS = 0.93;
-	SPECULAR = 0.18;
+	vec3 asphalt_color = base * surface_tone + vec3(faded + repair_patch);
+	ALBEDO = asphalt_color;
+	ROUGHNESS = 0.91 + aggregate * 0.07;
+	METALLIC = 0.01;
+	SPECULAR = 0.16;
 }
 """
 	var asphalt_material := ShaderMaterial.new()
