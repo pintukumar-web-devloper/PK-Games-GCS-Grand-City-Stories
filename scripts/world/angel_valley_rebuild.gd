@@ -677,6 +677,27 @@ func _build_marine_drive_and_coast() -> void:
 	# Broad breakwater arms make the bay edge read as a designed waterfront.
 	for side in [-1.0, 1.0]:
 		_plane("Bay_Breakwater", Vector2(18, 210), Vector3(side * 760.0, 0.15, 1110), concrete)
+	# Small coastal kiosks and beach shade clusters give the public shore a lived-in,
+	# Goa-inspired holiday-town feel without replacing the real uploaded landmarks.
+	var kiosk_trim := _mat(Color(0.78, 0.66, 0.48), 0.0, 0.88)
+	var canopy_colors := [
+		_mat(Color(0.82,0.28,0.16),0.0,0.82),
+		_mat(Color(0.88,0.76,0.48),0.0,0.84),
+		_mat(Color(0.16,0.38,0.42),0.0,0.82)
+	]
+	for i in range(7):
+		var x := -720.0 + float(i) * 240.0
+		_architectural_shell("Angel_Bay_Beach_Kiosk_%02d" % i, Vector3(x,-0.22,1040), 15.0, 9.0, 3.8, warm_wall if i%2==0 else kiosk_trim)
+		_architectural_shell("Beach_Kiosk_Roof_%02d" % i, Vector3(x,3.62,1040), 17.0, 11.0, 0.55, roof_mat)
+		_quad_mesh("Beach_Kiosk_Service_Window_%02d" % i,Vector3(x-4.0,0.7,1035.35),Vector3(x+4.0,0.7,1035.35),Vector3(x+4.0,2.5,1035.35),Vector3(x-4.0,2.5,1035.35),glass)
+	for i in range(14):
+		var x := -780.0 + float(i) * 120.0
+		var z := 985.0 if i%2==0 else 1020.0
+		_cylinder("Beach_Umbrella_Pole_%02d" % i,0.10,0.08,3.2,Vector3(x,1.3,z),rail,8)
+		_sphere("Beach_Umbrella_Canopy_%02d" % i,1.0,Vector3(x,2.85,z),canopy_colors[i%canopy_colors.size()],Vector3(2.8,0.18,2.8))
+		for side in [-1.0,1.0]:
+			var lounger := _plane("Beach_Sun_Lounger",Vector2(2.2,0.85),Vector3(x+side*2.2,-0.12,z+3.2),kiosk_trim)
+			lounger.rotation.x = -0.08
 
 func _build_road_junction_details() -> void:
 	# Raised central roundabouts and pedestrian crossing bars at selected junctions.
