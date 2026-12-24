@@ -1,7 +1,7 @@
 extends Node3D
 ## Angel Valley replacement city generator.
-## Uses curved/round architectural forms, plane road surfaces, layered foliage,
-## terrain silhouettes and a reflective water material. No BoxMesh geometry.
+## Builds Angel Valley from custom architectural meshes, terrain, roads, forest and cliffs.
+## Existing imported landmark scenes are kept separate and remain connected in WorldRoot.
 
 @export var build_on_ready := true
 @export_range(1, 3) var detail_tier := 2
@@ -33,6 +33,7 @@ func build_city() -> void:
 	_build_residential_districts()
 	_build_commercial_strip()
 	_build_forest_and_parks()
+	_build_dense_forest_belts()
 	_build_mountain_range()
 	_build_street_furniture()
 	_build_marine_drive_and_coast()
@@ -134,7 +135,7 @@ func _sphere(label: String, radius: float, p: Vector3, material: Material, scale
 
 func _terrain_height(x: float, z: float) -> float:
 	var radius := Vector2(x, z).length()
-	var fade := clamp((radius - 610.0) / 650.0, 0.0, 1.0)
+	var fade := clamp((radius - 610.0) / 1450.0, 0.0, 1.0)
 	fade = fade * fade * (3.0 - 2.0 * fade)
 	var broad := sin(x * 0.0042 + z * 0.0021) * 2.1
 	var detail := sin(x * 0.017) * cos(z * 0.014) * 0.85
@@ -144,8 +145,8 @@ func _build_terrain() -> void:
 	# A tessellated valley floor replaces the old flat green disc and distant hill blobs.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var divisions := 72
-	var extent := 1300.0
+	var divisions := 112
+	var extent := 2100.0
 	for z in range(divisions):
 		for x in range(divisions):
 			var x0 := -extent + extent * 2.0 * float(x) / float(divisions)
@@ -411,22 +412,121 @@ func _tree(p: Vector3, scale_factor: float) -> void:
 		var y := (4.0 + float(tier) * 1.05) * scale_factor
 		_sphere("Layered_Tree_Canopy", r, p + Vector3(0, y, 0), foliage[(tier + int(absf(p.x + p.z))) % foliage.size()], Vector3(1.0, 0.9, 1.0))
 
+func _build_dense_forest_belts() -> void:
+	# Dense forest is batched with MultiMesh so the expanded world stays practical on mobile.
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.42
+	trunk_mesh.height = 8.0
+	trunk_mesh.radial_segments = 7
+	var canopy_mesh := SphereMesh.new()
+	canopy_mesh.radius = 3.8
+	canopy_mesh.height = 9.0
+	canopy_mesh.radial_segments = 8
+	canopy_mesh.rings = 5
+	var trunks := MultiMesh.new()
+	trunks.transform_format = MultiMesh.TRANSFORM_3D
+	trunks.mesh = trunk_mesh
+	var crowns := MultiMesh.new()
+	crowns.transform_format = MultiMesh.TRANSFORM_3D
+	crowns.mesh = canopy_mesh
+	var placements: Array[Vector3] = []
+	for i in range(520):
+		var angle := float(i) * 2.399963
+		var radius := 690.0 + float((i * 83) % 1180)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		if absf(x) < 650.0 and absf(z) < 650.0:
+			continue
+		placements.append(Vector3(x, _terrain_height(x,z), z))
+	trunks.instance_count = placements.size()
+	crowns.instance_count = placements.size()
+	for i in range(placements.size()):
+		var p := placements[i]
+		var scale_factor := 0.72 + float((i * 13) % 9) * 0.085
+		var yaw := float((i * 37) % 360) * PI / 180.0
+		var trunk_transform := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(scale_factor,scale_factor,scale_factor)),p+Vector3(0,4.0*scale_factor,0))
+		var crown_transform := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(scale_factor,scale_factor,scale_factor)),p+Vector3(0,8.6*scale_factor,0))
+		trunks.set_instance_transform(i,trunk_transform)
+		crowns.set_instance_transform(i,crown_transform)
+	var trunk_node := MultiMeshInstance3D.new()
+	trunk_node.name = "Batched_Forest_Tree_Trunks"
+	trunk_node.multimesh = trunks
+	trunk_node.material_override = bark
+	add_child(trunk_node)
+	var crown_node := MultiMeshInstance3D.new()
+	crown_node.name = "Batched_Forest_Canopy"
+	crown_node.multimesh = crowns
+	crown_node.material_override = foliage[1]
+	add_child(crown_node)
+	# Add shadowy woodland pockets and exposed boulders as landmarks.
+	var rock := _mat(Color(0.17,0.19,0.18),0.0,1.0)
+	for i in range(65):
+		var x := -1750.0 + float((i*193)%3500)
+		var z := -1750.0 + float((i*277)%3500)
+		if absf(x) < 720.0 and absf(z) < 720.0:
+			continue
+		_sphere("Forest_Boulder_%03d" % i,1.0,Vector3(x,_terrain_height(x,z)+1.4,z),rock,Vector3(3.0+float(i%5),2.0+float(i%4),2.5+float(i%6)))
+
 func _build_mountain_range() -> void:
-	var rock := _mat(Color(0.28, 0.30, 0.29), 0.0, 1.0)
-	var snow := _mat(Color(0.72, 0.76, 0.75), 0.0, 0.9)
-	for i in range(14):
-		var x := -900.0 + float(i) * 140.0
-		var h := 100.0 + float((i * 7) % 6) * 22.0
-		_sphere("Distant_Mountain", 1.0, Vector3(x, h * 0.42, -1120), rock, Vector3(105.0, h, 150.0))
-		if i % 3 == 0:
-			_sphere("Mountain_Pale_Ridge", 1.0, Vector3(x, h * 0.92, -1125), snow, Vector3(30.0, 12.0, 42.0))
-	for i in range(8):
-		_sphere("Waterfall_Cliff", 1.0, Vector3(850.0, 70.0 + float(i % 3) * 18.0, -650.0 - float(i) * 60.0), rock, Vector3(42.0, 90.0, 48.0))
-	# Vertical animated water ribbon at the cliff face, plus a wide plunge pool.
-	var fall := _plane("Angel_Falls_Cascade", Vector2(42, 96), Vector3(820, 42, -690), water)
-	fall.rotation.x = PI * 0.5
-	_plane("Mountain_Waterfall_Pool", Vector2(190, 140), Vector3(820, 1.0, -760), water)
-	_plane("Waterfall_Mist_Basin", Vector2(220, 90), Vector3(820, 0.15, -820), water)
+	var rock := _mat(Color(0.22,0.24,0.24),0.0,0.98)
+	var rock_light := _mat(Color(0.34,0.34,0.31),0.0,0.95)
+	var shadow_rock := _mat(Color(0.105,0.12,0.12),0.0,1.0)
+	var snow := _mat(Color(0.68,0.72,0.71),0.0,0.92)
+	# Jagged faceted ridgelines replace the soft sphere-hill silhouette.
+	for i in range(42):
+		var x := -1900.0 + float(i)*92.0
+		var z := -1580.0 - float((i*47)%420)
+		var height := 170.0 + float((i*29)%8)*34.0
+		var width := 105.0 + float((i*17)%5)*18.0
+		_build_rock_peak("North_Ridge_Peak_%02d" % i,Vector3(x,0,z),width,height,rock if i%2==0 else rock_light)
+	for i in range(18):
+		var x := 1100.0 + float((i*73)%650)
+		var z := -1500.0 + float(i)*78.0
+		var height := 190.0 + float((i*31)%6)*38.0
+		_build_rock_peak("Eastern_Cliff_Peak_%02d" % i,Vector3(x,0,z),130.0,height,shadow_rock if i%2==0 else rock)
+	# Snowless, dark cliff faces and sparse pale high ridges create a mysterious silhouette.
+	for i in range(0,42,5):
+		var x := -1900.0 + float(i)*92.0
+		var z := -1580.0 - float((i*47)%420)
+		_build_rock_peak("Pale_High_Ridge_%02d" % i,Vector3(x,0,z),42.0,36.0,snow)
+	# Deep ravine and a multi-step waterfall landmark.
+	for i in range(12):
+		var x := 920.0 + float(i%3)*24.0
+		var z := -680.0 - float(i)*58.0
+		_build_rock_peak("Angel_Falls_Ravine_Wall_%02d" % i,Vector3(x,0,z),54.0,105.0,shadow_rock)
+	var fall := _plane("Angel_Falls_Cascade",Vector2(32,128),Vector3(850,64,-700),water)
+	fall.rotation.x = PI*0.5
+	_plane("Angel_Falls_Upper_Pool",Vector2(115,82),Vector3(850,4,-650),water)
+	_plane("Angel_Falls_Plunging_Pool",Vector2(230,175),Vector3(850,1,-790),water)
+	_plane("Waterfall_Mist_Basin",Vector2(260,110),Vector3(850,0.15,-860),water)
+
+func _build_rock_peak(label: String,p: Vector3,width: float,height: float,material: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var points: Array[Vector3] = []
+	var sides := 7
+	var phase := float(abs(hash(label))%1000)*0.006
+	for i in range(sides):
+		var angle := TAU*float(i)/float(sides)+phase
+		var r := width*(0.78+float((i*17)%5)*0.075)
+		points.append(Vector3(p.x+cos(angle)*r,p.y+float((i*13)%4)*3.0,p.z+sin(angle)*r))
+	var peak := Vector3(p.x+sin(phase)*width*0.18,p.y+height,p.z+cos(phase)*width*0.18)
+	var center := Vector3(p.x,p.y+height*0.34,p.z)
+	for i in range(sides):
+		var next := (i+1)%sides
+		st.add_vertex(points[i])
+		st.add_vertex(points[next])
+		st.add_vertex(peak)
+		st.add_vertex(points[next])
+		st.add_vertex(points[i])
+		st.add_vertex(center)
+	st.generate_normals()
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = st.commit()
+	node.material_override = material
+	add_child(node)
 
 
 func _build_street_furniture() -> void:
