@@ -561,22 +561,58 @@ func _build_royal_ruin_castle() -> void:
 		var a := float(i)*2.399963
 		var radius := 78.0+float((i*17)%38)
 		_sphere("Fortress_Rubble_%02d" % i,1.0,Vector3(fx+cos(a)*radius,summit+1.0+float(i%3),fz+sin(a)*radius),stone,Vector3(2.5+float(i%4),1.4+float(i%3),2.0+float(i%5)))
-	for i in range(22):
-		var t := float(i)/21.0
-		var side := -1.0 if int(i/6)%2==0 else 1.0
-		var x := fx+side*(125.0-absf(sin(t*TAU*1.5))*48.0)
-		var z := fz+210.0-t*175.0
-		var y := t*(summit-8.0)
-		_plane("Fortress_Ancient_Cliff_Stair",Vector2(17,7),Vector3(x,y,z),pale_stone)
+	# Broken stone courses, irregular battlements and carved corner details.
+	for wall_side in range(4):
+		for block in range(24):
+			var t := float(block)/23.0
+			var y := summit+1.2+float(block%3)*0.16
+			var offset := -half_w+float(block)*((half_w*2.0)/23.0)
+			var p := Vector3(fx+offset,y,fz-half_d) if wall_side==0 else (Vector3(fx+offset,y,fz+half_d) if wall_side==1 else (Vector3(fx-half_w,y,fz+offset*0.76) if wall_side==2 else Vector3(fx+half_w,y,fz+offset*0.76)))
+			if (block+wall_side*3)%7 == 0:
+				continue
+			_cylinder("Fortress_Hand_Cut_Masonry_Course",1.25,1.05,2.8,p,weathered if block%3==0 else stone,6)
+	for i in range(18):
+		var x := fx-72.0+float(i)*8.4
+		var h := 8.0+float((i*11)%7)*1.8
+		if i%4 != 1:
+			_cylinder("Fortress_Broken_Battlement_Tooth",1.5,1.25,h,Vector3(x,summit+wall_h-h*0.5,fz-half_d-0.3),pale_stone,6)
+	# Ruined palace arcade and a collapsed royal hall with exposed stone ribs.
+	for i in range(5):
+		var x := fx-34.0+float(i)*17.0
+		_cylinder("Royal_Hall_Stone_Pillar",2.1,1.7,15.0,Vector3(x,summit+7.5,fz+4.0),pale_stone,10)
+		_cylinder("Royal_Hall_Capital",2.8,2.3,1.4,Vector3(x,summit+15.0,fz+4.0),weathered,8)
+	for i in range(7):
+		var x := fx-38.0+float(i)*12.0
+		var broken_height := 5.0+float((i*13)%8)*2.0
+		_cylinder("Royal_Palace_Collapsed_Stone_Rib",1.0,0.8,broken_height,Vector3(x,summit+broken_height*0.5,fz-31.0),weathered,7)
+	# Rubble terraces and fractured stairway wind around the exposed mountain face.
+	for i in range(64):
+		var t := float(i)/63.0
+		var angle := t*TAU*2.35-PI*0.5
+		var radius := 250.0-150.0*t
+		var x := fx+cos(angle)*radius
+		var z := fz+sin(angle)*radius+150.0-120.0*t
+		var y := 4.0+ t*(summit-8.0)
+		var step := _plane("Fortress_Dangerous_Winding_Stone_Tread_%02d" % i,Vector2(12.0,5.5),Vector3(x,y,z),pale_stone if i%4!=0 else weathered)
+		step.rotation.y = -angle
+		step.rotation.x = -0.10
 		var stair_body := StaticBody3D.new()
-		stair_body.name = "Fortress_Stair_Collision_%02d" % i
+		stair_body.name = "Fortress_Winding_Path_Collision_%02d" % i
 		var stair_shape := CollisionShape3D.new()
 		var stair_box := BoxShape3D.new()
-		stair_box.size = Vector3(17,1.2,7)
+		stair_box.size = Vector3(12.0,1.0,5.5)
 		stair_shape.shape = stair_box
-		stair_body.position = Vector3(x,y-0.6,z)
+		stair_body.position = Vector3(x,y-0.55,z)
+		stair_body.rotation.y = -angle
 		stair_body.add_child(stair_shape)
 		add_child(stair_body)
+		if i%5==0:
+			_sphere("Cliff_Path_Loose_Rock_%02d" % i,1.0,Vector3(x+cos(angle)*8.0,y+1.0,z+sin(angle)*8.0),weathered,Vector3(3.5,2.0,2.7))
+	# Broken lookout balcony and a weathered stone arch above the valley.
+	for side in [-1.0,1.0]:
+		_cylinder("Fortress_Cliff_Lookout_Pillar",2.2,1.8,11.0,Vector3(fx+side*112.0,summit+5.5,fz+18.0),stone,9)
+		_cylinder("Fortress_Lookout_Rubble_Block",2.4,1.8,2.0,Vector3(fx+side*112.0,summit+11.0,fz+18.0),pale_stone,6)
+	_architectural_shell("Fortress_Outer_Ruined_Gate_Tower",Vector3(fx,summit-1.0,fz+102.0),34.0,19.0,21.0,weathered)
 	for i in range(5):
 		var light := OmniLight3D.new()
 		light.name = "Fortress_Haunted_Window_Glow_%d" % i
