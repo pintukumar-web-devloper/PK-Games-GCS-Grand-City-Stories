@@ -2,7 +2,7 @@ extends Node3D
 ## Ambient pedestrian crowd for Angel Valley. NPCs stay on sidewalk corridors.
 ## Visual-only crowd: no collision bodies, so they do not obstruct the hero or traffic.
 
-@export_range(8, 60, 1) var pedestrian_count := 36
+@export_range(8, 60, 1) var pedestrian_count := 60
 @export_range(0, 48, 1) var tourist_count := 28
 @export var walking_speed := 1.25
 
@@ -97,6 +97,35 @@ func _make_routes() -> void:
 	_routes.append([Vector3(380,0.12,-535), Vector3(470,0.12,-535), Vector3(560,0.12,-535), Vector3(640,0.12,-535)])
 	_routes.append([Vector3(430,0.12,-650), Vector3(500,0.12,-650), Vector3(570,0.12,-650), Vector3(640,0.12,-650)])
 	_routes.append([Vector3(700,0.12,-460), Vector3(760,0.12,-460), Vector3(820,0.12,-460), Vector3(820,0.12,-380)])
+
+
+	# Citywide sidewalk routes mirror the 17 m arterial grid. Walkers stay
+	# on the 3 m footpath strips, not in the vehicle lanes.
+	for road_z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
+		for side in [-1.0,1.0]:
+			var sidewalk_z := road_z + side * 10.7
+			_routes.append([
+				Vector3(-1700.0,0.12,sidewalk_z),
+				Vector3(-850.0,0.12,sidewalk_z),
+				Vector3(0.0,0.12,sidewalk_z),
+				Vector3(850.0,0.12,sidewalk_z),
+				Vector3(1700.0,0.12,sidewalk_z)
+			])
+	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		for side in [-1.0,1.0]:
+			var sidewalk_x := road_x + side * 10.7
+			_routes.append([
+				Vector3(sidewalk_x,0.12,-1700.0),
+				Vector3(sidewalk_x,0.12,-850.0),
+				Vector3(sidewalk_x,0.12,0.0),
+				Vector3(sidewalk_x,0.12,850.0),
+				Vector3(sidewalk_x,0.12,1700.0)
+			])
+	# Outer residential corridors, town market and coastal pedestrian promenade.
+	for x in [-930.0,930.0]:
+		_routes.append([Vector3(x+7.2,0.12,-1600.0),Vector3(x+7.2,0.12,-800.0),Vector3(x+7.2,0.12,0.0),Vector3(x+7.2,0.12,800.0),Vector3(x+7.2,0.12,1500.0)])
+	for z in [820.0,1210.0]:
+		_routes.append([Vector3(-1700.0,0.12,z+8.2),Vector3(-850.0,0.12,z+8.2),Vector3(0.0,0.12,z+8.2),Vector3(850.0,0.12,z+8.2),Vector3(1700.0,0.12,z+8.2)])
 
 func _spawn_crowd() -> void:
 	for i in range(pedestrian_count):
