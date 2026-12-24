@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 				if remaining <= segment_length:
 					var direction := (b-a).normalized()
 					node.position = a.lerp(b, remaining / maxf(segment_length,0.001))
-					node.rotation.y = atan2(direction.x,direction.z)
+					node.rotation.y = atan2(-direction.x,-direction.z)
 					break
 				remaining -= segment_length
 		else:
