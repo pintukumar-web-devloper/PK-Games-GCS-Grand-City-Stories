@@ -14,7 +14,7 @@ func _load_animal(species: String) -> Node3D:
 		push_warning("GCS wildlife archive could not be opened.")
 		return null
 	var path := "wildlife/%s.glb" % species
-	if not reader.file_exists(path):
+	if not reader.get_files().has(path):
 		reader.close()
 		push_warning("Missing wildlife model: " + path)
 		return null
