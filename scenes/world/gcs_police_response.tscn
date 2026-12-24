@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/gcs_police_response.gd" id="1_police_response"]
+
+[node name="GCSPoliceResponse" type="Node3D"]
+script = ExtResource("1_police_response")
+player_path = NodePath("../PlayerCharacter")
+vehicle_fleet_path = NodePath("../CityVehicleFleet")
+response_distance = 24.0
