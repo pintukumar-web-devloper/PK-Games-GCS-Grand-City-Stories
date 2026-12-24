@@ -263,8 +263,12 @@ func _process_model_citizens(delta: float) -> void:
 			direction = target - root.position
 			direction.y = 0.0
 		if direction.length() > 0.01:
-			var heading := direction.normalized()
-			root.position += heading * float(data.speed) * delta
+			var horizontal_distance := direction.length()
+			var heading := direction / horizontal_distance
+			var travel := float(data.speed) * delta
+			var step := minf(travel,horizontal_distance)
+			root.position += heading * step
+			root.position.y = lerpf(root.position.y,target.y,step/maxf(horizontal_distance,0.001))
 			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 3.5)
 		var bridge := root.get_node_or_null("GCSNPCAnimationBridge")
 		if bridge != null and bridge.has_method("set_locomotion"):
