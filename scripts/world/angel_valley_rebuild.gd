@@ -30,6 +30,7 @@ func build_city() -> void:
 	_build_road_network()
 	_build_tunnel_network()
 	_build_citywide_road_connections()
+	_build_citywide_road_markings_and_collisions()
 	_build_river_and_bridges()
 	_build_downtown()
 	_build_residential_districts()
@@ -256,6 +257,60 @@ func _build_tunnel_network() -> void:
 			_plane("Tunnel_Centre_Lane_Dash", Vector2(8.0, 0.18), Vector3(p.x, 0.025, p.z - 160.0 + float(dash_index) * 18.0), road_mark)
 		_plane("Tunnel_Interior_Asphalt", Vector2(16.0, tunnel_length), Vector3(p.x, -0.02, p.z), local_road)
 
+
+func _build_citywide_road_markings_and_collisions() -> void:
+	# Main arterial centre lines and marked pedestrian crossings.
+	for road_z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
+		_plane("City_Arterial_Centre_Line",Vector2(3650.0,0.18),Vector3(0.0,0.018,road_z),road_mark)
+	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		_plane("City_Arterial_Centre_Line",Vector2(0.18,3650.0),Vector3(road_x,0.018,0.0),road_mark)
+	# High-visibility zebra crossings at key district intersections.
+	for x in [-1650.0,-1100.0,-550.0,550.0,1100.0,1650.0]:
+		for z in [-1050.0,-550.0,0.0,550.0,1050.0]:
+			for stripe in range(6):
+				_plane("City_Zebra_Crossing_Horizontal",Vector2(1.1,8.8),Vector3(x-4.5+float(stripe)*1.8,0.028,z+9.0),road_mark)
+				_plane("City_Zebra_Crossing_Vertical",Vector2(8.8,1.1),Vector3(x+9.0,0.029,z-4.5+float(stripe)*1.8),road_mark)
+	# Traffic signal poles are added to selected outer arterial junctions too.
+	var signal_pole := _mat(Color(0.16,0.18,0.19),0.55,0.48)
+	var signal_red := _mat(Color(0.72,0.035,0.02),0.0,0.35)
+	var signal_amber := _mat(Color(0.9,0.42,0.025),0.0,0.35)
+	var signal_green := _mat(Color(0.025,0.56,0.13),0.0,0.35)
+	for x in [-1100.0,-550.0,550.0,1100.0]:
+		for z in [-1050.0,-550.0,550.0,1050.0]:
+			var sx := x + 12.0
+			var sz := z + 12.0
+			_cylinder("Outer_Arterial_Signal_Pole",0.13,0.10,5.8,Vector3(sx,2.9,sz),signal_pole,8)
+			_architectural_shell("Outer_Arterial_Signal_Housing",Vector3(sx,4.9,sz),0.72,0.48,1.8,roof_mat)
+			_sphere("Outer_Signal_Red_Lens",0.16,Vector3(sx,5.52,sz-0.27),signal_red,Vector3(1.0,1.0,0.45))
+			_sphere("Outer_Signal_Amber_Lens",0.16,Vector3(sx,5.02,sz-0.27),signal_amber,Vector3(1.0,1.0,0.45))
+			_sphere("Outer_Signal_Green_Lens",0.16,Vector3(sx,4.52,sz-0.27),signal_green,Vector3(1.0,1.0,0.45))
+
+func _build_road_ramp(label: String, x: float, z_start: float, y_start: float, z_end: float, y_end: float) -> void:
+	var half_width := 9.5
+	_quad_mesh(label+"_Asphalt",Vector3(x-half_width,y_start,z_start),Vector3(x+half_width,y_start,z_start),Vector3(x+half_width,y_end,z_end),Vector3(x-half_width,y_end,z_end),asphalt)
+	var side_width := 3.0
+	for side in [-1.0,1.0]:
+		var sx := x + side*(half_width+side_width*0.5)
+		_quad_mesh(label+"_Footpath",Vector3(sx-side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_end+0.035,z_end),Vector3(sx-side_width*0.5,y_end+0.035,z_end),concrete)
+	var midpoint := Vector3(x,(y_start+y_end)*0.5,(z_start+z_end)*0.5)
+	var slope := -atan2(y_end-y_start,z_end-z_start)
+	var ramp_length := Vector2(z_end-z_start,y_end-y_start).length()
+	var collision_size := Vector3(19.0,0.6,ramp_length+1.0)
+	_add_road_box_collision(label+"_Collision",midpoint,collision_size,Vector3(slope,0.0,0.0))
+
+func _add_road_box_collision(label: String, p: Vector3, dimensions: Vector3, rotation: Vector3 = Vector3.ZERO) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = p
+	body.rotation = rotation
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
+
 func _road_strip(label: String, p: Vector3, length: float, width: float, horizontal: bool) -> void:
 	var size := Vector2(length, width) if horizontal else Vector2(width, length)
 	_plane(label + "_Asphalt", size, p, asphalt)
@@ -281,7 +336,7 @@ func _build_river_and_bridges() -> void:
 		_sphere("River_Bank", 1.0, Vector3(x, -0.1, 700), bank, Vector3(38, 2.2, 75))
 	for x in [-560.0, -140.0, 280.0, 560.0]:
 		_cylinder("Bridge_Pier", 3.2, 2.8, 18.0, Vector3(x, 7.5, 700), concrete, 16)
-		var deck := _plane("Arched_Bridge_Deck", Vector2(46, 112), Vector3(x, 17.0, 700), asphalt)
+		var deck := _plane("Arched_Bridge_Deck", Vector2(52, 112), Vector3(x, 17.0, 700), asphalt)
 		deck.rotation.y = 0.0
 		for side in [-1.0, 1.0]:
 			for z in range(650, 751, 12):
@@ -1611,8 +1666,9 @@ func _build_citywide_road_connections() -> void:
 	# Bridge decks and approach ramps align with the river crossings.
 	for bridge_x in [-560.0,-140.0,280.0,560.0]:
 		_road_strip("River_Crossing_Bridge_Road_Deck",Vector3(bridge_x,17.12,700.0),112.0,43.0,false)
-		_road_strip("River_Bridge_South_Approach",Vector3(bridge_x,0.02,610.0),68.0,19.0,false)
-		_road_strip("River_Bridge_North_Approach",Vector3(bridge_x,0.02,790.0),68.0,19.0,false)
+		_build_road_ramp("River_Bridge_South_Ramp",bridge_x,610.0,0.02,644.0,17.12)
+		_build_road_ramp("River_Bridge_North_Ramp",bridge_x,756.0,17.12,790.0,0.02)
+		_add_road_box_collision("River_Bridge_Deck_Collision",Vector3(bridge_x,17.0,700.0),Vector3(43.0,0.55,112.0))
 	# Access spurs tie the ring bypass to the arterial grid at all four sides.
 	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
 		_road_strip("North_Bypass_City_Entry",Vector3(x,-0.02,-1810.0),180.0,15.0,false)
