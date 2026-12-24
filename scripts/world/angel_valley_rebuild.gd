@@ -648,6 +648,8 @@ func _build_jungle_wildlife() -> void:
 	]
 	var species := [
 		{"name":"Jaguar","count":4,"kind":0,"body":Color(0.78,0.59,0.27),"accent":Color(0.12,0.075,0.035)},
+		{"name":"Elephant","count":3,"kind":8,"body":Color(0.42,0.43,0.42),"accent":Color(0.58,0.57,0.54)},
+		{"name":"Lion","count":3,"kind":9,"body":Color(0.62,0.39,0.16),"accent":Color(0.34,0.19,0.075)},
 		{"name":"Tapir","count":4,"kind":1,"body":Color(0.24,0.22,0.18),"accent":Color(0.82,0.78,0.65)},
 		{"name":"Capybara","count":6,"kind":2,"body":Color(0.48,0.34,0.22),"accent":Color(0.20,0.14,0.09)},
 		{"name":"Howler_Monkey","count":6,"kind":3,"body":Color(0.20,0.13,0.085),"accent":Color(0.48,0.29,0.16)},
@@ -779,6 +781,16 @@ func _make_procedural_animal(root: Node3D, kind: int, body_color: Color, accent_
 	elif kind == 3:
 		_animal_part_sphere(root,"Monkey_Tail",0.12,Vector3(0,1.35,1.25),body_mat,Vector3(0.7,0.7,2.4))
 		_animal_part_sphere(root,"Monkey_Face",0.26,Vector3(0,1.38,-1.48),accent_mat,Vector3(1.0,1.0,0.55))
+	elif kind == 8:
+		_animal_part_sphere(root,"Elephant_Ear_Left",0.58,Vector3(-0.62,1.48,-1.02),accent_mat,Vector3(0.35,1.35,1.05))
+		_animal_part_sphere(root,"Elephant_Ear_Right",0.58,Vector3(0.62,1.48,-1.02),accent_mat,Vector3(0.35,1.35,1.05))
+		_animal_part_sphere(root,"Elephant_Trunk",0.24,Vector3(0,0.78,-1.82),body_mat,Vector3(0.8,1.9,0.85))
+		_animal_part_sphere(root,"Elephant_Tusk_Left",0.10,Vector3(-0.24,0.98,-1.62),eye_mat,Vector3(0.7,0.7,2.2))
+		_animal_part_sphere(root,"Elephant_Tusk_Right",0.10,Vector3(0.24,0.98,-1.62),eye_mat,Vector3(0.7,0.7,2.2))
+	elif kind == 9:
+		_animal_part_sphere(root,"Lion_Mane",0.66,Vector3(0,1.42,-1.0),accent_mat,Vector3(1.12,1.15,0.82))
+		_animal_part_sphere(root,"Lion_Face",0.34,Vector3(0,1.48,-1.48),body_mat,Vector3(0.9,0.9,0.75))
+		_animal_part_sphere(root,"Lion_Tail_Tuft",0.18,Vector3(0,1.02,1.88),accent_mat,Vector3(1.0,1.0,1.4))
 	elif kind == 4:
 		_animal_part_sphere(root,"Sloth_Face_Mask",0.27,Vector3(0,1.58,-1.48),accent_mat,Vector3(0.9,0.8,0.55))
 		for side in [-1.0,1.0]:
