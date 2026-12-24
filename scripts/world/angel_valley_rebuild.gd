@@ -35,6 +35,7 @@ func build_city() -> void:
 	_build_forest_and_parks()
 	_build_dense_forest_belts()
 	_build_mountain_range()
+	_build_royal_ruin_castle()
 	_build_street_furniture()
 	_build_marine_drive_and_coast()
 	_build_road_junction_details()
@@ -500,6 +501,80 @@ func _build_mountain_range() -> void:
 	_plane("Angel_Falls_Upper_Pool",Vector2(115,82),Vector3(850,4,-650),water)
 	_plane("Angel_Falls_Plunging_Pool",Vector2(230,175),Vector3(850,1,-790),water)
 	_plane("Waterfall_Mist_Basin",Vector2(260,110),Vector3(850,0.15,-860),water)
+
+
+func _build_royal_ruin_castle() -> void:
+	# Ancient Maharaja-era stone fortress on a remote northern summit.
+	var stone := _mat(Color(0.34,0.32,0.28),0.0,0.98)
+	var weathered := _mat(Color(0.22,0.23,0.22),0.0,1.0)
+	var pale_stone := _mat(Color(0.48,0.43,0.35),0.0,0.96)
+	var deep_opening := _mat(Color(0.025,0.032,0.034),0.0,1.0)
+	var fx := -80.0
+	var fz := -1640.0
+	var summit := 228.0
+	for i in range(9):
+		var angle := TAU*float(i)/9.0
+		var radius := 210.0 + float(i%3)*24.0
+		var h := 235.0 + float((i*19)%5)*26.0
+		_build_rock_peak("Fortress_Summit_Crag_%02d" % i,Vector3(fx+cos(angle)*radius,0,fz+sin(angle)*radius),95.0+float(i%3)*15.0,h,weathered)
+	_plane("Fortress_Rocky_Summit_Court",Vector2(230,190),Vector3(fx,summit-1.8,fz),weathered)
+	var half_w := 82.0
+	var half_d := 62.0
+	var wall_y := summit
+	var wall_h := 19.0
+	_quad_mesh("Fortress_West_Curtain_Wall",Vector3(fx-half_w,wall_y,fz-half_d),Vector3(fx-half_w,wall_y,fz+half_d),Vector3(fx-half_w,wall_y+wall_h,fz+half_d),Vector3(fx-half_w,wall_y+wall_h,fz-half_d),stone)
+	_quad_mesh("Fortress_East_Curtain_Wall",Vector3(fx+half_w,wall_y,fz+half_d),Vector3(fx+half_w,wall_y,fz-half_d),Vector3(fx+half_w,wall_y+wall_h,fz-half_d),Vector3(fx+half_w,wall_y+wall_h,fz+half_d),stone)
+	_quad_mesh("Fortress_North_Curtain_Wall",Vector3(fx-half_w,wall_y,fz-half_d),Vector3(fx+half_w,wall_y,fz-half_d),Vector3(fx+half_w,wall_y+wall_h,fz-half_d),Vector3(fx-half_w,wall_y+wall_h,fz-half_d),stone)
+	_quad_mesh("Fortress_South_Wall_Left",Vector3(fx-half_w,wall_y,fz+half_d),Vector3(fx-25,wall_y,fz+half_d),Vector3(fx-25,wall_y+wall_h,fz+half_d),Vector3(fx-half_w,wall_y+wall_h,fz+half_d),stone)
+	_quad_mesh("Fortress_South_Wall_Right",Vector3(fx+25,wall_y,fz+half_d),Vector3(fx+half_w,wall_y,fz+half_d),Vector3(fx+half_w,wall_y+wall_h,fz+half_d),Vector3(fx+25,wall_y+wall_h,fz+half_d),stone)
+	for i in range(4):
+		var sx := -half_w if i%2==0 else half_w
+		var sz := -half_d if i<2 else half_d
+		_cylinder("Fortress_Round_Bastion_%d" % i,11.0,9.0,27.0,Vector3(fx+sx,summit+13.5,fz+sz),weathered,16)
+		_cylinder("Fortress_Bastion_Inner_Ring_%d" % i,9.4,9.4,1.4,Vector3(fx+sx,summit+27.2,fz+sz),pale_stone,16)
+		for j in range(8):
+			if (j+i)%4 == 0:
+				continue
+			var a := TAU*float(j)/8.0
+			_cylinder("Bastion_Broken_Merlon",1.1,0.9,3.2,Vector3(fx+sx+cos(a)*9.4,summit+29.2,fz+sz+sin(a)*9.4),stone,7)
+	_architectural_shell("Fortress_Royal_Keep_Lower",Vector3(fx,summit,fz-7),48,38,24,stone)
+	_architectural_shell("Fortress_Royal_Keep_Upper_Ruin",Vector3(fx,summit+24,fz-7),36,29,13,weathered)
+	for bay in [-1.0,1.0]:
+		_quad_mesh("Keep_Empty_Arrow_Slit",Vector3(fx+bay*12-1.1,summit+9,fz-26.3),Vector3(fx+bay*12+1.1,summit+9,fz-26.3),Vector3(fx+bay*12+1.1,summit+17,fz-26.3),Vector3(fx+bay*12-1.1,summit+17,fz-26.3),deep_opening)
+	_architectural_shell("Fortress_Gatehouse_Left",Vector3(fx-20,summit,fz+49),13,16,23,stone)
+	_architectural_shell("Fortress_Gatehouse_Right",Vector3(fx+20,summit,fz+49),13,16,23,stone)
+	_quad_mesh("Fortress_Gate_Arch_Shadow",Vector3(fx-8,summit,fz+40),Vector3(fx+8,summit,fz+40),Vector3(fx+8,summit+17,fz+40),Vector3(fx-8,summit+17,fz+40),deep_opening)
+	for i in range(16):
+		var x := fx-12.0+float(i)*1.6
+		var y := summit+float((i*7)%6)*1.25
+		_cylinder("Collapsed_Wall_Stone_Block",1.4,1.1,2.8,Vector3(x,y,fz+half_d+float((i*11)%5)),weathered,6)
+	for i in range(34):
+		var a := float(i)*2.399963
+		var radius := 78.0+float((i*17)%38)
+		_sphere("Fortress_Rubble_%02d" % i,1.0,Vector3(fx+cos(a)*radius,summit+1.0+float(i%3),fz+sin(a)*radius),stone,Vector3(2.5+float(i%4),1.4+float(i%3),2.0+float(i%5)))
+	for i in range(22):
+		var t := float(i)/21.0
+		var side := -1.0 if int(i/6)%2==0 else 1.0
+		var x := fx+side*(125.0-absf(sin(t*TAU*1.5))*48.0)
+		var z := fz+210.0-t*175.0
+		var y := t*(summit-8.0)
+		_plane("Fortress_Ancient_Cliff_Stair",Vector2(17,7),Vector3(x,y,z),pale_stone)
+	for i in range(5):
+		var light := OmniLight3D.new()
+		light.name = "Fortress_Haunted_Window_Glow_%d" % i
+		light.position = Vector3(fx-23.0+float(i)*11.5,summit+14.0+float(i%2)*8.0,fz-27.0)
+		light.light_color = Color(0.20,0.34,0.52)
+		light.light_energy = 0.7
+		light.omni_range = 24.0
+		add_child(light)
+	var gate_light := OmniLight3D.new()
+	gate_light.name = "Fortress_Gate_Moonlight"
+	gate_light.position = Vector3(fx,summit+8.0,fz+62.0)
+	gate_light.light_color = Color(0.28,0.35,0.46)
+	gate_light.light_energy = 0.9
+	gate_light.omni_range = 34.0
+	add_child(gate_light)
+
 
 func _build_rock_peak(label: String,p: Vector3,width: float,height: float,material: Material) -> void:
 	var st := SurfaceTool.new()
