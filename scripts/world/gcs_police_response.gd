@@ -79,18 +79,20 @@ func _spawn_vehicle_team(position: Vector3, car_index: int, officer_count: int, 
 		]
 		officer.position = seat_positions[i % seat_positions.size()]
 		officer.rotation.y = PI
-		_set_idle_animation(officer)
+		_attach_animation_rig(officer)
 		_active_units.append(officer)
 
-func _set_idle_animation(character: Node) -> void:
-	var player := character.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if player == null:
+func _attach_animation_rig(character: Node3D) -> void:
+	var rig_script := load("res://scripts/animation/gcs_police_animation_rig.gd") as Script
+	if rig_script == null:
+		push_warning("GCSPoliceResponse: procedural police animation script missing.")
 		return
-	var names := player.get_animation_list()
-	for candidate in ["Idle", "idle", "Idle_Standing", "Standing Idle", "Idle Talking", "idle_01"]:
-		if names.has(candidate):
-			player.play(candidate)
-			return
+	var rig := Node.new()
+	rig.name = "GCSPoliceAnimationRig"
+	rig.set_script(rig_script)
+	rig.set("character_root_path", NodePath(".."))
+	rig.set("initial_animation", "Idle")
+	character.add_child(rig)
 
 func _clear_previous_response() -> void:
 	for unit in _active_units:
