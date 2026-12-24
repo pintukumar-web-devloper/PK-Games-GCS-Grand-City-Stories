@@ -307,7 +307,7 @@ func _wild_mammal(label: String, p: Vector3, s: float, body_mat: Material, head_
 	body.scale = Vector3(1.55,0.9,0.85)
 	var head_pos := p+Vector3(0,1.55*s,-0.78*s)
 	if kind == "lion":
-		var mane_node := _sphere(label+"_Mane",0.72*s,head_pos,mane)
+		var mane_node := _sphere(label+"_Mane",0.72*s,head_pos,head_mat)
 		mane_node.scale = Vector3(1.1,1.05,1.0)
 	var head := _sphere(label+"_Head",0.43*s,head_pos,head_mat)
 	head.scale = Vector3(1.0,0.9,0.9)
@@ -318,8 +318,8 @@ func _wild_mammal(label: String, p: Vector3, s: float, body_mat: Material, head_
 		_sphere(label+"_Ear_Left",0.42*s,head_pos+Vector3(-0.42*s,0,0),head_mat)
 		_sphere(label+"_Ear_Right",0.42*s,head_pos+Vector3(0.42*s,0,0),head_mat)
 		_cylinder(label+"_Trunk",0.19*s,1.0*s,head_pos+Vector3(0,-0.55*s,-0.35*s),head_mat)
-		_cylinder(label+"_Tusk_Left",0.07*s,0.48*s,head_pos+Vector3(-0.28*s,-0.2*s,-0.25*s),feather_white)
-		_cylinder(label+"_Tusk_Right",0.07*s,0.48*s,head_pos+Vector3(0.28*s,-0.2*s,-0.25*s),feather_white)
+		_cylinder(label+"_Tusk_Left",0.07*s,0.48*s,head_pos+Vector3(-0.28*s,-0.2*s,-0.25*s),_mat(Color(0.88,0.88,0.82),0.0,0.7))
+		_cylinder(label+"_Tusk_Right",0.07*s,0.48*s,head_pos+Vector3(0.28*s,-0.2*s,-0.25*s),_mat(Color(0.88,0.88,0.82),0.0,0.7))
 	elif kind == "giraffe":
 		_cylinder(label+"_Long_Neck",0.22*s,1.45*s,head_pos+Vector3(0,0.55*s,0),body_mat)
 		for i in range(5):
@@ -463,7 +463,7 @@ func _cylinder(label: String, radius: float, height: float, p: Vector3, material
 	node.position = p
 	add_child(node)
 
-func _sphere(label: String, radius: float, p: Vector3, material: Material) -> void:
+func _sphere(label: String, radius: float, p: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius*2.0
@@ -473,6 +473,7 @@ func _sphere(label: String, radius: float, p: Vector3, material: Material) -> vo
 	node.material_override = material
 	node.position = p
 	add_child(node)
+	return node
 
 func _lamp(p: Vector3) -> void:
 	_cylinder("Marina_Streetlight_Pole",0.09,5.8,p+Vector3(0,2.9,0),dark_glass)
