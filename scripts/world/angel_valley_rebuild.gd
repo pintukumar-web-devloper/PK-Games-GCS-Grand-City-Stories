@@ -188,6 +188,7 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 			var window := _sphere(label + "_Window", 1.0, p + Vector3(cos(angle) * (radius + 0.08), y, sin(angle) * (radius + 0.08)), glass, Vector3(1.1, 1.45, 0.16))
 			window.rotation.y = -angle
 	_cylinder(label + "_Entrance", 2.8, 2.1, 4.0, p + Vector3(0, 2.0, -radius), glass, 12)
+	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5 + 2.0, 0), radius * 0.92, height + 4.0)
 
 func _build_residential_districts() -> void:
 	var index := 0
@@ -211,6 +212,7 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 		var win := _sphere(label + "_Window", 1.0, wp, glass, Vector3(1.15, 1.3, 0.16))
 		win.rotation.y = -a
 	_cylinder(label + "_Front_Porch", 1.8, 1.8, 0.25, p + Vector3(0, 0.4, -radius - 1.2), concrete, 12)
+	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5, 0), radius * 0.92, height)
 
 func _build_commercial_strip() -> void:
 	for i in range(8):
@@ -262,3 +264,15 @@ func _streetlight(p: Vector3) -> void:
 	_cylinder("Streetlight_Tapered_Pole", 0.13, 0.08, 6.5, p + Vector3(0, 3.25, 0), roof_mat, 10)
 	_cylinder("Streetlight_Arm", 0.07, 0.06, 1.5, p + Vector3(0.65, 6.2, 0), roof_mat, 8)
 	_sphere("Streetlight_LED", 0.28, p + Vector3(1.25, 6.05, 0), lamp_glow, Vector3(1.2, 0.35, 0.7))
+
+func _add_cylinder_collision(label: String, p: Vector3, radius: float, height: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = p
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
