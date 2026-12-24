@@ -833,10 +833,10 @@ func _build_dense_forest_belts() -> void:
 
 func _build_cinematic_jungle_biome() -> void:
 	# Layered jungle biome: giant buttress trees, understory, shrubs, vines and boulder fields.
-	var giant_bark := _mat(Color(0.105, 0.067, 0.038), 0.0, 1.0)
-	var moss := _mat(Color(0.075, 0.19, 0.085), 0.0, 1.0)
+	var giant_bark := _procedural_surface_material(Color(0.105, 0.067, 0.038), 0)
+	var moss := _procedural_surface_material(Color(0.075, 0.19, 0.085), 0)
 	var fern_mat := _mat(Color(0.10, 0.27, 0.105), 0.0, 0.96)
-	var deep_rock := _mat(Color(0.105, 0.13, 0.13), 0.0, 1.0)
+	var deep_rock := _procedural_surface_material(Color(0.105, 0.13, 0.13), 0)
 	var giant_trunk_mesh := CylinderMesh.new()
 	giant_trunk_mesh.top_radius = 0.72
 	giant_trunk_mesh.bottom_radius = 1.65
@@ -1112,10 +1112,10 @@ func _make_procedural_animal(root: Node3D, kind: int, body_color: Color, accent_
 
 
 func _build_mountain_range() -> void:
-	var rock := _mat(Color(0.22,0.24,0.24),0.0,0.98)
-	var rock_light := _mat(Color(0.34,0.34,0.31),0.0,0.95)
-	var shadow_rock := _mat(Color(0.105,0.12,0.12),0.0,1.0)
-	var snow := _mat(Color(0.68,0.72,0.71),0.0,0.92)
+	var rock := _procedural_surface_material(Color(0.22,0.24,0.24), 0)
+	var rock_light := _procedural_surface_material(Color(0.34,0.34,0.31), 0)
+	var shadow_rock := _procedural_surface_material(Color(0.105,0.12,0.12), 0)
+	var snow := _procedural_surface_material(Color(0.68,0.72,0.71), 0)
 	# Jagged faceted ridgelines replace the soft sphere-hill silhouette.
 	for i in range(42):
 		var x := -1900.0 + float(i)*92.0
@@ -1147,9 +1147,9 @@ func _build_mountain_range() -> void:
 
 func _build_royal_ruin_castle() -> void:
 	# Ancient Maharaja-era stone fortress on a remote northern summit.
-	var stone := _mat(Color(0.34,0.32,0.28),0.0,0.98)
-	var weathered := _mat(Color(0.22,0.23,0.22),0.0,1.0)
-	var pale_stone := _mat(Color(0.48,0.43,0.35),0.0,0.96)
+	var stone := _procedural_surface_material(Color(0.34,0.32,0.28), 0)
+	var weathered := _procedural_surface_material(Color(0.22,0.23,0.22), 0)
+	var pale_stone := _procedural_surface_material(Color(0.48,0.43,0.35), 0)
 	var deep_opening := _mat(Color(0.025,0.032,0.034),0.0,1.0)
 	var fx := -80.0
 	var fz := -1640.0
