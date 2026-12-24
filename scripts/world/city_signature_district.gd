@@ -48,6 +48,8 @@ func _build_coastal_links() -> void:
 	_box("Marina_Drive_Centre_Line",Vector3(292,0.035,0.22),Vector3(500,0.14,-500),line)
 	_box("Coastal_Feeder_Road_West",Vector3(10,0.2,160),Vector3(345,0,-520),road)
 	_box("Coastal_Feeder_Road_East",Vector3(10,0.2,160),Vector3(655,0,-520),road)
+	_box("Coastal_Grid_Connector",Vector3(32,0.2,10),Vector3(329,0,-520),road)
+	_box("Coastal_Forest_Connector",Vector3(210,0.2,10),Vector3(760,0,-520),road)
 	for x in range(350,651,24):
 		_box("Marina_Lane_Dash",Vector3(5,0.035,0.18),Vector3(float(x),0.14,-500),line)
 		_lamp(Vector3(float(x),0,-490))
@@ -78,12 +80,12 @@ func _tower(label: String, p: Vector3, footprint: Vector2, height: float, spire:
 	for y in range(8,int(height),8):
 		_box(label+"_Floor_Band",Vector3(w+0.5,0.24,d+0.5),p+Vector3(0,float(y)+4,0),gold if y%24==0 else dark_glass)
 	for side in [-1.0,1.0]:
-		for floor in range(2,int(height/4),1):
-			_box(label+"_Window_Ribbon",Vector3(w*0.82,1.25,0.08),p+Vector3(0,4+float(floor)*4,side*(d*0.5+0.05)),dark_glass)
+		for floor_index in range(2,int(height/4),1):
+			_box(label+"_Window_Ribbon",Vector3(w*0.82,1.25,0.08),p+Vector3(0,4+float(floor_index)*4,side*(d*0.5+0.05)),dark_glass)
 	if spire:
 		for tier in range(5):
-			var scale := 1.0-float(tier)*0.16
-			_box(label+"_Stepped_Crown",Vector3(w*scale,5.0,d*scale),p+Vector3(0,height+6+float(tier)*5,0),glass)
+			var tier_scale := 1.0-float(tier)*0.16
+			_box(label+"_Stepped_Crown",Vector3(w*tier_scale,5.0,d*tier_scale),p+Vector3(0,height+6+float(tier)*5,0),glass)
 		_box(label+"_Spire",Vector3(1.0,34.0,1.0),p+Vector3(0,height+48,0),gold)
 	# Functional-looking rooftop helipad marking and H symbol.
 	var roof_y := height+4.2
