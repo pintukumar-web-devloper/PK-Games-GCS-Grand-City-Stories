@@ -17,19 +17,23 @@ class_name GCSForceWeaponAttachment
 const ROLE_HINTS := {
 	"player": ["playercharacter", "hero"],
 	"police": ["police", "constable", "inspector"],
-	"army": ["army", "military"],
-	"navy": ["navy", "sailor", "shipcrew"],
-	"commando": ["commando", "bodyguard", "escort"]
+	"army": ["army", "military", "soldier", "troop"],
+	"navy": ["navy", "sailor", "shipcrew", "marine"],
+	"commando": ["commando", "bodyguard", "escort", "security"],
+	"airforce": ["airforce", "aircrew", "pilot"]
 }
 const HAND_HINTS := [
 	"bip01 r hand", "r hand", "right hand", "hand_r", "hand.r",
 	"mixamorig:righthand", "mixamorig:right_hand", "righthand", "handright"
 ]
-const PLAYER_MODEL_CANDIDATES := ["res://converted_assets/AK47_visual.glb", "res://AK47.glb", "res://AK47.blend"]
-const POLICE_MODEL_CANDIDATES := ["res://converted_assets/Glock17_visual.glb", "res://Glock17.glb", "res://glock17.glb"]
-const ARMY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
-const NAVY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
-const COMMANDO_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
+# Shared uploaded 3D prop for every uniformed role.
+# Glock17.rar is an archive and cannot be loaded directly as a PackedScene.
+const SHARED_VISUAL_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
+const PLAYER_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
+const POLICE_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
+const ARMY_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
+const NAVY_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
+const COMMANDO_MODEL_CANDIDATES := SHARED_VISUAL_MODEL_CANDIDATES
 
 var _scan_left := 0.0
 var _attached_skeletons: Dictionary = {}
@@ -104,6 +108,9 @@ func _weapon_for_role(role: String) -> PackedScene:
 		"commando":
 			if commando_weapon_scene != null:
 				return commando_weapon_scene
+		"airforce":
+			if army_weapon_scene != null:
+				return army_weapon_scene
 	return generic_weapon_scene
 
 func _attach_to_skeleton(skeleton: Skeleton3D, role: String) -> void:
