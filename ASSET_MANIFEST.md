@@ -102,3 +102,13 @@ Do not mark an asset as release-ready until its source/license and import checks
 | Force weapon attachment manager | `scripts/animation/gcs_force_weapon_attachment.gd` | Added and connected as a child of WorldRoot; scans force-role character skeletons and attaches the AK47 scene to a matching right-hand bone | Runtime scan, imported model loading, actual force character coverage and hand alignment are not yet tested |
 
 **Important:** The attachment manager is a visual integration scaffold, not proof that every Police, Army, Navy or Commando character currently has a visible gun. Navy/Army/Commando character scenes are not all present or verified in the current world scene. Do not mark this feature complete until the models are imported, attached in Godot, visually inspected and tested.
+
+
+## Weapon HUD catalogue and Navy ship equipment request — 2026-12-24
+
+- Updated `scripts/player/mobile_hud.gd` with named inventory wheel entries: FIST, AK47, GLOCK17 and GRENADE. Selecting the GRENADE slot routes the HUD action to a separate `grenade_pressed` signal; the game-side grenade inventory/effect handler is still pending.
+- Added a Navy ship equipment catalogue label for RPG-7 in the HUD script as a design identifier only. No RPG-7 model file was found in the current repository tree scan, so no ship-mounted RPG-7 visual has been integrated.
+- `AK47.blend` exists as a source file, but it is not confirmed to import as a Godot PackedScene. `Glock17.rar` exists as an archive, not an imported pistol scene.
+- The current weapon attachment manager attempts to use the AK47 source as a generic visual prop for matching force-role skeletons. It does not yet provide distinct per-role AK47/pistol assignments, and character coverage is not verified.
+- Army/Navy character scene files are not currently confirmed in the world scene. Police GLBs and the bodyguard escort scene exist, but their exact hand-bone compatibility is untested.
+- Do not treat the weapon wheel labels, grenade signal or RPG-7 catalogue entry as a functioning inventory, grenade mechanic or mounted ship weapon until the corresponding models, handlers and Godot runtime checks are completed.
