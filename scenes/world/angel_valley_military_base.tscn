@@ -1,4 +1,6 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/gcs_military_presence_director.gd" id="1_military_ai"]
 
 [node name="AngelValleyMilitaryBase" type="Node3D"]
 metadata/description = "Military base layout anchors; authored building and soldier assets are pending."
@@ -35,3 +37,9 @@ position = Vector3(-24, 0, 24)
 
 [node name="PatrolPoint05" type="Marker3D" parent="."]
 position = Vector3(-24, 0, 0)
+
+[node name="MilitaryPresenceDirector" type="Node3D" parent="."]
+script = ExtResource("1_military_ai")
+player_path = NodePath("../../PlayerCharacter")
+spawn_marker_paths = Array[NodePath]([NodePath("../SquadSpawn01"), NodePath("../SquadSpawn02"), NodePath("../SquadSpawn03"), NodePath("../SquadSpawn04"), NodePath("../SquadSpawn05"), NodePath("../SquadSpawn06")])
+patrol_marker_paths = Array[NodePath]([NodePath("../PatrolPoint01"), NodePath("../PatrolPoint02"), NodePath("../PatrolPoint03"), NodePath("../PatrolPoint04"), NodePath("../PatrolPoint05")])
