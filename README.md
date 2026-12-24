@@ -22,9 +22,9 @@ The world scene currently assembles:
 - Villa exterior and interior GLBs at repository root, plus a procedural courtyard. The interior spawn and model alignment still require visual validation.
 - Procedural road network, river corridor, bridges, mountain range and waterfall.
 - Downtown exterior buildings and a new outer residential/commercial district.
-- Procedural ambient traffic and pedestrians.
+- Procedural ambient traffic and pedestrians. The crowd scene is configured for 36 low-poly procedural pedestrians, 20 reused imported citizen-model instances and 24 lightweight tourist characters distributed across the central streets, coastal beach, riverbanks, lake shore, hill viewpoint and waterfront park. Tourist characters are code-built stylized 3D figures with simple walking motion and backpack/camera props; they are not photorealistic custom human meshes.
 
-The procedural city buildings and vehicles are a **visual foundation/blockout**, not GTA V-level photorealistic assets. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models. Enterable building interiors, missions and full gameplay systems remain future work.
+The procedural city buildings and vehicles are a **visual foundation/blockout**, not GTA V-level photorealistic assets. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models moving along limited route loops; they do not yet have visible seated NPC drivers or full driving AI. Enterable building interiors, missions and full gameplay systems remain future work.
 
 ## Open in Godot
 
