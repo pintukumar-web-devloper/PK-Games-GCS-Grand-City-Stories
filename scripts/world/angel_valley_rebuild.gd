@@ -196,16 +196,26 @@ void fragment() {
 	float fine = noise21(uv * vec2(420.0, 310.0));
 	float streak = noise21(vec2(uv.x * 115.0, uv.y * 8.0));
 	float variation = (broad - 0.5) * 0.105 + (fine - 0.5) * 0.045;
-	if (surface_kind == 0) {
+	if (surface_kind == 3) {
+		float strata = noise21(vec2(uv.x * 18.0, uv.y * 5.5));
+		float fracture = noise21(uv * vec2(95.0, 72.0));
+		float chips = noise21(uv * vec2(310.0, 245.0));
+		float crack_lines = smoothstep(0.76, 0.91, noise21(vec2(uv.x * 145.0, uv.y * 38.0)));
+		float rock_shade = 0.72 + strata * 0.30 + fracture * 0.12 + chips * 0.06 - crack_lines * 0.13;
+		ALBEDO = base_tint.rgb * rock_shade;
+		ROUGHNESS = 0.97;
+	} else if (surface_kind == 0) {
 		float weathering = smoothstep(0.52, 0.92, streak) * (1.0 - uv.y) * 0.11;
-		ALBEDO = base_tint.rgb * (1.0 + variation - weathering);
+		float pores = noise21(uv * vec2(190.0, 160.0));
+		ALBEDO = base_tint.rgb * (1.0 + variation - weathering + (pores - 0.5) * 0.035);
+		ROUGHNESS = 0.91;
 	} else {
 		vec2 tile_uv = uv * vec2(18.0, 24.0);
 		float grout = step(0.94, fract(tile_uv.x)) + step(0.94, fract(tile_uv.y));
 		float tile_shade = 0.92 + broad * 0.12 - min(grout, 1.0) * 0.12;
 		ALBEDO = base_tint.rgb * tile_shade * (1.0 + variation);
+		ROUGHNESS = 0.84;
 	}
-	ROUGHNESS = surface_kind == 0 ? 0.91 : 0.84;
 }
 """
 	var material := ShaderMaterial.new()
@@ -813,11 +823,15 @@ func _build_forest_and_parks() -> void:
 		_tree(Vector3(x, 0, z), 1.0 + float(i % 3) * 0.12)
 
 func _tree(p: Vector3, scale_factor: float) -> void:
-	_cylinder("Tree_Trunk", 0.32 * scale_factor, 0.22 * scale_factor, 4.8 * scale_factor, p + Vector3(0, 2.4 * scale_factor, 0), bark, 9)
+	_cylinder("Tree_Trunk", 0.32 * scale_factor, 0.22 * scale_factor, 4.8 * scale_factor, p + Vector3(0, 2.4 * scale_factor, 0), bark, 10)
+	var seed := int(absf(p.x * 13.0 + p.z * 7.0))
 	for tier in range(3):
-		var r := (2.1 - float(tier) * 0.35) * scale_factor
+		var r := (2.0 - float(tier) * 0.32) * scale_factor
 		var y := (4.0 + float(tier) * 1.05) * scale_factor
-		_sphere("Layered_Tree_Canopy", r, p + Vector3(0, y, 0), foliage[(tier + int(absf(p.x + p.z))) % foliage.size()], Vector3(1.0, 0.9, 1.0))
+		var angle := float((seed + tier * 127) % 360) * PI / 180.0
+		var offset := Vector3(cos(angle) * 0.34, 0.0, sin(angle) * 0.34) * scale_factor
+		var crown_scale := Vector3(1.0 + float((seed + tier) % 4) * 0.07, 0.82 + float((seed + tier * 3) % 3) * 0.08, 0.92 + float((seed + tier * 5) % 4) * 0.06)
+		_sphere("Layered_Tree_Canopy", r, p + Vector3(0, y, 0) + offset, foliage[(tier + seed) % foliage.size()], crown_scale)
 
 func _build_dense_forest_belts() -> void:
 	# Dense forest is batched with MultiMesh so the expanded world stays practical on mobile.
@@ -1158,10 +1172,10 @@ func _make_procedural_animal(root: Node3D, kind: int, body_color: Color, accent_
 
 
 func _build_mountain_range() -> void:
-	var rock := _procedural_surface_material(Color(0.22,0.24,0.24), 0)
-	var rock_light := _procedural_surface_material(Color(0.34,0.34,0.31), 0)
-	var shadow_rock := _procedural_surface_material(Color(0.105,0.12,0.12), 0)
-	var snow := _procedural_surface_material(Color(0.68,0.72,0.71), 0)
+	var rock := _procedural_surface_material(Color(0.22,0.24,0.24), 3)
+	var rock_light := _procedural_surface_material(Color(0.34,0.34,0.31), 3)
+	var shadow_rock := _procedural_surface_material(Color(0.105,0.12,0.12), 3)
+	var snow := _procedural_surface_material(Color(0.68,0.72,0.71), 3)
 	# Jagged faceted ridgelines replace the soft sphere-hill silhouette.
 	for i in range(42):
 		var x := -1900.0 + float(i)*92.0
@@ -1193,9 +1207,9 @@ func _build_mountain_range() -> void:
 
 func _build_royal_ruin_castle() -> void:
 	# Ancient Maharaja-era stone fortress on a remote northern summit.
-	var stone := _procedural_surface_material(Color(0.34,0.32,0.28), 0)
-	var weathered := _procedural_surface_material(Color(0.22,0.23,0.22), 0)
-	var pale_stone := _procedural_surface_material(Color(0.48,0.43,0.35), 0)
+	var stone := _procedural_surface_material(Color(0.34,0.32,0.28), 3)
+	var weathered := _procedural_surface_material(Color(0.22,0.23,0.22), 3)
+	var pale_stone := _procedural_surface_material(Color(0.48,0.43,0.35), 3)
 	var deep_opening := _mat(Color(0.025,0.032,0.034),0.0,1.0)
 	var fx := -80.0
 	var fz := -1640.0
@@ -1319,25 +1333,42 @@ func _build_royal_ruin_castle() -> void:
 
 
 func _build_rock_peak(label: String,p: Vector3,width: float,height: float,material: Material) -> void:
+	# Layered irregular rock rings create broken cliff faces instead of a simple cone.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var points: Array[Vector3] = []
-	var sides := 7
+	var sides := 18
 	var phase := float(abs(hash(label))%1000)*0.006
-	for i in range(sides):
-		var angle := TAU*float(i)/float(sides)+phase
-		var r := width*(0.78+float((i*17)%5)*0.075)
-		points.append(Vector3(p.x+cos(angle)*r,p.y+float((i*13)%4)*3.0,p.z+sin(angle)*r))
-	var peak := Vector3(p.x+sin(phase)*width*0.18,p.y+height,p.z+cos(phase)*width*0.18)
-	var center := Vector3(p.x,p.y+height*0.34,p.z)
+	var ring_levels := [0.0, 0.16, 0.39, 0.66, 0.88, 1.0]
+	var ring_radii := [0.92, 1.02, 0.76, 0.61, 0.34, 0.10]
+	var rings: Array = []
+	for ring_index in range(ring_levels.size()):
+		var ring: Array[Vector3] = []
+		for i in range(sides):
+			var angle := TAU*float(i)/float(sides)+phase
+			var wobble := 0.82 + float((i*17 + ring_index*11)%9)*0.045
+			var radius := width * ring_radii[ring_index] * wobble
+			var ledge := sin(angle*3.0 + phase) * width * 0.035
+			var y := p.y + height * ring_levels[ring_index] + ledge
+			ring.append(Vector3(p.x+cos(angle)*radius,y,p.z+sin(angle)*radius))
+		rings.append(ring)
+	for ring_index in range(rings.size()-1):
+		var lower: Array = rings[ring_index]
+		var upper: Array = rings[ring_index+1]
+		for i in range(sides):
+			var next := (i+1)%sides
+			st.add_vertex(lower[i])
+			st.add_vertex(lower[next])
+			st.add_vertex(upper[next])
+			st.add_vertex(lower[i])
+			st.add_vertex(upper[next])
+			st.add_vertex(upper[i])
+	var summit := Vector3(p.x+sin(phase)*width*0.09,p.y+height*1.12,p.z+cos(phase)*width*0.09)
+	var top_ring: Array = rings[rings.size()-1]
 	for i in range(sides):
 		var next := (i+1)%sides
-		st.add_vertex(points[i])
-		st.add_vertex(points[next])
-		st.add_vertex(peak)
-		st.add_vertex(points[next])
-		st.add_vertex(points[i])
-		st.add_vertex(center)
+		st.add_vertex(top_ring[i])
+		st.add_vertex(top_ring[next])
+		st.add_vertex(summit)
 	st.generate_normals()
 	var node := MeshInstance3D.new()
 	node.name = label
