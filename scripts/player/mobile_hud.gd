@@ -11,16 +11,15 @@ signal weapon_cycle_pressed
 signal weapon_selected(slot: int)
 signal grenade_pressed
 
-const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
+const WEAPON_SLOT_NAMES := ["FIST", "GLOCK17", "AK47", "GRENADE"]
 
 ## UI inventory catalogue. Model paths are enabled only after import validation.
-const WEAPON_HUD_SLOTS := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
+const WEAPON_HUD_SLOTS := ["FIST", "GLOCK17", "AK47", "GRENADE"]
 const NAVY_SHIP_EQUIPMENT := ["RPG-7"]
 const WEAPON_SCENE_PATHS := {
-	1: ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"],
-	2: ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"],
-	3: ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"],
-	4: ["res://Grenade.glb", "res://grenade.glb", "res://weapons/Grenade.glb"]
+	1: ["res://converted_assets/Glock17_visual.glb", "res://Glock17.glb", "res://glock17.glb"],
+	2: ["res://converted_assets/AK47_visual.glb", "res://AK47.glb", "res://AK47.blend", "res://AK47.glb"],
+	3: ["res://Grenade.glb", "res://grenade.glb", "res://weapons/Grenade.glb"]
 }
 
 var _joy_id := -1
@@ -30,7 +29,7 @@ var _jump_id := -1
 var _weapon_fire_id := -1
 var _weapon_wheel_open := false
 var _selected_weapon_slot := 0
-var _weapon_slot_available := [true, false, false, false, false]
+var _weapon_slot_available := [true, false, false, false]
 var _joy_origin := Vector2.ZERO
 var _joy_value := Vector2.ZERO
 var _run_down := false
@@ -60,7 +59,7 @@ func _ready() -> void:
 	_build_phone_ui()
 
 func _refresh_weapon_availability() -> void:
-	_weapon_slot_available = [true, false, false, false, false]
+	_weapon_slot_available = [true, false, false, false]
 	for slot in WEAPON_SCENE_PATHS.keys():
 		for path in WEAPON_SCENE_PATHS[slot]:
 			if not ResourceLoader.exists(path):
@@ -132,7 +131,7 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		jump_pressed.emit()
 	elif _fire_rect().has_point(pos):
 		_weapon_fire_id = index
-		if _selected_weapon_slot == 4:
+		if _selected_weapon_slot == 3:
 			grenade_pressed.emit()
 		else:
 			weapon_fire_pressed.emit()
