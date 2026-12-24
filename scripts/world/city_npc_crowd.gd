@@ -125,7 +125,8 @@ func _make_routes() -> void:
 	for x in [-930.0,930.0]:
 		_routes.append([Vector3(x+7.2,0.0,-1600.0),Vector3(x+7.2,0.0,-800.0),Vector3(x+7.2,0.0,0.0),Vector3(x+7.2,0.0,800.0),Vector3(x+7.2,0.0,1500.0)])
 	for z in [820.0,1210.0]:
-		_routes.append([Vector3(-1700.0,0.0,z+8.2),Vector3(-850.0,0.0,z+8.2),Vector3(0.0,0.0,z+8.2),Vector3(850.0,0.0,z+8.2),Vector3(1700.0,0.0,z+8.2)])
+		var footpath_z := z + (13.7 if z == 820.0 else 8.2)
+		_routes.append([Vector3(-1700.0,0.0,footpath_z),Vector3(-850.0,0.0,footpath_z),Vector3(0.0,0.0,footpath_z),Vector3(850.0,0.0,footpath_z),Vector3(1700.0,0.0,footpath_z)])
 
 func _spawn_crowd() -> void:
 	for i in range(pedestrian_count):
