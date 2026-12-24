@@ -46,6 +46,7 @@ func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 		return false
 	if animation_player != null:
 		animation_player.stop()
+	current_animation = ""
 	var played: bool = bool(extra_animation_director.call("play_animation", clip_name, blend))
 	return played
 
