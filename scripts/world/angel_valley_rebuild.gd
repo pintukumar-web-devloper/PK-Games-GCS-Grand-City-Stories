@@ -289,12 +289,13 @@ func _build_road_ramp(label: String, x: float, z_start: float, y_start: float, z
 	var half_width := 9.5
 	_quad_mesh(label+"_Asphalt",Vector3(x-half_width,y_start,z_start),Vector3(x+half_width,y_start,z_start),Vector3(x+half_width,y_end,z_end),Vector3(x-half_width,y_end,z_end),asphalt)
 	var side_width := 3.0
-	for side in [-1.0,1.0]:
-		var sx := x + side*(half_width+side_width*0.5)
-		_quad_mesh(label+"_Footpath",Vector3(sx-side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_end+0.035,z_end),Vector3(sx-side_width*0.5,y_end+0.035,z_end),concrete)
 	var midpoint := Vector3(x,(y_start+y_end)*0.5,(z_start+z_end)*0.5)
 	var slope := -atan2(y_end-y_start,z_end-z_start)
 	var ramp_length := Vector2(z_end-z_start,y_end-y_start).length()
+	for side in [-1.0,1.0]:
+		var sx := x + side*(half_width+side_width*0.5)
+		_quad_mesh(label+"_Footpath",Vector3(sx-side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_end+0.035,z_end),Vector3(sx-side_width*0.5,y_end+0.035,z_end),concrete)
+		_add_road_box_collision(label+"_Footpath_Collision",Vector3(sx,midpoint.y+0.035,midpoint.z),Vector3(side_width,0.6,ramp_length+1.0),Vector3(slope,0.0,0.0))
 	var collision_size := Vector3(19.0,0.6,ramp_length+1.0)
 	_add_road_box_collision(label+"_Collision",midpoint,collision_size,Vector3(slope,0.0,0.0))
 
@@ -1668,7 +1669,7 @@ func _build_citywide_road_connections() -> void:
 		_road_strip("River_Crossing_Bridge_Road_Deck",Vector3(bridge_x,6.12,700.0),112.0,19.0,false)
 		_build_road_ramp("River_Bridge_South_Ramp",bridge_x,584.0,0.02,644.0,6.12)
 		_build_road_ramp("River_Bridge_North_Ramp",bridge_x,756.0,6.12,816.0,0.02)
-		_add_road_box_collision("River_Bridge_Deck_Collision",Vector3(bridge_x,6.0,700.0),Vector3(19.0,0.55,112.0))
+		_add_road_box_collision("River_Bridge_Deck_Collision",Vector3(bridge_x,6.0,700.0),Vector3(34.0,0.55,112.0))
 	# Access spurs tie the ring bypass to the arterial grid at all four sides.
 	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
 		_road_strip("North_Bypass_City_Entry",Vector3(x,-0.02,-1810.0),180.0,15.0,false)
