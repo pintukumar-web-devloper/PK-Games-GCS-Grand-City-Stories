@@ -1,19 +1,21 @@
 extends Node
 class_name GCSForceWeaponAttachment
-## Visual-only weapon prop manager for force-character rigs.
-## Weapon scenes must be imported PackedScenes; source archives are not runtime scenes.
+## Visual-only loadout attachment for imported character rigs.
+## The source .blend must import as a PackedScene in Godot before it can be attached.
 
+@export var player_weapon_scene: PackedScene
 @export var police_weapon_scene: PackedScene
 @export var army_weapon_scene: PackedScene
 @export var navy_weapon_scene: PackedScene
 @export var commando_weapon_scene: PackedScene
 @export var generic_weapon_scene: PackedScene
-@export var scan_interval := 1.0
+@export var scan_interval := 0.75
 @export var weapon_scale := Vector3.ONE
 @export var hand_position_offset := Vector3.ZERO
 @export var hand_rotation_degrees := Vector3.ZERO
 
 const ROLE_HINTS := {
+	"player": ["playercharacter", "hero"],
 	"police": ["police", "constable", "inspector"],
 	"army": ["army", "military"],
 	"navy": ["navy", "sailor", "shipcrew"],
@@ -23,16 +25,18 @@ const HAND_HINTS := [
 	"bip01 r hand", "r hand", "right hand", "hand_r", "hand.r",
 	"mixamorig:righthand", "mixamorig:right_hand", "righthand", "handright"
 ]
+const PLAYER_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
+const POLICE_MODEL_CANDIDATES := ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"]
+const ARMY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
+const NAVY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
+const COMMANDO_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
 
 var _scan_left := 0.0
 var _attached_skeletons: Dictionary = {}
 var _warned_roles: Dictionary = {}
 
 func _ready() -> void:
-	if generic_weapon_scene == null:
-		var candidate := load("res://AK47.blend")
-		if candidate is PackedScene:
-			generic_weapon_scene = candidate as PackedScene
+	_resolve_default_scenes()
 	_scan_world()
 
 func _process(delta: float) -> void:
@@ -40,6 +44,29 @@ func _process(delta: float) -> void:
 	if _scan_left <= 0.0:
 		_scan_left = scan_interval
 		_scan_world()
+
+func _resolve_default_scenes() -> void:
+	if player_weapon_scene == null:
+		player_weapon_scene = _load_first_scene(PLAYER_MODEL_CANDIDATES)
+	if police_weapon_scene == null:
+		police_weapon_scene = _load_first_scene(POLICE_MODEL_CANDIDATES)
+	if army_weapon_scene == null:
+		army_weapon_scene = _load_first_scene(ARMY_MODEL_CANDIDATES)
+	if navy_weapon_scene == null:
+		navy_weapon_scene = _load_first_scene(NAVY_MODEL_CANDIDATES)
+	if commando_weapon_scene == null:
+		commando_weapon_scene = _load_first_scene(COMMANDO_MODEL_CANDIDATES)
+	if generic_weapon_scene == null:
+		generic_weapon_scene = _load_first_scene(ARMY_MODEL_CANDIDATES)
+
+func _load_first_scene(paths: Array) -> PackedScene:
+	for path in paths:
+		if not ResourceLoader.exists(path):
+			continue
+		var candidate := load(path) as PackedScene
+		if candidate != null:
+			return candidate
+	return null
 
 func _scan_world() -> void:
 	if get_tree().current_scene != null:
@@ -62,6 +89,9 @@ func _role_from_name(node_name: String, inherited_role: String) -> String:
 
 func _weapon_for_role(role: String) -> PackedScene:
 	match role:
+		"player":
+			if player_weapon_scene != null:
+				return player_weapon_scene
 		"police":
 			if police_weapon_scene != null:
 				return police_weapon_scene
@@ -84,7 +114,7 @@ func _attach_to_skeleton(skeleton: Skeleton3D, role: String) -> void:
 	if scene == null:
 		if not _warned_roles.has(role):
 			_warned_roles[role] = true
-			push_warning("GCSForceWeaponAttachment: no imported weapon PackedScene assigned for role: " + role)
+			push_warning("GCSForceWeaponAttachment: no imported weapon PackedScene found for role: " + role)
 		return
 	var hand_index := _find_hand_bone(skeleton)
 	if hand_index < 0:
