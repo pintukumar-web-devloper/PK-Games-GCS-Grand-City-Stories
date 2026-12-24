@@ -45,3 +45,15 @@ Do not mark an asset as release-ready until its source/license and import checks
 | `Mercedes_Benz_GLS_580.glb`, `black-car.glb`, `luxury-limousine.glb`, `gt-race-car.glb`, `supercar.glb` | All five direct GLB uploads are already listed in `scripts/player/mobile_hud.gd` under `IMPORTED_CARS`. | No duplicate entries added. They are spawnable from the phone menu, subject to Godot import and device testing. |
 
 The archive uploads (`68-transportation-001 (1).zip`, `Obj.zip`, `textures.rar`) remain source-only because their binary contents could not be extracted/inspected in this GitHub text operation. Gangster/thug-labelled archives were not opened or integrated. Nothing was deleted because the contents and dependencies of the archives have not been verified.
+
+
+## Follow-up audit — 2026-12-24
+
+- Fixed mobile orientation in `project.godot`: handheld orientation is now landscape (`0`), not portrait (`1`).
+- Enabled balanced ambient road traffic in `scenes/world/city_vehicle_fleet.tscn`: 8 procedural cars and 8 bikes. The previous scene override disabled all traffic cars.
+- Verified the two accessible ZIP central directories without modifying their contents:
+  - `68-transportation-001 (1).zip`: 18 entries, including `Models/1.obj`, `Models/1.mtl`, a 3DS/MAX source and multiple JPG texture files. These remain archive-contained and are not yet mounted into Godot.
+  - `Obj.zip`: contains `Obj/Daven.obj` and `Obj/Daven.mtl`; no extracted Godot-ready asset has been created.
+- ZIP/RAR binary payloads are not fully extractable through the connected GitHub file interface. `textures.rar` and the gangster/thug-labelled archives were not extracted or integrated. No archive was deleted because its full contents and dependencies have not been verified.
+- The two root-level `Fortuner.mtl` and `glk.mtl` files remain unpaired with matching root-level OBJ files; they are source material files, not standalone models.
+- No Godot editor import, Android build, or on-device runtime test was performed in this audit. GLB import validity, material appearance, rig compatibility and scene performance remain to be tested in Godot.
