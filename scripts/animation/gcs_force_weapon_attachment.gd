@@ -25,8 +25,8 @@ const HAND_HINTS := [
 	"bip01 r hand", "r hand", "right hand", "hand_r", "hand.r",
 	"mixamorig:righthand", "mixamorig:right_hand", "righthand", "handright"
 ]
-const PLAYER_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
-const POLICE_MODEL_CANDIDATES := ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"]
+const PLAYER_MODEL_CANDIDATES := ["res://converted_assets/AK47_visual.glb", "res://AK47.glb", "res://AK47.blend"]
+const POLICE_MODEL_CANDIDATES := ["res://converted_assets/Glock17_visual.glb", "res://Glock17.glb", "res://glock17.glb"]
 const ARMY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
 const NAVY_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
 const COMMANDO_MODEL_CANDIDATES := ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"]
