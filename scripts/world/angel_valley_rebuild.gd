@@ -247,20 +247,105 @@ func _build_downtown() -> void:
 		var height := 22.0 + float((i * 13) % 8) * 7.0
 		_build_tower("Downtown_Tower_%02d" % i, sites[i], 19.0 + float(i % 3) * 2.0, height, i)
 
+func _quad_mesh(label: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, material: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2(0, 1))
+	st.add_vertex(a)
+	st.set_uv(Vector2(1, 1))
+	st.add_vertex(b)
+	st.set_uv(Vector2(1, 0))
+	st.add_vertex(c)
+	st.set_uv(Vector2(0, 1))
+	st.add_vertex(a)
+	st.set_uv(Vector2(1, 0))
+	st.add_vertex(c)
+	st.set_uv(Vector2(0, 0))
+	st.add_vertex(d)
+	st.generate_normals()
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = st.commit()
+	node.material_override = material
+	add_child(node)
+	return node
+
+func _architectural_shell(label: String, p: Vector3, width: float, depth: float, height: float, material: Material) -> void:
+	var x := width * 0.5
+	var z := depth * 0.5
+	var y0 := p.y
+	var y1 := p.y + height
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Four individually modelled facade planes and a roof slab; no BoxMesh primitives.
+	_add_shell_quad(st, Vector3(p.x-x,y0,p.z-z), Vector3(p.x+x,y0,p.z-z), Vector3(p.x+x,y1,p.z-z), Vector3(p.x-x,y1,p.z-z))
+	_add_shell_quad(st, Vector3(p.x+x,y0,p.z+z), Vector3(p.x-x,y0,p.z+z), Vector3(p.x-x,y1,p.z+z), Vector3(p.x+x,y1,p.z+z))
+	_add_shell_quad(st, Vector3(p.x-x,y0,p.z+z), Vector3(p.x-x,y0,p.z-z), Vector3(p.x-x,y1,p.z-z), Vector3(p.x-x,y1,p.z+z))
+	_add_shell_quad(st, Vector3(p.x+x,y0,p.z-z), Vector3(p.x+x,y0,p.z+z), Vector3(p.x+x,y1,p.z+z), Vector3(p.x+x,y1,p.z-z))
+	_add_shell_quad(st, Vector3(p.x-x,y1,p.z-z), Vector3(p.x+x,y1,p.z-z), Vector3(p.x+x,y1,p.z+z), Vector3(p.x-x,y1,p.z+z))
+	st.generate_normals()
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = st.commit()
+	node.material_override = material
+	add_child(node)
+
+func _add_shell_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.add_vertex(a)
+	st.add_vertex(b)
+	st.add_vertex(c)
+	st.add_vertex(a)
+	st.add_vertex(c)
+	st.add_vertex(d)
+
+func _facade_window(label: String, center: Vector3, right: Vector3, up: Vector3, width: float, height: float, material: Material) -> void:
+	var half_w := right * width * 0.5
+	var half_h := up * height * 0.5
+	var pane_center := center + up * 0.02
+	_quad_mesh(label + "_Glass", pane_center-half_w-half_h, pane_center+half_w-half_h, pane_center+half_w+half_h, pane_center-half_w+half_h, glass)
+	var frame_material := roof_mat
+	var t := 0.12
+	_quad_mesh(label + "_Frame_Top", center+up*(height*0.5+t*0.5)-half_w-right*t*0.5, center+up*(height*0.5+t*0.5)+half_w+right*t*0.5, center+up*(height*0.5-t*0.5)+half_w+right*t*0.5, center+up*(height*0.5-t*0.5)-half_w-right*t*0.5, frame_material)
+	_quad_mesh(label + "_Frame_Bottom", center-up*(height*0.5-t*0.5)-half_w-right*t*0.5, center-up*(height*0.5-t*0.5)+half_w+right*t*0.5, center-up*(height*0.5+t*0.5)+half_w+right*t*0.5, center-up*(height*0.5+t*0.5)-half_w-right*t*0.5, frame_material)
+	_quad_mesh(label + "_Frame_Left", center-half_w-right*t*0.5-up*height*0.5, center-half_w+right*t*0.5-up*height*0.5, center-half_w+right*t*0.5+up*height*0.5, center-half_w-right*t*0.5+up*height*0.5, frame_material)
+	_quad_mesh(label + "_Frame_Right", center+half_w-right*t*0.5-up*height*0.5, center+half_w+right*t*0.5-up*height*0.5, center+half_w+right*t*0.5+up*height*0.5, center+half_w-right*t*0.5+up*height*0.5, frame_material)
+
 func _build_tower(label: String, p: Vector3, radius: float, height: float, style: int) -> void:
+	var width := radius * (1.65 if style % 2 == 0 else 1.85)
+	var depth := radius * (1.5 if style % 3 == 0 else 1.72)
 	var material: Material = glass if style % 3 == 0 else (warm_wall if style % 3 == 1 else dark_wall)
-	_cylinder(label + "_Podium", radius + 2.0, radius + 1.2, 4.0, p + Vector3(0, 2.0, 0), concrete, 16)
-	_cylinder(label + "_Facade", radius, radius * (0.78 if style % 2 == 0 else 1.0), height, p + Vector3(0, height * 0.5 + 4.0, 0), material, 16 if detail_tier == 1 else 24)
-	_cylinder(label + "_Roof_Crown", radius * 0.82, radius * 0.72, 2.2, p + Vector3(0, height + 5.0, 0), roof_mat, 16)
-	var floors := int(height / 3.4)
+	var podium_height := 4.5
+	_architectural_shell(label + "_Podium_Architecture", p + Vector3(0,0.05,0), width*1.22, depth*1.22, podium_height, concrete)
+	_architectural_shell(label + "_Detailed_Facade", p + Vector3(0,podium_height,0), width, depth, height, material)
+	var floors := int(height / 3.6)
 	for floor in range(floors):
-		var y := 5.0 + float(floor) * 3.4
-		for segment in range(12):
-			var angle := TAU * float(segment) / 12.0
-			var window := _sphere(label + "_Window", 1.0, p + Vector3(cos(angle) * (radius + 0.08), y, sin(angle) * (radius + 0.08)), glass, Vector3(1.1, 1.45, 0.16))
-			window.rotation.y = -angle
-	_cylinder(label + "_Entrance", 2.8, 2.1, 4.0, p + Vector3(0, 2.0, -radius), glass, 12)
-	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5 + 2.0, 0), radius * 0.92, height + 4.0)
+		var y := p.y + podium_height + 1.9 + float(floor) * 3.6
+		for side in range(4):
+			var center: Vector3
+			var right: Vector3
+			if side == 0:
+				center = p + Vector3(0,y,-depth*0.5-0.035)
+				right = Vector3.RIGHT
+			elif side == 1:
+				center = p + Vector3(0,y,depth*0.5+0.035)
+				right = Vector3.LEFT
+			elif side == 2:
+				center = p + Vector3(-width*0.5-0.035,y,0)
+				right = Vector3.FORWARD
+			else:
+				center = p + Vector3(width*0.5+0.035,y,0)
+				right = Vector3.BACK
+			for bay in range(3):
+				var offset := (float(bay)-1.0) * (width*0.27 if side < 2 else depth*0.27)
+				var window_center := center + right*offset
+				_facade_window(label+"_Floor_%02d_Side_%d_Bay_%d" % [floor,side,bay],window_center,right,Vector3.UP,2.0,2.45,glass)
+	# Recessed crown, mechanical penthouse and a roof parapet.
+	_architectural_shell(label+"_Crown_Setback",p+Vector3(0,podium_height+height,0),width*0.76,depth*0.76,3.0,roof_mat)
+	_architectural_shell(label+"_Mechanical_Penthouse",p+Vector3(0,podium_height+height+3.0,0),width*0.38,depth*0.38,4.5,concrete)
+	for side in [-1.0,1.0]:
+		var parapet := _plane(label+"_Roof_Parapet",Vector2(width*0.8,0.35),p+Vector3(0,podium_height+height+0.2,side*depth*0.38),roof_mat)
+		parapet.rotation.x = PI*0.5
+	_add_cylinder_collision(label+"_Collision",p+Vector3(0,(podium_height+height)*0.5,0),maxf(width,depth)*0.48,podium_height+height)
 
 func _build_residential_districts() -> void:
 	var index := 0
@@ -272,46 +357,34 @@ func _build_residential_districts() -> void:
 			index += 1
 
 func _build_house(label: String, p: Vector3, variant: int) -> void:
-	# First authored residential asset pass: layered facade, framed windows,
-	# entrance portico, roof fascia, chimney and a detailed front garden edge.
-	var radius := 7.0 + float(variant % 3)
-	var height := 6.2 + float(variant % 3) * 0.45
+	var width := 13.0 + float(variant % 3) * 2.2
+	var depth := 12.0 + float((variant + 1) % 3) * 1.8
+	var height := 6.8 + float(variant % 3) * 0.65
 	var wall: Material = warm_wall if variant % 2 == 0 else dark_wall
-	var trim := _mat(Color(0.82, 0.76, 0.63), 0.0, 0.72)
-	var frame := _mat(Color(0.12, 0.14, 0.15), 0.35, 0.42)
-	var door_mat := _mat(Color(0.22, 0.095, 0.045), 0.0, 0.7)
-	_cylinder(label + "_Main_Facade", radius, radius * 0.98, height, p + Vector3(0, height * 0.5, 0), wall, 12)
-	_cylinder(label + "_Lower_Stone_Base", radius + 0.18, radius + 0.05, 0.55, p + Vector3(0, 0.28, 0), concrete, 12)
-	_cylinder(label + "_Upper_Fascia", radius + 0.28, radius + 0.12, 0.32, p + Vector3(0, height - 0.12, 0), trim, 12)
-	_cylinder(label + "_Roof_Eave", radius + 0.85, radius + 0.22, 0.48, p + Vector3(0, height + 0.22, 0), roof_mat, 12)
-	_cylinder(label + "_Pitched_Roof", radius + 0.22, 0.30, 3.6, p + Vector3(0, height + 2.05, 0), roof_mat, 12)
-	# Eight facade bays each receive a deep sill, dark frame and inset glazing.
-	for side in range(8):
-		var a := TAU * float(side) / 8.0
-		var outward := Vector3(cos(a), 0, sin(a))
-		var center := p + outward * (radius + 0.10)
-		var window_y := 3.15 if side % 2 == 0 else 4.65
-		var frame_node := _sphere(label + "_Window_Frame", 1.0, center + Vector3(0, window_y, 0), frame, Vector3(1.42, 1.72, 0.22))
-		frame_node.rotation.y = -a
-		var pane := _sphere(label + "_Inset_Glazing", 1.0, center + Vector3(0, window_y, 0.03) + outward * 0.12, glass, Vector3(1.12, 1.42, 0.13))
-		pane.rotation.y = -a
-		_cylinder(label + "_Window_Sill", 0.12, 0.12, 1.55, center + Vector3(0, window_y - 0.92, 0), trim, 8)
-	# Front portico and entrance details.
-	var front := p + Vector3(0, 0, -radius - 0.7)
-	_cylinder(label + "_Entrance_Door", 0.88, 0.88, 2.55, front + Vector3(0, 1.28, 0), door_mat, 12)
-	for side in [-1.0, 1.0]:
-		_cylinder(label + "_Portico_Column", 0.20, 0.16, 3.2, front + Vector3(side * 1.55, 1.65, 0), trim, 10)
-	_cylinder(label + "_Portico_Canopy", 2.3, 2.0, 0.34, front + Vector3(0, 3.35, 0), roof_mat, 12)
-	_cylinder(label + "_Front_Steps", 2.4, 2.1, 0.24, front + Vector3(0, 0.18, -0.7), concrete, 12)
-	# Chimney, balcony-like roof terrace and garden boundary.
-	_cylinder(label + "_Chimney", 0.48, 0.42, 2.2, p + Vector3(radius * 0.48, height + 3.0, 0), warm_wall, 8)
-	_cylinder(label + "_Chimney_Cap", 0.58, 0.58, 0.18, p + Vector3(radius * 0.48, height + 4.12, 0), concrete, 8)
-	for side in range(8):
-		var a := TAU * float(side) / 8.0
-		var rail_pos := p + Vector3(cos(a) * (radius + 1.0), 1.0, sin(a) * (radius + 1.0))
-		if side % 2 == 0:
-			_cylinder(label + "_Garden_Post", 0.10, 0.10, 1.0, rail_pos, trim, 8)
-	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5, 0), radius * 0.96, height + 0.4)
+	var trim := _mat(Color(0.82,0.76,0.63),0.0,0.72)
+	var frame_mat := roof_mat
+	_architectural_shell(label+"_Masonry_Facade",p,width,depth,height,wall)
+	# Distinct sloped roof planes form a real pitched roof silhouette.
+	var ridge_y := p.y + height + 3.2
+	var ridge_z := p.z
+	var roof_x := width*0.58
+	var eave_y := p.y + height + 0.35
+	_quad_mesh(label+"_Roof_Front_Slope",Vector3(p.x-width*0.58,eave_y,p.z-depth*0.58),Vector3(p.x+width*0.58,eave_y,p.z-depth*0.58),Vector3(p.x+width*0.05,ridge_y,ridge_z),Vector3(p.x-width*0.05,ridge_y,ridge_z),roof_mat)
+	_quad_mesh(label+"_Roof_Back_Slope",Vector3(p.x+width*0.58,eave_y,p.z+depth*0.58),Vector3(p.x-width*0.58,eave_y,p.z+depth*0.58),Vector3(p.x-width*0.05,ridge_y,ridge_z),Vector3(p.x+width*0.05,ridge_y,ridge_z),roof_mat)
+	# Front and rear gable infill, stone plinth, fascia and entrance porch.
+	_quad_mesh(label+"_Front_Gable",Vector3(p.x-width*0.5,p.y+height,p.z-depth*0.5),Vector3(p.x+width*0.5,p.y+height,p.z-depth*0.5),Vector3(p.x,p.y+height+3.0,p.z-depth*0.5),Vector3(p.x-width*0.5,p.y+height,p.z-depth*0.5),wall)
+	_architectural_shell(label+"_Stone_Plinth",p,width+0.55,depth+0.55,0.55,concrete)
+	for floor_y in [2.6,4.9]:
+		for bay in [-1.0,0.0,1.0]:
+			var center := Vector3(p.x+bay*width*0.27,p.y+floor_y,p.z-depth*0.5-0.04)
+			_facade_window(label+"_Front_Window",center,Vector3.RIGHT,Vector3.UP,1.65,1.45,glass)
+	for side in [-1.0,1.0]:
+		for bay in [-1.0,1.0]:
+			_facade_window(label+"_Side_Window",Vector3(p.x+side*(width*0.5+0.04),p.y+3.5,p.z+bay*depth*0.24),Vector3.FORWARD,Vector3.UP,1.5,1.6,glass)
+	_quad_mesh(label+"_Front_Door",Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07),frame_mat)
+	for side in [-1.0,1.0]:
+		_cylinder(label+"_Porch_Column",0.16,0.14,3.0,Vector3(p.x+side*1.6,p.y+1.5,p.z-depth*0.5-1.0),trim,12)
+	_add_cylinder_collision(label+"_Collision",p+Vector3(0,height*0.5,0),maxf(width,depth)*0.46,height+0.5)
 
 func _build_commercial_strip() -> void:
 	for i in range(8):
@@ -462,16 +535,7 @@ func _build_outer_town_and_village() -> void:
 			if absf(x) < 190.0 and row < 2:
 				continue
 			var p := Vector3(x, 0, z)
-			var w := 5.2 + float((n * 7) % 4)
-			var h := 4.2 + float(n % 3) * 0.55
-			_cylinder("Village_House_Wall_%03d" % n, w, w * 0.96, h, p + Vector3(0, h * 0.5, 0), village_wall, 8)
-			_cylinder("Village_House_Tile_Roof_%03d" % n, w + 0.5, 0.25, 2.8, p + Vector3(0, h + 1.35, 0), tile_roof, 8)
-			for side in range(4):
-				var a := TAU * float(side) / 4.0 + 0.785
-				var outward := Vector3(cos(a), 0, sin(a))
-				_sphere("Village_Window", 0.65, p + outward * (w + 0.08) + Vector3(0, 2.3, 0), glass, Vector3(0.75, 0.9, 0.16))
-			_cylinder("Village_Door", 0.55, 0.55, 2.0, p + Vector3(0, 1.0, -w), village_wall, 8)
-			_add_cylinder_collision("Village_House_Collision", p + Vector3(0, h * 0.5, 0), w * 0.92, h + 0.3)
+			_build_house("Village_House_%03d" % n,p,n+40)
 			n += 1
 	var field := _mat(Color(0.24, 0.36, 0.13), 0.0, 1.0)
 	for i in range(10):
