@@ -669,9 +669,26 @@ func _build_jungle_wildlife() -> void:
 			animal_root.name = "Amazon_Wildlife_" + str(animal_data["name"]) + "_%02d" % instance_index
 			animal_root.position = Vector3(x, _terrain_height(x, z), z)
 			animal_root.rotation.y = angle
+			var controller := load("res://scripts/world/jungle_animal_controller.gd") as Script
+			animal_root.set_script(controller)
+			animal_root.set("movement_speed", _wildlife_speed(int(animal_data["kind"])))
+			animal_root.set("wander_radius", 24.0 if int(animal_data["kind"]) == 4 else 48.0)
+			animal_root.set("vertical_bob", 0.12 if int(animal_data["kind"]) == 5 or int(animal_data["kind"]) == 6 else 0.025)
 			add_child(animal_root)
 			_make_procedural_animal(animal_root, int(animal_data["kind"]), animal_data["body"], animal_data["accent"])
 		total += int(animal_data["count"])
+
+
+func _wildlife_speed(kind: int) -> float:
+	match kind:
+		0: return 1.15
+		1: return 0.75
+		2: return 0.55
+		3: return 1.35
+		4: return 0.08
+		5, 6: return 0.45
+		7: return 0.28
+		_: return 0.6
 
 
 func _animal_part_sphere(parent: Node3D, label: String, radius: float, p: Vector3, material: Material, scale: Vector3) -> MeshInstance3D:
