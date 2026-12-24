@@ -36,6 +36,7 @@ func build_city() -> void:
 	_build_forest_and_parks()
 	_build_dense_forest_belts()
 	_build_cinematic_jungle_biome()
+	_build_jungle_wildlife()
 	_build_mountain_range()
 	_build_royal_ruin_castle()
 	_build_street_furniture()
@@ -632,6 +633,60 @@ func _build_cinematic_jungle_biome() -> void:
 		var x := 850.0 + side * (72.0 + float(i % 4) * 24.0)
 		var z := -590.0 - float(i) * 27.0
 		_build_rock_peak("Jungle_Falls_Monolithic_Cliff_%02d" % i, Vector3(x, 0, z), 48.0 + float(i % 3) * 12.0, 125.0 + float(i % 5) * 22.0, deep_rock)
+
+
+func _build_jungle_wildlife() -> void:
+	# Load the animal GLBs packed inside wildlife.zip without extracting or duplicating assets.
+	# This pack currently contains elephant and hippo among other non-Amazon species.
+	var archive := ZIPReader.new()
+	if archive.open("res://wildlife.zip") != OK:
+		push_warning("GCS wildlife pack could not be opened: res://wildlife.zip")
+		return
+	var elephant := _load_wildlife_glb(archive, "wildlife/elephant.glb")
+	var hippo := _load_wildlife_glb(archive, "wildlife/hippo.glb")
+	archive.close()
+	var elephant_sites := [
+		Vector3(-1510.0, 0.0, -260.0),
+		Vector3(-1740.0, 0.0, 420.0),
+		Vector3(1510.0, 0.0, 460.0),
+		Vector3(1770.0, 0.0, -360.0)
+	]
+	if elephant != null:
+		for i in range(elephant_sites.size()):
+			var animal := elephant.duplicate() as Node3D
+			animal.name = "Jungle_Elephant_%02d" % (i + 1)
+			animal.position = Vector3(elephant_sites[i].x, _terrain_height(elephant_sites[i].x, elephant_sites[i].z), elephant_sites[i].z)
+			animal.rotation.y = float(i) * 1.37
+			animal.scale = Vector3.ONE * 1.35
+			add_child(animal)
+	var hippo_sites := [
+		Vector3(790.0, 0.0, -760.0),
+		Vector3(910.0, 0.0, -820.0),
+		Vector3(-880.0, 0.0, 700.0),
+		Vector3(880.0, 0.0, 700.0)
+	]
+	if hippo != null:
+		for i in range(hippo_sites.size()):
+			var animal := hippo.duplicate() as Node3D
+			animal.name = "Jungle_Hippo_%02d" % (i + 1)
+			animal.position = Vector3(hippo_sites[i].x, _terrain_height(hippo_sites[i].x, hippo_sites[i].z), hippo_sites[i].z)
+			animal.rotation.y = float(i) * 1.71
+			animal.scale = Vector3.ONE * 1.2
+			add_child(animal)
+
+
+func _load_wildlife_glb(archive: ZIPReader, asset_path: String) -> Node3D:
+	var glb_bytes := archive.read_file(asset_path)
+	if glb_bytes.is_empty():
+		push_warning("Wildlife model missing from archive: " + asset_path)
+		return null
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := document.append_from_buffer(glb_bytes, "", state)
+	if error != OK:
+		push_warning("Could not import wildlife model: " + asset_path)
+		return null
+	return document.generate_scene(state)
 
 
 func _build_mountain_range() -> void:
