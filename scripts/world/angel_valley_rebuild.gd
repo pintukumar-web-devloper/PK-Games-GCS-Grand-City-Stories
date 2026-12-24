@@ -86,6 +86,7 @@ void fragment() {
 func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.metallic = metal
 	m.roughness = rough
 	return m
