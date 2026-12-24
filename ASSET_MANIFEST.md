@@ -204,3 +204,11 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Replaced the soft sphere-based distant mountain silhouette with custom faceted rock-peak meshes, layered ridgelines, eastern cliff peaks, a dark ravine around Angel Falls and stepped waterfall pools.
 - Added subtle world fog and glow settings for a more cinematic atmospheric distance effect.
 - The expanded wilderness is still procedural geometry and stylized material work. It is not scanned photogrammetry or a collection of unique authored mountain/forest GLBs. The 4 GB Android performance, fog/glow cost, terrain collision alignment and Godot shader/render result must be checked in the agreed final test pass.
+
+
+## Maharaja hill-fortress ruin landmark — 2026-12-24
+
+- Added `_build_royal_ruin_castle()` to the active Angel Valley city generator and called it after the mountain range pass.
+- Created a remote northern summit landmark with a rocky crown, stone curtain walls, four round bastions, a layered royal keep, gatehouse, dark empty openings, broken battlements, a collapsed wall breach and scattered masonry.
+- Added an old switchback stair approach and sparse cold-blue window/gate lights intended to create an eerie silhouette after dark.
+- This is a new procedural landmark, not an imported historical fort asset or a photorealistic scanned monument. Its exact mountain/terrain fit, stair traversal, lighting at night, collision and mobile rendering still require Godot validation. Existing villa, boutique and uploaded 3D assets remain untouched.
