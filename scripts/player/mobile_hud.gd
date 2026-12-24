@@ -11,8 +11,7 @@ signal weapon_cycle_pressed
 signal weapon_selected(slot: int)
 signal grenade_pressed
 
-const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK-47", "RPG-7", "GRENADE"]
-signal grenade_pressed
+const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
 
 ## UI inventory catalogue. Model paths are enabled only after import validation.
 const WEAPON_HUD_SLOTS := ["FIST", "AK47", "GLOCK17", "GRENADE"]
@@ -112,7 +111,7 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		jump_pressed.emit()
 	elif _fire_rect().has_point(pos):
 		_weapon_fire_id = index
-		if _selected_weapon_slot == 3:
+		if _selected_weapon_slot == 4:
 			grenade_pressed.emit()
 		else:
 			weapon_fire_pressed.emit()
