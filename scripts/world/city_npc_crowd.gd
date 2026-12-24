@@ -81,6 +81,21 @@ func _make_routes() -> void:
 	# Cross-sidewalk routes around shopping and civic blocks.
 	for z in [-112.0, -62.0, 28.0, 68.0, 112.0]:
 		_routes.append([Vector3(-76,0.0,z), Vector3(-25,0.0,z), Vector3(25,0.0,z), Vector3(76,0.0,z)])
+
+	# One walking corridor per large residential sector keeps citizens spread
+	# across all 24 outer neighbourhoods rather than crowding only downtown.
+	var district_x_positions := [-1650.0,-1100.0,-550.0,550.0,1100.0,1650.0]
+	var district_z_positions := [-1650.0,-1050.0,1050.0,1650.0]
+	for center_z in district_z_positions:
+		for center_x in district_x_positions:
+			var sidewalk_z := center_z - 217.0
+			_routes.append([
+				Vector3(center_x-245.0,0.0,sidewalk_z),
+				Vector3(center_x-120.0,0.0,sidewalk_z),
+				Vector3(center_x,0.0,sidewalk_z),
+				Vector3(center_x+120.0,0.0,sidewalk_z),
+				Vector3(center_x+245.0,0.0,sidewalk_z)
+			])
 	# Extend ordinary pedestrian routes into the regional city, lake town,
 	# coastal district, river promenades and the second city.
 	_routes.append([Vector3(-145,0.0,430), Vector3(-120,0.0,520), Vector3(-95,0.0,610), Vector3(-70,0.0,690)])
@@ -123,7 +138,7 @@ func _make_routes() -> void:
 			])
 	# Outer residential corridors, town market and coastal pedestrian promenade.
 	for x in [-930.0,930.0]:
-		_routes.append([Vector3(x+7.2,0.0,-1600.0),Vector3(x+7.2,0.0,-800.0),Vector3(x+7.2,0.0,0.0),Vector3(x+7.2,0.0,800.0),Vector3(x+7.2,0.0,1500.0)])
+		_routes.append([Vector3(x+9.0,0.0,-1600.0),Vector3(x+9.0,0.0,-800.0),Vector3(x+9.0,0.0,0.0),Vector3(x+9.0,0.0,800.0),Vector3(x+9.0,0.0,1500.0)])
 	for z in [820.0,1210.0]:
 		var footpath_z := z + (13.7 if z == 820.0 else 8.2)
 		_routes.append([Vector3(-1700.0,0.0,footpath_z),Vector3(-850.0,0.0,footpath_z),Vector3(0.0,0.0,footpath_z),Vector3(850.0,0.0,footpath_z),Vector3(1700.0,0.0,footpath_z)])
