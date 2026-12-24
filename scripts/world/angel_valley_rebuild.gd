@@ -35,6 +35,9 @@ func build_city() -> void:
 	_build_forest_and_parks()
 	_build_mountain_range()
 	_build_street_furniture()
+	_build_marine_drive_and_coast()
+	_build_road_junction_details()
+	_build_park_features()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -303,3 +306,66 @@ func _add_cylinder_collision(label: String, p: Vector3, radius: float, height: f
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+
+func _build_marine_drive_and_coast() -> void:
+	# Coastal district: sea, sandy shore, promenade, sea wall and repeated lamp bays.
+	var sea := _mat(Color(0.012, 0.105, 0.19, 0.94), 0.28, 0.16)
+	sea.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sea.refraction_enabled = true
+	sea.refraction_scale = 0.035
+	var sand := _mat(Color(0.63, 0.53, 0.37), 0.0, 0.96)
+	var promenade := _mat(Color(0.55, 0.54, 0.49), 0.0, 0.78)
+	var rail := _mat(Color(0.12, 0.15, 0.17), 0.72, 0.3)
+	_plane("Angel_Bay_Sea", Vector2(1900, 720), Vector3(0, -0.55, 1420), sea)
+	_plane("Golden_Shore_Sand", Vector2(1900, 105), Vector3(0, -0.30, 1010), sand)
+	_plane("Marine_Drive_Promenade", Vector2(1900, 24), Vector3(0, -0.12, 930), promenade)
+	_plane("Marine_Drive_Carriageway", Vector2(1900, 18), Vector3(0, -0.04, 895), asphalt)
+	_plane("Coastal_Sea_Wall", Vector2(1900, 2.2), Vector3(0, 0.9, 948), concrete)
+	for x in range(-900, 901, 12):
+		_cylinder("Promenade_Railing_Post", 0.075, 0.075, 1.25, Vector3(float(x), 1.55, 946), rail, 8)
+	for x in range(-900, 901, 36):
+		_cylinder("Promenade_Railing_Baluster", 0.045, 0.045, 0.85, Vector3(float(x), 1.45, 946), rail, 8)
+	for x in range(-880, 881, 80):
+		_streetlight(Vector3(float(x), 0, 915))
+	for x in range(-850, 851, 100):
+		_cylinder("Marine_Drive_Palm_Trunk", 0.28, 0.18, 7.0, Vector3(float(x), 3.5, 965), bark, 10)
+		for leaf in range(6):
+			var a := TAU * float(leaf) / 6.0
+			var crown := _sphere("Marine_Drive_Palm_Crown", 1.0, Vector3(float(x) + cos(a) * 1.5, 7.2, 965 + sin(a) * 1.5), foliage[1], Vector3(1.7, 0.18, 0.48))
+			crown.rotation.y = -a
+	# Broad breakwater arms make the bay edge read as a designed waterfront.
+	for side in [-1.0, 1.0]:
+		_plane("Bay_Breakwater", Vector2(18, 210), Vector3(side * 760.0, 0.15, 1110), concrete)
+
+func _build_road_junction_details() -> void:
+	# Raised central roundabouts and pedestrian crossing bars at selected junctions.
+	var island_mat := _mat(Color(0.20, 0.31, 0.16), 0.0, 0.98)
+	var curb_mat := _mat(Color(0.68, 0.67, 0.61), 0.0, 0.82)
+	for x in [-280.0, 0.0, 280.0]:
+		for z in [-280.0, 0.0, 280.0]:
+			_cylinder("Roundabout_Curb", 11.0, 11.0, 0.28, Vector3(x, 0.13, z), curb_mat, 32)
+			_cylinder("Roundabout_Planting", 9.8, 9.8, 0.22, Vector3(x, 0.28, z), island_mat, 32)
+			_tree(Vector3(x, 0.38, z), 0.72)
+	for z in [-420.0, -140.0, 140.0, 420.0]:
+		for x in [-420.0, -140.0, 140.0, 420.0]:
+			if absf(x) == 420.0 or absf(z) == 420.0:
+				for stripe in range(7):
+					_plane("Pedestrian_Crosswalk_Stripe", Vector2(1.15, 9.0), Vector3(x - 5.0 + float(stripe) * 1.65, 0.025, z), road_mark)
+
+func _build_park_features() -> void:
+	var seat := _mat(Color(0.30, 0.18, 0.10), 0.0, 0.72)
+	var metal := _mat(Color(0.10, 0.12, 0.13), 0.68, 0.36)
+	var path := _mat(Color(0.58, 0.56, 0.49), 0.0, 0.9)
+	_plane("Central_Park_Walkway", Vector2(190, 9), Vector3(0, 0.025, 510), path)
+	_plane("Central_Park_Lawn", Vector2(220, 70), Vector3(0, -0.005, 560), foliage[1])
+	for x in range(-90, 91, 30):
+		_tree(Vector3(float(x), 0, 540), 0.9 + float(abs(x) % 3) * 0.08)
+		# Bench seat and backrest are slender cylinders, not placeholder box meshes.
+		_cylinder("Park_Bench_Seat", 0.12, 0.12, 3.2, Vector3(float(x), 0.65, 585), seat, 10)
+		_cylinder("Park_Bench_Back", 0.10, 0.10, 3.2, Vector3(float(x), 1.25, 586), seat, 10)
+		for side in [-1.0, 1.0]:
+			_cylinder("Park_Bench_Leg", 0.07, 0.07, 0.75, Vector3(float(x) + side * 1.15, 0.36, 585), metal, 8)
+	for x in [-70.0, 0.0, 70.0]:
+		_cylinder("Park_Lamp_Post", 0.09, 0.07, 4.8, Vector3(x, 2.4, 525), metal, 10)
+		_sphere("Park_Lamp_Glow", 0.22, Vector3(x, 4.9, 525), lamp_glow)
