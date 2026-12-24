@@ -3,7 +3,7 @@ extends Node3D
 ## Visual-only crowd: no collision bodies, so they do not obstruct the hero or traffic.
 
 @export_range(8, 60, 1) var pedestrian_count := 36
-@export_range(0, 48, 1) var tourist_count := 24
+@export_range(0, 48, 1) var tourist_count := 28
 @export var walking_speed := 1.25
 
 var _routes: Array = []
@@ -198,12 +198,13 @@ func _process_model_citizens(delta: float) -> void:
 
 
 func _spawn_tourists() -> void:
-	# Twenty-four lightweight tourist characters are distributed in six scenic
-	# groups: coastal beach, riverbanks, lake shore, hill viewpoint and waterfront.
+	# Twenty-eight lightweight tourist characters are distributed across scenic
+	# groups: coastal beach, riverbanks, waterfall viewpoint, lake shore, hills and waterfront.
 	var anchors := [
 		Vector3(490, 0.12, -650),
 		Vector3(322, 0.12, -390),
 		Vector3(398, 0.12, 160),
+		Vector3(20, 0.12, 116),
 		Vector3(-315, 0.12, 48),
 		Vector3(-760, 0.12, 650),
 		Vector3(970, 0.12, 270)
