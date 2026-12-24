@@ -91,7 +91,7 @@ func _cylinder(label: String, bottom: float, top: float, height: float, p: Vecto
 	node.mesh = mesh
 	node.material_override = material
 	node.position = p
-	parent.add_child(node)
+	add_child(node)
 	return node
 
 func _sphere(label: String, radius: float, p: Vector3, material: Material, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -200,19 +200,46 @@ func _build_residential_districts() -> void:
 			index += 1
 
 func _build_house(label: String, p: Vector3, variant: int) -> void:
+	# First authored residential asset pass: layered facade, framed windows,
+	# entrance portico, roof fascia, chimney and a detailed front garden edge.
 	var radius := 7.0 + float(variant % 3)
-	var height := 5.5 + float(variant % 2) * 1.0
+	var height := 6.2 + float(variant % 3) * 0.45
 	var wall: Material = warm_wall if variant % 2 == 0 else dark_wall
-	_cylinder(label + "_Rounded_Wall", radius, radius * 0.96, height, p + Vector3(0, height * 0.5, 0), wall, 10)
-	_cylinder(label + "_Roof_Eave", radius + 0.7, radius + 0.2, 0.55, p + Vector3(0, height + 0.25, 0), roof_mat, 10)
-	_cylinder(label + "_Pitched_Roof", radius + 0.15, 0.35, 3.8, p + Vector3(0, height + 2.2, 0), roof_mat, 10)
+	var trim := _mat(Color(0.82, 0.76, 0.63), 0.0, 0.72)
+	var frame := _mat(Color(0.12, 0.14, 0.15), 0.35, 0.42)
+	var door_mat := _mat(Color(0.22, 0.095, 0.045), 0.0, 0.7)
+	_cylinder(label + "_Main_Facade", radius, radius * 0.98, height, p + Vector3(0, height * 0.5, 0), wall, 12)
+	_cylinder(label + "_Lower_Stone_Base", radius + 0.18, radius + 0.05, 0.55, p + Vector3(0, 0.28, 0), concrete, 12)
+	_cylinder(label + "_Upper_Fascia", radius + 0.28, radius + 0.12, 0.32, p + Vector3(0, height - 0.12, 0), trim, 12)
+	_cylinder(label + "_Roof_Eave", radius + 0.85, radius + 0.22, 0.48, p + Vector3(0, height + 0.22, 0), roof_mat, 12)
+	_cylinder(label + "_Pitched_Roof", radius + 0.22, 0.30, 3.6, p + Vector3(0, height + 2.05, 0), roof_mat, 12)
+	# Eight facade bays each receive a deep sill, dark frame and inset glazing.
 	for side in range(8):
 		var a := TAU * float(side) / 8.0
-		var wp := p + Vector3(cos(a) * (radius + 0.05), 2.6, sin(a) * (radius + 0.05))
-		var win := _sphere(label + "_Window", 1.0, wp, glass, Vector3(1.15, 1.3, 0.16))
-		win.rotation.y = -a
-	_cylinder(label + "_Front_Porch", 1.8, 1.8, 0.25, p + Vector3(0, 0.4, -radius - 1.2), concrete, 12)
-	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5, 0), radius * 0.92, height)
+		var outward := Vector3(cos(a), 0, sin(a))
+		var center := p + outward * (radius + 0.10)
+		var window_y := 3.15 if side % 2 == 0 else 4.65
+		var frame_node := _sphere(label + "_Window_Frame", 1.0, center + Vector3(0, window_y, 0), frame, Vector3(1.42, 1.72, 0.22))
+		frame_node.rotation.y = -a
+		var pane := _sphere(label + "_Inset_Glazing", 1.0, center + Vector3(0, window_y, 0.03) + outward * 0.12, glass, Vector3(1.12, 1.42, 0.13))
+		pane.rotation.y = -a
+		_cylinder(label + "_Window_Sill", 0.12, 0.12, 1.55, center + Vector3(0, window_y - 0.92, 0), trim, 8)
+	# Front portico and entrance details.
+	var front := p + Vector3(0, 0, -radius - 0.7)
+	_cylinder(label + "_Entrance_Door", 0.88, 0.88, 2.55, front + Vector3(0, 1.28, 0), door_mat, 12)
+	for side in [-1.0, 1.0]:
+		_cylinder(label + "_Portico_Column", 0.20, 0.16, 3.2, front + Vector3(side * 1.55, 1.65, 0), trim, 10)
+	_cylinder(label + "_Portico_Canopy", 2.3, 2.0, 0.34, front + Vector3(0, 3.35, 0), roof_mat, 12)
+	_cylinder(label + "_Front_Steps", 2.4, 2.1, 0.24, front + Vector3(0, 0.18, -0.7), concrete, 12)
+	# Chimney, balcony-like roof terrace and garden boundary.
+	_cylinder(label + "_Chimney", 0.48, 0.42, 2.2, p + Vector3(radius * 0.48, height + 3.0, 0), warm_wall, 8)
+	_cylinder(label + "_Chimney_Cap", 0.58, 0.58, 0.18, p + Vector3(radius * 0.48, height + 4.12, 0), concrete, 8)
+	for side in range(8):
+		var a := TAU * float(side) / 8.0
+		var rail_pos := p + Vector3(cos(a) * (radius + 1.0), 1.0, sin(a) * (radius + 1.0))
+		if side % 2 == 0:
+			_cylinder(label + "_Garden_Post", 0.10, 0.10, 1.0, rail_pos, trim, 8)
+	_add_cylinder_collision(label + "_Collision", p + Vector3(0, height * 0.5, 0), radius * 0.96, height + 0.4)
 
 func _build_commercial_strip() -> void:
 	for i in range(8):
