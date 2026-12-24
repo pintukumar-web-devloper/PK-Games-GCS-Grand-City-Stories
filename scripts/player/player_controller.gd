@@ -233,7 +233,7 @@ func _physics_process(delta: float) -> void:
 	var target := direction * target_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
-	if is_on_floor() and Input.is_key_just_pressed(KEY_SPACE):
+	if is_on_floor() and Input.is_action_just_pressed("ui_accept"):
 		velocity.y = jump_velocity
 		_was_airborne = true
 		play_extra_animation("Run Jump")
