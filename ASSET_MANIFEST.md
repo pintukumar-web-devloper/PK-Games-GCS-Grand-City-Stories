@@ -90,3 +90,15 @@ Do not mark an asset as release-ready until its source/license and import checks
 - `scripts/world/player_bodyguard_escort.gd` now exposes six progression tiers (6, 8, 10, 12, 16 and 20 guards), follow enable/disable commands, formation spacing and catch-up handling.
 - Guard visuals are still lightweight procedural block-style placeholders created at runtime. No dedicated high-detail bodyguard GLB models, wardrobe variants, vehicle seating, collision/navigation avoidance or advanced skeletal animation have been integrated.
 - The script locates the scene's `PlayerCharacter` node at runtime and uses lightweight transform following. Godot editor import and on-device runtime testing remain pending; do not treat this as a finished visual bodyguard asset pack.
+
+
+## Force character weapon visuals — 2026-12-24
+
+| Asset / system | Repository path | Status | Remaining validation |
+|---|---|---|---|
+| AK47 visual prop source | `AK47.blend` | Present in repository; referenced by `scripts/animation/gcs_force_weapon_attachment.gd` as the preferred visual prop source | Godot/Blender import must produce a PackedScene; inspect scale, orientation, materials and hand alignment |
+| Glock17 source archive | `Glock17.rar` | Present in repository; archive not extracted or inspected | Extract and convert the model to a Godot-supported scene before use |
+| Combat animation archive | `Motifect_combat_complete_v1_0.zip` | Present in repository; archive not inspected for rig compatibility | Inspect clips and retarget only compatible non-graphic character animations |
+| Force weapon attachment manager | `scripts/animation/gcs_force_weapon_attachment.gd` | Added and connected as a child of WorldRoot; scans force-role character skeletons and attaches the AK47 scene to a matching right-hand bone | Runtime scan, imported model loading, actual force character coverage and hand alignment are not yet tested |
+
+**Important:** The attachment manager is a visual integration scaffold, not proof that every Police, Army, Navy or Commando character currently has a visible gun. Navy/Army/Commando character scenes are not all present or verified in the current world scene. Do not mark this feature complete until the models are imported, attached in Godot, visually inspected and tested.
