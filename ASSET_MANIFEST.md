@@ -132,3 +132,13 @@ Do not mark an asset as release-ready until its source/license and import checks
 - No standalone RPG-7, grenade or fighter-jet missile model was found by repository filename audit. `Glock17.rar` remains unextracted, and `AK47.blend` is not a verified Godot PackedScene.
 - **Not yet visually loaded in-game:** hand props, Missouri deck prop and F-104 external stores. The new managers need imported PackedScenes and correctly named hand/mount nodes in the source rigs. The Missouri and F-104 FBX files are source assets only; neither is yet instantiated in `world_root.tscn`.
 - These are implementation hooks only, not a completed loadout. Full-game testing remains deferred until the project-wide integration pass.
+
+
+## Angel Valley military base and AI presence — 2026-12-24
+
+- Added `scenes/world/angel_valley_military_base.tscn` and instanced it in `scenes/world/world_root.tscn` at an outskirts location (`520, 0, -420`).
+- The base scene currently contains squad spawn and patrol route markers only. **It does not yet contain finished barracks, hangars, watchtowers, gates, terrain dressing or military vehicles.** Those require actual environment assets; no placeholder building meshes were added.
+- Added `scripts/world/gcs_military_presence_director.gd`. It supports a configurable six-soldier default squad, patrol waypoints, alert/reset state, and distance-based activation/deactivation so distant soldiers do not consume continuous processing.
+- The director requires a compatible soldier `PackedScene` to be assigned in the Inspector. No verified army soldier scene is currently assigned, so soldiers will not visibly spawn yet. The script is an AI integration foundation, not a completed army.
+- Patrol movement is simple waypoint movement. Navigation avoidance, combat animation, squad command behavior, vehicle boarding, base security props and army character visuals remain pending.
+- Full Godot scene import, path validation, runtime testing and Android performance checks are deferred to the agreed full-game test pass.
