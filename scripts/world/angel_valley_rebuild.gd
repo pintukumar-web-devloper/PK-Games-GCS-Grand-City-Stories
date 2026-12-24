@@ -31,6 +31,7 @@ func build_city() -> void:
 	_build_tunnel_network()
 	_build_citywide_road_connections()
 	_build_citywide_road_markings_and_collisions()
+	_build_arterial_lane_details()
 	_build_river_and_bridges()
 	_build_downtown()
 	_build_residential_districts()
@@ -284,6 +285,48 @@ func _build_citywide_road_markings_and_collisions() -> void:
 			_sphere("Outer_Signal_Red_Lens",0.16,Vector3(sx,5.52,sz-0.27),signal_red,Vector3(1.0,1.0,0.45))
 			_sphere("Outer_Signal_Amber_Lens",0.16,Vector3(sx,5.02,sz-0.27),signal_amber,Vector3(1.0,1.0,0.45))
 			_sphere("Outer_Signal_Green_Lens",0.16,Vector3(sx,4.52,sz-0.27),signal_green,Vector3(1.0,1.0,0.45))
+
+
+func _build_arterial_lane_details() -> void:
+	# Build all lane dashes and road-edge lines into one mesh per orientation.
+	# This gives the wide city grid clear multi-lane road reading without
+	# creating thousands of individual MeshInstance3D nodes on mobile.
+	var horizontal := SurfaceTool.new()
+	var vertical := SurfaceTool.new()
+	horizontal.begin(Mesh.PRIMITIVE_TRIANGLES)
+	vertical.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		for lane_offset in [-4.25,4.25]:
+			for z in range(-1800,1801,64):
+				_append_road_mark_quad(vertical,Vector3(road_x+lane_offset-0.09,0.031,float(z)),Vector3(road_x+lane_offset+0.09,0.031,float(z)),Vector3(road_x+lane_offset+0.09,0.031,float(z)+15.0),Vector3(road_x+lane_offset-0.09,0.031,float(z)+15.0))
+		for edge_offset in [-8.1,8.1]:
+			_append_road_mark_quad(vertical,Vector3(road_x+edge_offset-0.07,0.032,-1825.0),Vector3(road_x+edge_offset+0.07,0.032,-1825.0),Vector3(road_x+edge_offset+0.07,0.032,1825.0),Vector3(road_x+edge_offset-0.07,0.032,1825.0))
+	for road_z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
+		for lane_offset in [-4.25,4.25]:
+			for x in range(-1800,1801,64):
+				_append_road_mark_quad(horizontal,Vector3(float(x),0.031,road_z+lane_offset-0.09),Vector3(float(x)+15.0,0.031,road_z+lane_offset-0.09),Vector3(float(x)+15.0,0.031,road_z+lane_offset+0.09),Vector3(float(x),0.031,road_z+lane_offset+0.09))
+		for edge_offset in [-8.1,8.1]:
+			_append_road_mark_quad(horizontal,Vector3(-1825.0,0.032,road_z+edge_offset-0.07),Vector3(1825.0,0.032,road_z+edge_offset-0.07),Vector3(1825.0,0.032,road_z+edge_offset+0.07),Vector3(-1825.0,0.032,road_z+edge_offset+0.07))
+	var vertical_mesh := vertical.commit()
+	var vertical_marks := MeshInstance3D.new()
+	vertical_marks.name = "City_Grid_Vertical_Lane_Markings"
+	vertical_marks.mesh = vertical_mesh
+	vertical_marks.material_override = road_mark
+	add_child(vertical_marks)
+	var horizontal_mesh := horizontal.commit()
+	var horizontal_marks := MeshInstance3D.new()
+	horizontal_marks.name = "City_Grid_Horizontal_Lane_Markings"
+	horizontal_marks.mesh = horizontal_mesh
+	horizontal_marks.material_override = road_mark
+	add_child(horizontal_marks)
+
+func _append_road_mark_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	surface.add_vertex(a)
+	surface.add_vertex(c)
+	surface.add_vertex(b)
+	surface.add_vertex(a)
+	surface.add_vertex(d)
+	surface.add_vertex(c)
 
 func _build_road_ramp(label: String, x: float, z_start: float, y_start: float, z_end: float, y_end: float) -> void:
 	var half_width := 9.5
