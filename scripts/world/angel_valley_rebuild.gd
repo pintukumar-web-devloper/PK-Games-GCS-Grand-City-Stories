@@ -1498,6 +1498,9 @@ func _build_city_utility_and_public_details() -> void:
 			_cylinder("Utility_Cross_Arm",0.12,0.12,3.4,Vector3(float(x),9.1,road_z+13.0),pole_mat,8).rotation.z = PI*0.5
 			for side in [-1.0,0.0,1.0]:
 				_cylinder("Utility_Insulator",0.10,0.08,0.55,Vector3(float(x)+side*1.25,9.45,road_z+13.0),concrete,7)
+		for x in range(-980,841,140):
+			for wire_side in [-1.0,0.0,1.0]:
+				_cylinder("Utility_Overhead_Wire",0.035,0.035,140.0,Vector3(float(x)+70.0,9.5,road_z+13.0+wire_side*1.25),wire_mat,5).rotation.z = PI*0.5
 	# Traffic signals at key central junctions, with three distinct signal lenses.
 	for x in [-420.0,-140.0,140.0,420.0]:
 		for z in [-420.0,-140.0,140.0,420.0]:
@@ -1549,8 +1552,8 @@ func _build_outer_village_hamlets() -> void:
 	var hamlets := [
 		Vector3(-1460.0,0.0,520.0),
 		Vector3(1460.0,0.0,520.0),
-		Vector3(-1460.0,0.0,930.0),
-		Vector3(1460.0,0.0,930.0)
+		Vector3(-1460.0,0.0,-650.0),
+		Vector3(1460.0,0.0,-650.0)
 	]
 	var home_index := 0
 	for hamlet_index in range(hamlets.size()):
