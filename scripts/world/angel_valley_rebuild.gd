@@ -142,13 +142,15 @@ func _terrain_height(x: float, z: float) -> float:
 	fade = fade * fade * (3.0 - 2.0 * fade)
 	var broad := sin(x * 0.0042 + z * 0.0021) * 2.1
 	var detail := sin(x * 0.017) * cos(z * 0.014) * 0.85
-	return (broad + detail) * fade
+	var fine := sin(x * 0.041 + z * 0.027) * cos(z * 0.036 - x * 0.019) * 0.24
+	return (broad + detail + fine) * fade
 
 func _build_terrain() -> void:
 	# A tessellated valley floor replaces the old flat green disc and distant hill blobs.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var divisions := 112
+	# Higher tessellation reduces the broad, visibly faceted valley-floor appearance.
+	var divisions := 192
 	var extent := 2100.0
 	for z in range(divisions):
 		for x in range(divisions):
