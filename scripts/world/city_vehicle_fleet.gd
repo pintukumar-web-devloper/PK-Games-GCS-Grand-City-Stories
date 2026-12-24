@@ -196,7 +196,7 @@ func _make_traffic_car(index: int) -> Node3D:
 	# Use the uploaded detailed vehicle assets for a rotating sample of ambient traffic.
 	# The procedural catalogue remains the fallback and continues powering the garage UI.
 	if index % 3 == 0:
-		var model_path: String = AMBIENT_CAR_MODELS[(index / 3) % AMBIENT_CAR_MODELS.size()]
+		var model_path: String = AMBIENT_CAR_MODELS[int(index / 3) % AMBIENT_CAR_MODELS.size()]
 		var packed := load(model_path) as PackedScene
 		if packed != null:
 			var root := Node3D.new()
