@@ -265,7 +265,7 @@ func _build_royal_ruins_and_stone_homestead() -> void:
 	var fort_hill := MeshInstance3D.new()
 	fort_hill.name = "Old_Royal_Fort_Hill"
 	fort_hill.mesh = hill_mesh
-	fort_hill.scale = Vector3(175,78,150)
+	fort_hill.scale = Vector3(175,58,150)
 	fort_hill.position = Vector3(1120,48,-760)
 	fort_hill.material_override = rock
 	add_child(fort_hill)
@@ -278,12 +278,12 @@ func _build_royal_ruins_and_stone_homestead() -> void:
 	home_hill.material_override = rock
 	add_child(home_hill)
 	_build_cliff_path("Royal_Fort_Winding_Cliff_Path",[
-		Vector3(980,3,-500),Vector3(1035,10,-560),Vector3(1000,17,-625),
-		Vector3(1080,25,-665),Vector3(1060,34,-720),Vector3(1120,43,-760)
+		Vector3(980,3,-500),Vector3(1035,18,-560),Vector3(1000,35,-625),
+		Vector3(1080,55,-665),Vector3(1060,75,-720),Vector3(1120,95,-760)
 	],dark_stone,old_stone)
 	_build_cliff_path("Stone_Homestead_Winding_Path",[
-		Vector3(-900,2,520),Vector3(-950,8,575),Vector3(-910,15,625),
-		Vector3(-1010,22,660),Vector3(-1080,28,720)
+		Vector3(-900,2,520),Vector3(-950,14,575),Vector3(-910,28,625),
+		Vector3(-1010,48,660),Vector3(-1080,68,720)
 	],dark_stone,old_stone)
 	# Fort courtyard and ruined perimeter walls.
 	_box("Royal_Fort_Courtyard",Vector3(100,1.2,82),Vector3(1120,105,-760),old_stone)
@@ -301,7 +301,7 @@ func _build_royal_ruins_and_stone_homestead() -> void:
 	for i in range(18):
 		var x := 1080.0+float(i%6)*15.0
 		var z := -735.0+float(int(i/6))*13.0
-		var block := _box("Fort_Rubble_Stone",Vector3(3.0+float(i%3),2.0,2.5),Vector3(x,106,-z*0.0-760.0+z+735.0),dark_stone)
+		var block := _box("Fort_Rubble_Stone",Vector3(3.0+float(i%3),2.0,2.5),Vector3(x,106,z-25.0),dark_stone)
 		block.rotation.y = float(i)*0.31
 	for i in range(10):
 		_box("Fort_Moss_Patch",Vector3(4,0.12,3),Vector3(1080.0+float(i%5)*17.0,106.0,-790.0+float(int(i/5))*48.0),moss)
@@ -369,6 +369,7 @@ func _cylinder(label: String, radius: float, height: float, p: Vector3, material
 	node.material_override = material
 	node.position = p
 	add_child(node)
+	return node
 
 func _sphere(label: String, radius: float, p: Vector3, material: Material) -> void:
 	var mesh := SphereMesh.new()
@@ -386,7 +387,7 @@ func _lamp(p: Vector3) -> void:
 	_box("Marina_Streetlight_Arm",Vector3(1.0,0.12,0.12),p+Vector3(0.45,5.55,0),dark_glass)
 	_box("Marina_Streetlight_Bulb",Vector3(0.4,0.16,0.4),p+Vector3(0.9,5.45,0),gold)
 
-func _box(label: String, size: Vector3, p: Vector3, material: Material) -> void:
+func _box(label: String, size: Vector3, p: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var node := MeshInstance3D.new()
