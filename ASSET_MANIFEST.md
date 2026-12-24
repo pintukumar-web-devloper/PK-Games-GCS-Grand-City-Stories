@@ -23,8 +23,6 @@ Every external or user-created asset must be recorded here before it is integrat
 | Texture archive | `textures.rar` | User-uploaded RAR | Confirm source/license before release | Archive present; contents not fully inspected | Do not delete until contents and dependencies are verified |
 | R8 source model | `r8.obj` + `r8.mtl` | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source model and fallback material slots present | Original textures are missing; material colours are approximate; import and scale unverified |
 | Free Brutalist automotive scene | `Free+Brutalist+Automotive+3D+Scene+v01.obj` + companion MTL | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source environment scene present with companion MTL | Multi-object scene, not a single drivable car; import and placement unverified |
-| Fortuner material source | `Fortuner.mtl` | User-uploaded material file | Confirm original source/license before release | MTL present; matching OBJ not found at repository root | Material file alone is not a vehicle model |
-| GLK material source | `glk.mtl` | User-uploaded material file | Confirm original source/license before release | MTL present; matching OBJ not found at repository root | Material file alone is not a vehicle model |
 
 ## Required checks for every 3D model
 
@@ -49,3 +47,12 @@ Do not mark an asset as release-ready until its source/license and import checks
 - `r8.mtl` and `Free Brutalist Automotive 3D Scene v01.mtl` are companion fallback material files; original source textures and Godot import remain unverified.
 - Removed `Gangster_0105_obj.zip` and `thug_usd.zip` from the current repository because gangster/thug character content is deferred and is not part of the approved everyday-citizen NPC set. Other unverified source archives were preserved.
 - Static source review does not replace Godot editor import, scene launch, Android build or on-device performance tests.
+
+
+## Vehicle file integrity check — 2026-12-24
+
+- Checked the GLB binary container, version, declared file length, JSON/BIN chunk lengths, mesh/node/primitive counts, and internal accessor/material references for all five car GLBs listed above. All five containers are structurally valid GLB 2.0 files and all tested internal references resolve.
+- A one-mesh GLB is not automatically incomplete: `black-car.glb`, `gt-race-car.glb` and `supercar.glb` each contain a valid mesh primitive and binary buffer.
+- `r8.obj` contains 169,840 vertices, 169,840 UV coordinates, 169,840 normals and 72,202 faces. Its companion `r8.mtl` supplies fallback materials but no original texture maps; retain as a source model, not a verified final textured car.
+- Removed the orphan `Fortuner.mtl` and `glk.mtl` files because neither had a matching standalone OBJ/GLB in the repository root and neither file is a vehicle model by itself. The ZIP archives were not unpacked in this check, so their internal contents remain unverified.
+- Structural file validation does not prove that a car looks complete in-game. Godot import, visual inspection, scale, wheel placement and Android rendering still require runtime testing.
