@@ -18,9 +18,9 @@ The following original GLBs were recovered and are now present as binary files a
 
 | Source model | Intended repository path | Verified condition |
 |---|---|---|
-| Existing exterior villa | `assets/environment/villa/villa_exterior.glb` | GLB exists; bounds about 1.885 x 0.977 x 1.604 units |
-| Existing interior blockout | `assets/environment/villa/villa_interior_blockout.glb` | GLB exists; 136 mesh objects; bounds about 20 x 15.05 x 6.74 units; basic blockout only |
-| Pool and swing area | `assets/environment/villa/pool_and_swing_area.glb` | GLB exists; 124 mesh objects; bounds about 20 x 3.635 x 15 units |
+| Existing exterior villa | `villa_exterior.glb` | GLB exists; bounds about 1.885 x 0.977 x 1.604 units |
+| Existing interior blockout | `villa_interior_blockout.glb` | GLB exists; 136 mesh objects; bounds about 20 x 15.05 x 6.74 units; basic blockout only |
+| Pool and swing area | `pool_and_swing_area.glb` | GLB exists; 124 mesh objects; bounds about 20 x 3.635 x 15 units |
 
 A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains these three original GLBs and the earlier status note. It preserves the source models without guessing any placement transforms.
 
@@ -60,7 +60,7 @@ The connected Runway workspace was checked before attempting any new paid 3D gen
 
 ## New repository tool
 
-`scripts/world/villa_asset_audit.gd` was added. After the GLB files are copied to `assets/environment/villa/`, run this Godot EditorScript to print each imported model's actual mesh bounds. This is the required next technical check before placing the interior, foyer, garage, pool and living-room modules. It deliberately does not invent transforms or claim that the villa has been assembled.
+`scripts/world/villa_asset_audit.gd` checks the three current root-level villa GLBs and reports missing future modules. Run this Godot EditorScript in Godot to print imported mesh bounds. This is the required next technical check before placing the interior, foyer, garage, pool and living-room modules. It deliberately does not invent transforms or claim that the villa has been assembled.
 
 
 ## Procedural outdoor courtyard added — 19 December 2026
@@ -127,8 +127,8 @@ Validation note: this interaction is currently keyboard-based and has not been t
 
 ## Home assembly wiring update — 20 December 2026
 
-Added `scenes/world/villa_home_assembly.tscn` and `scripts/world/villa_home_assembly.gd`, and connected the assembly scene to `scenes/world/world_root.tscn`. The assembly script loads the exterior and interior GLBs from `assets/environment/villa/` when those exact files exist. The interior's source Z-up layout is rotated into Godot's Y-up world; a hero spawn marker is placed in the living-room area, and a broad ground collision slab is added under the interior blockout. `world_root.gd` now prefers that interior marker and otherwise falls back to the courtyard spawn.
+Added `scenes/world/villa_home_assembly.tscn` and `scripts/world/villa_home_assembly.gd`, and connected the assembly scene to `scenes/world/world_root.tscn`. The assembly script loads the exterior and interior GLBs from the repository root (`res://villa_exterior.glb` and `res://villa_interior_blockout.glb`). The interior's source Z-up layout is rotated into Godot's Y-up world; a hero spawn marker is placed in the living-room area, and a broad ground collision slab is added under the interior blockout. `world_root.gd` now prefers that interior marker and otherwise falls back to the courtyard spawn.
 
-The three GLB binaries are committed at repository root (`villa_exterior.glb`, `villa_interior_blockout.glb`, `pool_and_swing_area.glb`), and `scripts/world/villa_home_assembly.gd` loads/detects them from those root paths. They are not stored under `assets/environment/villa/`. Therefore the new scene wiring is committed, but the game will still use the courtyard fallback until the GLB binaries are actually added. The interior spawn transform and exterior scale are provisional and still require Godot visual/runtime validation. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified.
+The three GLB binaries are committed at repository root (`villa_exterior.glb`, `villa_interior_blockout.glb`, `pool_and_swing_area.glb`). The assembly script loads the exterior and interior from those root paths; the courtyard fallback is used only if the interior GLB cannot be loaded. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified. The interior spawn transform and exterior scale are provisional and still require Godot visual/runtime validation. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified.
 
 This is integration wiring, not a completed or tested in-house spawn yet.
