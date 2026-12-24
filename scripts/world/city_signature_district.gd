@@ -25,6 +25,7 @@ func _ready() -> void:
 	_build_city_services()
 	_build_extra_skyline()
 	_build_public_places()
+	_build_city_rail_network()
 
 func _make_materials() -> void:
 	glass = _mat(Color(0.045,0.19,0.27),0.58,0.2)
@@ -197,6 +198,59 @@ func _build_public_places() -> void:
 	_box("Marina_Civic_Plaza",Vector3(42,0.18,28),Vector3(550,0.02,-300),concrete)
 	for i in range(6):
 		_lamp(Vector3(535.0+float(i)*6.0,0,-315))
+
+func _build_city_rail_network() -> void:
+	# Broad city rail loop with cross-city links and a main passenger terminal.
+	var rail_mat := _mat(Color(0.32,0.35,0.38),0.72,0.38)
+	var sleeper_mat := _mat(Color(0.20,0.15,0.11),0.0,0.95)
+	var platform_mat := _mat(Color(0.62,0.64,0.64),0.08,0.82)
+	var station_glass := _mat(Color(0.08,0.25,0.34),0.48,0.22)
+	# Outer loop: north, east, south and west sides of Angel Valley.
+	_rail_segment("North_City_Rail",Vector3(-900,0.18,-900),Vector3(900,0.18,-900),rail_mat,sleeper_mat)
+	_rail_segment("East_City_Rail",Vector3(900,0.18,-900),Vector3(900,0.18,900),rail_mat,sleeper_mat)
+	_rail_segment("South_City_Rail",Vector3(900,0.18,900),Vector3(-900,0.18,900),rail_mat,sleeper_mat)
+	_rail_segment("West_City_Rail",Vector3(-900,0.18,900),Vector3(-900,0.18,-900),rail_mat,sleeper_mat)
+	# Two cross-city corridors connect the outer loop to the central districts.
+	_rail_segment("Central_East_West_Rail",Vector3(-900,0.18,0),Vector3(900,0.18,0),rail_mat,sleeper_mat)
+	_rail_segment("Central_North_South_Rail",Vector3(0,0.18,-900),Vector3(0,0.18,900),rail_mat,sleeper_mat)
+	# Main terminal at the north-west interchange, plus four city stations.
+	_rail_station("Angel_Valley_Central_Terminal",Vector3(-820,0,-820),Vector3(78,13,38),platform_mat,station_glass,true)
+	_rail_station("North_District_Rail_Station",Vector3(0,0,-900),Vector3(48,9,24),platform_mat,station_glass,false)
+	_rail_station("East_Gateway_Rail_Station",Vector3(900,0,0),Vector3(48,9,24),platform_mat,station_glass,false)
+	_rail_station("South_City_Rail_Station",Vector3(0,0,900),Vector3(48,9,24),platform_mat,station_glass,false)
+	_rail_station("West_City_Rail_Station",Vector3(-900,0,0),Vector3(48,9,24),platform_mat,station_glass,false)
+	# Branch spur links the coastal Marina district to the central rail spine.
+	_rail_segment("Marina_Rail_Branch",Vector3(500,0.18,-900),Vector3(500,0.18,-300),rail_mat,sleeper_mat)
+	_rail_station("Marina_Bay_Rail_Stop",Vector3(500,0,-350),Vector3(42,8,22),platform_mat,station_glass,false)
+
+func _rail_segment(label: String, a: Vector3, b: Vector3, rail_mat: Material, sleeper_mat: Material) -> void:
+	var delta := b-a
+	var length := delta.length()
+	if length < 1.0:
+		return
+	var midpoint := (a+b)*0.5
+	var horizontal := absf(delta.x) >= absf(delta.z)
+	var rail_length := length
+	for side in [-1.0,1.0]:
+		var rail_size := Vector3(rail_length,0.24,0.24) if horizontal else Vector3(0.24,0.24,rail_length)
+		var rail_offset := Vector3(0,0,side*1.15) if horizontal else Vector3(side*1.15,0,0)
+		_box(label+"_Rail",rail_size,midpoint+rail_offset,rail_mat)
+	var sleeper_count := int(length/8.0)
+	for i in range(sleeper_count+1):
+		var t := float(i)/maxf(1.0,float(sleeper_count))
+		var p := a.lerp(b,t)
+		var sleeper_size := Vector3(3.4,0.18,1.8) if horizontal else Vector3(1.8,0.18,3.4)
+		_box(label+"_Sleeper",sleeper_size,p+Vector3(0,-0.12,0),sleeper_mat)
+
+func _rail_station(label: String, p: Vector3, size: Vector3, platform_mat: Material, station_glass: Material, terminal: bool) -> void:
+	_box(label+"_Platform_A",Vector3(size.x,0.55,size.z),p+Vector3(0,0.28,0),platform_mat)
+	_box(label+"_Platform_B",Vector3(size.x,0.55,size.z),p+Vector3(0,0.28,0)+Vector3(0,0, size.z+5.0),platform_mat)
+	_box(label+"_Main_Hall",Vector3(size.x*0.72,size.y,size.z*0.62),p+Vector3(0,size.y*0.5+0.6,0),station_glass)
+	_box(label+"_Roof",Vector3(size.x*0.82,0.8,size.z*0.72),p+Vector3(0,size.y+1.0,0),dark_glass)
+	_box(label+"_Front_Glass",Vector3(size.x*0.58,size.y*0.65,0.22),p+Vector3(0,size.y*0.52, -size.z*0.32),glass)
+	if terminal:
+		_box(label+"_Concourse",Vector3(size.x*0.9,0.3,size.z*0.24),p+Vector3(0,0.75,size.z*0.58),concrete)
+		_box(label+"_Terminal_Sign",Vector3(size.x*0.55,1.2,0.3),p+Vector3(0,size.y+0.5,-size.z*0.34),gold)
 
 func _civic_building(label: String, p: Vector3, size: Vector3, tint: Color) -> void:
 	var body_material := _mat(tint,0.12,0.78)
