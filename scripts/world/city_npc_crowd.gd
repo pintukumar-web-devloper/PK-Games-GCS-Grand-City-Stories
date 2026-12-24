@@ -216,12 +216,12 @@ func _spawn_tourists() -> void:
 	# groups: coastal beach, riverbanks, waterfall viewpoint, lake shore, hills and waterfront.
 	# Goa-inspired Angel Bay beach and Marine Drive promenade.
 	var anchors := [
-		Vector3(-820, 0.12, 930), Vector3(-640, 0.12, 985),
-		Vector3(-450, 0.12, 1000), Vector3(-260, 0.12, 985),
-		Vector3(-70, 0.12, 1000), Vector3(120, 0.12, 985),
-		Vector3(310, 0.12, 1000), Vector3(500, 0.12, 985),
-		Vector3(690, 0.12, 1000), Vector3(830, 0.12, 930),
-		Vector3(-720, 0.12, 915), Vector3(720, 0.12, 915)
+		Vector3(-820, -0.10, 930), Vector3(-640, -0.28, 985),
+		Vector3(-450, -0.28, 1000), Vector3(-260, -0.28, 985),
+		Vector3(-70, -0.28, 1000), Vector3(120, -0.28, 985),
+		Vector3(310, -0.28, 1000), Vector3(500, -0.28, 985),
+		Vector3(690, -0.28, 1000), Vector3(830, -0.10, 930),
+		Vector3(-720, -0.10, 915), Vector3(720, -0.10, 915)
 	]
 	for i in range(tourist_count):
 		var anchor: Vector3 = anchors[i % anchors.size()]
