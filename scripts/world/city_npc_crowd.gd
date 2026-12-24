@@ -136,6 +136,17 @@ func _make_routes() -> void:
 				Vector3(sidewalk_x,0.0,850.0),
 				Vector3(sidewalk_x,0.0,1700.0)
 			])
+	# Raised river-bridge sidewalks connect both riverbanks for pedestrians.
+	for bridge_x in [-560.0,-140.0,280.0,560.0]:
+		var walk_x := bridge_x + 11.2
+		_routes.append([
+			Vector3(walk_x,0.0,550.0),
+			Vector3(walk_x,0.0,584.0),
+			Vector3(walk_x,6.12,644.0),
+			Vector3(walk_x,6.12,756.0),
+			Vector3(walk_x,0.0,816.0),
+			Vector3(walk_x,0.0,820.0)
+		])
 	# Outer residential corridors, town market and coastal pedestrian promenade.
 	for x in [-930.0,930.0]:
 		_routes.append([Vector3(x+9.0,0.0,-1600.0),Vector3(x+9.0,0.0,-800.0),Vector3(x+9.0,0.0,0.0),Vector3(x+9.0,0.0,800.0),Vector3(x+9.0,0.0,1500.0)])
