@@ -37,7 +37,6 @@ func build_city() -> void:
 	_build_dense_forest_belts()
 	_build_cinematic_jungle_biome()
 	_build_jungle_wildlife()
-	_build_jungle_wildlife()
 	_build_mountain_range()
 	_build_royal_ruin_castle()
 	_build_street_furniture()
