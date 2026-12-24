@@ -79,8 +79,6 @@ func _move_touch(index: int, pos: Vector2, relative: Vector2) -> void:
 		_update_joystick(pos)
 	elif index == _camera_id:
 		camera_dragged.emit(relative)
-	elif index == _jump_id:
-		_jump_id = -1
 	elif index == _run_id:
 		var inside := _run_rect().has_point(pos)
 		if inside != _run_down:
@@ -95,6 +93,8 @@ func _end_touch(index: int) -> void:
 		move_changed.emit(Vector2.ZERO)
 	elif index == _camera_id:
 		_camera_id = -1
+	elif index == _jump_id:
+		_jump_id = -1
 	elif index == _run_id:
 		_run_id = -1
 		_run_down = false
