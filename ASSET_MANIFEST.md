@@ -229,3 +229,12 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Replaced the previous short stair sequence with a longer winding mountain approach (64 stone tread segments), irregular loose-rock accents and corresponding static collision shapes.
 - Kept the fort as a weathered ruin rather than a restored palace. Existing castle summit, gatehouse, bastions, rubble, haunted window lights and surrounding mountain assets remain.
 - Static source update only; Godot parser, path traversal, collision alignment, lighting and Android performance are not runtime-tested. Geometry remains procedural and is not a scanned or imported photorealistic asset.
+
+
+## Fort + outer city expansion — 2026-12-24
+
+- Added a second jungle-ruin detail pass around the existing Maharaja hill fort: three broken outer retaining-wall terraces, two old stone ravine spans, monumental gate fragments, hanging jungle vines, courtyard pillars/altar and an eerie green-blue ruin beacon.
+- Retained the existing summit fortress, bastions, gatehouse, ruined palace, cliff stair route and haunted blue window lighting. The winding approach remains traversable in intent; actual player traversal and collision alignment still require Godot testing.
+- Extended Angel Valley with two outer residential neighbourhood corridors, additional individually detailed houses, a six-bay old-town market arcade, a civic hall and a bus terminal.
+- Existing imported villa, boutique and other landmark assets are untouched.
+- Geometry is procedural scene generation; this is not a photorealistic imported castle/building pack. Static source edits only; Godot parse/runtime and Android performance have not been verified.
