@@ -588,6 +588,19 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 	# Recessed crown, mechanical penthouse and a roof parapet.
 	_architectural_shell(label+"_Crown_Setback",p+Vector3(0,podium_height+height,0),width*0.76,depth*0.76,3.0,roof_mat)
 	_architectural_shell(label+"_Mechanical_Penthouse",p+Vector3(0,podium_height+height+3.0,0),width*0.38,depth*0.38,4.5,concrete)
+	# Vertical aluminium fins and two recessed balcony bands break up the flat tower silhouette.
+	var fin_mat := _mat(Color(0.34,0.39,0.41),0.62,0.32)
+	for side_sign in [-1.0,1.0]:
+		for fin_index in range(3):
+			var fx := p.x + (float(fin_index)-1.0)*width*0.31
+			_quad_mesh(label+"_Facade_Vertical_Fin",Vector3(fx-0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx+0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx+0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx-0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12)),fin_mat)
+	for balcony_floor in [2, max(2, floors-2)]:
+		var balcony_y := p.y + podium_height + float(balcony_floor)*3.6
+		_plane(label+"_Sky_Lobby_Balcony_Slab",Vector2(width*0.72,1.25),Vector3(p.x,balcony_y,p.z-depth*0.5-0.72),concrete)
+		_quad_mesh(label+"_Sky_Lobby_Glass_Railing",Vector3(p.x-width*0.36,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+width*0.36,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30),Vector3(p.x-width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30),glass)
+	# Rooftop service equipment is grouped tightly behind the parapet.
+	for unit in range(2):
+		_architectural_shell(label+"_Rooftop_HVAC_Unit",p+Vector3((float(unit)-0.5)*width*0.22,podium_height+height+3.15,0),width*0.14,depth*0.16,1.15,fin_mat)
 	for side in [-1.0,1.0]:
 		var parapet := _plane(label+"_Roof_Parapet",Vector2(width*0.8,0.35),p+Vector3(0,podium_height+height+0.2,side*depth*0.38),roof_mat)
 		parapet.rotation.x = PI*0.5
@@ -630,6 +643,17 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	_quad_mesh(label+"_Front_Door",Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07),frame_mat)
 	for side in [-1.0,1.0]:
 		_cylinder(label+"_Porch_Column",0.16,0.14,3.0,Vector3(p.x+side*1.6,p.y+1.5,p.z-depth*0.5-1.0),trim,12)
+	# Entrance canopy, stone doorstep and rainwater downpipe add residential scale cues.
+	_plane(label+"_Entrance_Canopy",Vector2(4.6,2.0),Vector3(p.x,p.y+3.05,p.z-depth*0.5-1.0),roof_mat)
+	_plane(label+"_Stone_Doorstep",Vector2(2.5,1.0),Vector3(p.x,p.y+0.08,p.z-depth*0.5-0.55),trim)
+	_cylinder(label+"_Rainwater_Downpipe",0.10,0.10,height+0.25,Vector3(p.x+width*0.48,p.y+height*0.5,p.z-depth*0.48),frame_mat,8)
+	# A subset of homes receives a balcony and rooftop water tank to keep the skyline varied.
+	if variant % 4 == 0:
+		var balcony_y := p.y+4.15
+		_plane(label+"_Front_Balcony_Slab",Vector2(4.8,1.25),Vector3(p.x,p.y+3.85,p.z-depth*0.5-0.72),concrete)
+		_quad_mesh(label+"_Front_Balcony_Railing",Vector3(p.x-2.35,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+2.35,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+2.35,balcony_y+0.92,p.z-depth*0.5-1.30),Vector3(p.x-2.35,balcony_y+0.92,p.z-depth*0.5-1.30),glass)
+	if variant % 7 == 0:
+		_cylinder(label+"_Roof_Water_Tank",0.78,0.78,1.55,Vector3(p.x+width*0.27,ridge_y+0.9,p.z+depth*0.18),concrete,16)
 	_add_cylinder_collision(label+"_Collision",p+Vector3(0,height*0.5,0),maxf(width,depth)*0.46,height+0.5)
 
 func _build_commercial_strip() -> void:
@@ -1599,6 +1623,19 @@ func _build_named_city_malls() -> void:
 		_architectural_shell(label+"_Entrance_Portal",p+Vector3(0,0.0,-d*0.5-2.5),w*0.34,5.0,11.0,mall_trim)
 		for side in [-1.0,1.0]:
 			_cylinder(label+"_Entrance_Column",0.85,0.72,10.0,Vector3(p.x+side*w*0.22,5.0,p.z-d*0.5-4.0),mall_stone,16)
+		# A glass entrance canopy, illuminated storefront band and rooftop skylight give each mall a distinct profile.
+		_plane(label+"_Grand_Entrance_Canopy",Vector2(w*0.42,8.0),p+Vector3(0,11.4,-d*0.5-5.5),mall_glass)
+		_architectural_shell(label+"_Atrium_Skylight",p+Vector3(0,32.2,0),w*0.34,d*0.34,2.2,mall_trim)
+		_architectural_shell(label+"_Service_Rooftop_Block",p+Vector3(w*0.28,29.0,d*0.22),w*0.12,d*0.16,2.6,mall_stone)
+		# Landscaped forecourt with pedestrian paving and clearly marked visitor parking.
+		_plane(label+"_Front_Forecourt_Paving",Vector2(w*0.9,25.0),p+Vector3(0,0.025,-d*0.5-17.0),concrete)
+		var parking_mark := _mat(Color(0.88,0.84,0.68),0.0,0.88)
+		for bay in range(8):
+			var bx := p.x+(float(bay)-3.5)*w*0.095
+			_plane(label+"_Parking_Bay_Marking",Vector2(0.22,8.0),Vector3(bx,0.055,p.z-d*0.5-17.0),parking_mark)
+		for side in [-1.0,1.0]:
+			_tree(Vector3(p.x+side*w*0.43,0.0,p.z-d*0.5-18.0),0.72)
+			_cylinder(label+"_Forecourt_Bollard",0.16,0.12,1.05,Vector3(p.x+side*w*0.28,0.52,p.z-d*0.5-8.5),mall_trim,10)
 		var sign := Label3D.new()
 		sign.name = label+"_Visible_Name_Sign"
 		sign.text = str(site["name"])
