@@ -1,0 +1,250 @@
+extends Node3D
+## Angel Valley replacement city generator.
+## Uses curved/round architectural forms, plane road surfaces, layered foliage,
+## terrain silhouettes and a reflective water material. No BoxMesh geometry.
+
+@export var build_on_ready := true
+@export_range(1, 3) var detail_tier := 2
+
+var asphalt: StandardMaterial3D
+var concrete: StandardMaterial3D
+var glass: StandardMaterial3D
+var warm_wall: StandardMaterial3D
+var dark_wall: StandardMaterial3D
+var roof_mat: StandardMaterial3D
+var foliage: Array[StandardMaterial3D] = []
+var bark: StandardMaterial3D
+var water: StandardMaterial3D
+var road_mark: StandardMaterial3D
+var lamp_glow: StandardMaterial3D
+
+func _ready() -> void:
+	if build_on_ready:
+		build_city()
+
+func build_city() -> void:
+	for child in get_children():
+		child.queue_free()
+	_make_materials()
+	_build_terrain()
+	_build_road_network()
+	_build_river_and_bridges()
+	_build_downtown()
+	_build_residential_districts()
+	_build_commercial_strip()
+	_build_forest_and_parks()
+	_build_mountain_range()
+	_build_street_furniture()
+
+func _make_materials() -> void:
+	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
+	concrete = _mat(Color(0.43, 0.45, 0.44), 0.0, 0.86)
+	glass = _mat(Color(0.025, 0.13, 0.19), 0.48, 0.18)
+	warm_wall = _mat(Color(0.68, 0.59, 0.46), 0.0, 0.83)
+	dark_wall = _mat(Color(0.27, 0.31, 0.32), 0.08, 0.78)
+	roof_mat = _mat(Color(0.15, 0.17, 0.18), 0.08, 0.8)
+	bark = _mat(Color(0.20, 0.105, 0.055), 0.0, 1.0)
+	water = StandardMaterial3D.new()
+	water.albedo_color = Color(0.018, 0.20, 0.29, 0.88)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.metallic = 0.22
+	water.roughness = 0.12
+	water.refraction_enabled = true
+	water.refraction_scale = 0.04
+	road_mark = _mat(Color(0.91, 0.84, 0.63), 0.0, 0.7)
+	lamp_glow = StandardMaterial3D.new()
+	lamp_glow.albedo_color = Color(1.0, 0.78, 0.42)
+	lamp_glow.emission_enabled = true
+	lamp_glow.emission = Color(1.0, 0.55, 0.18)
+	lamp_glow.emission_energy_multiplier = 1.5
+	foliage.clear()
+	for c in [Color(0.055, 0.20, 0.075), Color(0.10, 0.29, 0.10), Color(0.19, 0.34, 0.12), Color(0.08, 0.25, 0.17)]:
+		foliage.append(_mat(c, 0.0, 0.98))
+
+func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _plane(label: String, size: Vector2, p: Vector3, material: Material, parent: Node = self) -> MeshInstance3D:
+	var mesh := PlaneMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	parent.add_child(node)
+	return node
+
+func _cylinder(label: String, bottom: float, top: float, height: float, p: Vector3, material: Material, sides: int = 12, parent: Node = self) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.bottom_radius = bottom
+	mesh.top_radius = top
+	mesh.height = height
+	mesh.radial_segments = sides
+	mesh.rings = 2
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	parent.add_child(node)
+	return node
+
+func _sphere(label: String, radius: float, p: Vector3, material: Material, scale: Vector3 = Vector3.ONE, parent: Node = self) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 16 if detail_tier == 1 else 24
+	mesh.rings = 8 if detail_tier == 1 else 12
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	node.scale = scale
+	parent.add_child(node)
+	return node
+
+func _build_terrain() -> void:
+	var earth := _mat(Color(0.17, 0.25, 0.13), 0.0, 1.0)
+	_plane("Valley_Terrain_Surface", Vector2(2600, 2600), Vector3(0, -0.18, 0), earth)
+	for i in range(24):
+		var x := -1120.0 + float((i * 173) % 2240)
+		var z := -1080.0 + float((i * 281) % 2160)
+		_sphere("Rolling_Terrain_Hill", 1.0, Vector3(x, -2.0, z), earth, Vector3(95.0 + float(i % 4) * 18.0, 9.0 + float(i % 3) * 3.0, 72.0 + float(i % 5) * 12.0))
+
+func _build_road_network() -> void:
+	for z in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
+		_road_strip("Boulevard", Vector3(0, -0.045, z), 1040.0, 15.0, true)
+	for x in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
+		_road_strip("Cross_Avenue", Vector3(x, -0.04, 0), 1040.0, 13.0, false)
+	_add_perimeter_highway()
+	for z in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
+		for x in range(-500, 501, 32):
+			_plane("Lane_Dash", Vector2(7.0, 0.20), Vector3(float(x), 0.012, z), road_mark)
+	for x in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
+		for z in range(-500, 501, 32):
+			var dash := _plane("Lane_Dash", Vector2(0.20, 7.0), Vector3(x, 0.014, float(z)), road_mark)
+
+func _road_strip(label: String, p: Vector3, length: float, width: float, horizontal: bool) -> void:
+	var size := Vector2(length, width) if horizontal else Vector2(width, length)
+	_plane(label + "_Asphalt", size, p, asphalt)
+	var edge_offset := width * 0.5 - 0.45
+	for side in [-1.0, 1.0]:
+		var edge_pos := p + (Vector3(0, 0.018, side * edge_offset) if horizontal else Vector3(side * edge_offset, 0.018, 0))
+		var edge_size := Vector2(length, 0.12) if horizontal else Vector2(0.12, length)
+		_plane(label + "_Shoulder_Line", edge_size, edge_pos, road_mark)
+		var walk_pos := p + (Vector3(0, 0.02, side * (width * 0.5 + 2.2)) if horizontal else Vector3(side * (width * 0.5 + 2.2), 0.02, 0))
+		var walk_size := Vector2(length, 3.0) if horizontal else Vector2(3.0, length)
+		_plane(label + "_Footpath", walk_size, walk_pos, concrete)
+
+func _add_perimeter_highway() -> void:
+	for x in [-560.0, 560.0]:
+		_road_strip("Six_Lane_Ring_Road", Vector3(x, -0.03, 0), 1240.0, 29.0, false)
+	for z in [-560.0, 560.0]:
+		_road_strip("Six_Lane_Ring_Road", Vector3(0, -0.03, z), 1240.0, 29.0, true)
+
+func _build_river_and_bridges() -> void:
+	_plane("Angel_River_Surface", Vector2(1800, 92), Vector3(0, -0.42, 700), water)
+	var bank := _mat(Color(0.36, 0.31, 0.22), 0.0, 0.98)
+	for x in [-900.0, 900.0]:
+		_sphere("River_Bank", 1.0, Vector3(x, -0.1, 700), bank, Vector3(38, 2.2, 75))
+	for x in [-560.0, -140.0, 280.0, 560.0]:
+		_cylinder("Bridge_Pier", 3.2, 2.8, 18.0, Vector3(x, 7.5, 700), concrete, 16)
+		var deck := _plane("Arched_Bridge_Deck", Vector2(46, 112), Vector3(x, 17.0, 700), asphalt)
+		deck.rotation.y = 0.0
+		for side in [-1.0, 1.0]:
+			for z in range(650, 751, 12):
+				_cylinder("Bridge_Railing_Post", 0.14, 0.14, 2.0, Vector3(x + side * 21.0, 18.0, float(z)), concrete, 8)
+		for z in range(650, 751, 20):
+			_cylinder("Bridge_Lamp_Pole", 0.10, 0.08, 5.0, Vector3(x, 19.5, float(z)), roof_mat, 10)
+			_sphere("Bridge_Lamp_Glow", 0.28, Vector3(x + 0.6, 22.0, float(z)), lamp_glow)
+
+func _build_downtown() -> void:
+	var sites := [
+		Vector3(-350,0,-350), Vector3(-175,0,-350), Vector3(0,0,-350), Vector3(175,0,-350), Vector3(350,0,-350),
+		Vector3(-350,0,-175), Vector3(-175,0,-175), Vector3(175,0,-175), Vector3(350,0,-175),
+		Vector3(-350,0,175), Vector3(-175,0,175), Vector3(0,0,175), Vector3(175,0,175), Vector3(350,0,175),
+		Vector3(-350,0,350), Vector3(-175,0,350), Vector3(0,0,350), Vector3(175,0,350), Vector3(350,0,350)
+	]
+	for i in range(sites.size()):
+		var height := 22.0 + float((i * 13) % 8) * 7.0
+		_build_tower("Downtown_Tower_%02d" % i, sites[i], 19.0 + float(i % 3) * 2.0, height, i)
+
+func _build_tower(label: String, p: Vector3, radius: float, height: float, style: int) -> void:
+	var material: Material = glass if style % 3 == 0 else (warm_wall if style % 3 == 1 else dark_wall)
+	_cylinder(label + "_Podium", radius + 2.0, radius + 1.2, 4.0, p + Vector3(0, 2.0, 0), concrete, 16)
+	_cylinder(label + "_Facade", radius, radius * (0.78 if style % 2 == 0 else 1.0), height, p + Vector3(0, height * 0.5 + 4.0, 0), material, 16 if detail_tier == 1 else 24)
+	_cylinder(label + "_Roof_Crown", radius * 0.82, radius * 0.72, 2.2, p + Vector3(0, height + 5.0, 0), roof_mat, 16)
+	var floors := int(height / 3.4)
+	for floor in range(floors):
+		var y := 5.0 + float(floor) * 3.4
+		for segment in range(12):
+			var angle := TAU * float(segment) / 12.0
+			var window := _sphere(label + "_Window", 1.0, p + Vector3(cos(angle) * (radius + 0.08), y, sin(angle) * (radius + 0.08)), glass, Vector3(1.1, 1.45, 0.16))
+			window.rotation.y = -angle
+	_cylinder(label + "_Entrance", 2.8, 2.1, 4.0, p + Vector3(0, 2.0, -radius), glass, 12)
+
+func _build_residential_districts() -> void:
+	var index := 0
+	for x in [-490.0, -350.0, -210.0, 210.0, 350.0, 490.0]:
+		for z in [-490.0, -350.0, -210.0, 210.0, 350.0, 490.0]:
+			if absf(x) < 300.0 and absf(z) < 300.0:
+				continue
+			_build_house("Residential_Villa_%03d" % index, Vector3(x, 0, z), index)
+			index += 1
+
+func _build_house(label: String, p: Vector3, variant: int) -> void:
+	var radius := 7.0 + float(variant % 3)
+	var height := 5.5 + float(variant % 2) * 1.0
+	var wall: Material = warm_wall if variant % 2 == 0 else dark_wall
+	_cylinder(label + "_Rounded_Wall", radius, radius * 0.96, height, p + Vector3(0, height * 0.5, 0), wall, 10)
+	_cylinder(label + "_Roof_Eave", radius + 0.7, radius + 0.2, 0.55, p + Vector3(0, height + 0.25, 0), roof_mat, 10)
+	_cylinder(label + "_Pitched_Roof", radius + 0.15, 0.35, 3.8, p + Vector3(0, height + 2.2, 0), roof_mat, 10)
+	for side in range(8):
+		var a := TAU * float(side) / 8.0
+		var wp := p + Vector3(cos(a) * (radius + 0.05), 2.6, sin(a) * (radius + 0.05))
+		var win := _sphere(label + "_Window", 1.0, wp, glass, Vector3(1.15, 1.3, 0.16))
+		win.rotation.y = -a
+	_cylinder(label + "_Front_Porch", 1.8, 1.8, 0.25, p + Vector3(0, 0.4, -radius - 1.2), concrete, 12)
+
+func _build_commercial_strip() -> void:
+	for i in range(8):
+		var x := -490.0 + float(i) * 140.0
+		_build_tower("Commercial_Mixed_Use_%02d" % i, Vector3(x, 0, 0), 10.0, 13.0 + float(i % 3) * 3.0, i + 1)
+
+func _build_forest_and_parks() -> void:
+	for i in range(180 if detail_tier > 1 else 90):
+		var x := -980.0 + float((i * 97) % 1960)
+		var z := -980.0 + float((i * 157) % 1960)
+		if absf(x) < 590.0 and absf(z) < 590.0:
+			continue
+		_tree(Vector3(x, 0, z), 0.8 + float(i % 5) * 0.12)
+	for i in range(48):
+		var x := -560.0 + float(i % 8) * 16.0
+		var z := 500.0 + float(int(i / 8)) * 16.0
+		_tree(Vector3(x, 0, z), 1.0 + float(i % 3) * 0.12)
+
+func _tree(p: Vector3, scale_factor: float) -> void:
+	_cylinder("Tree_Trunk", 0.32 * scale_factor, 0.22 * scale_factor, 4.8 * scale_factor, p + Vector3(0, 2.4 * scale_factor, 0), bark, 9)
+	for tier in range(3):
+		var r := (2.1 - float(tier) * 0.35) * scale_factor
+		var y := (4.0 + float(tier) * 1.05) * scale_factor
+		_sphere("Layered_Tree_Canopy", r, p + Vector3(0, y, 0), foliage[(tier + int(absf(p.x + p.z))) % foliage.size()], Vector3(1.0, 0.9, 1.0))
+
+func _build_mountain_range() -> void:
+	var rock := _mat(Color(0.28, 0.30, 0.29), 0.0, 1.0)
+	var snow := _mat(Color(0.72, 0.76, 0.75), 0.0, 0.9)
+	for i in range(14):
+		var x := -900.0 + float(i) * 140.0
+		var h := 100.0 + float((i * 7) % 6) * 22.0
+		_sphere("Distant_Mountain", 1.0, Vector3(x, h * 0.42, -1120), rock, Vector3(105.0, h, 150.0))
+		if i % 3 == 0:
+			_sphere("Mountain_Pale_Ridge", 1.0, Vector3(x, h * 0.92, -1125), snow, Vector3(30.0, 12.0, 42.0))
+	for i in range(8):
+		_sphere("Waterfall_Cliff", 1.0, Vector3(850.0, 70.0 + float(i % 3) * 18.0, -650.0 - float(i) * 60.0), rock, Vector3(42.0, 90.0, 48.0))
+	_plane("Mountain_Waterfall_Pool", Vector2(160, 120), Vector3(820, 1.0, -700), water)
