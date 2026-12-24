@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/gcs_police_response.tscn" id="17_police_response"]
 [ext_resource type="Script" path="res://scripts/world/gcs_navy_interception_director.gd" id="18_navy_director"]
 [ext_resource type="Script" path="res://scripts/animation/gcs_force_weapon_attachment.gd" id="19_force_weapons"]
+[ext_resource type="Script" path="res://scripts/animation/gcs_vehicle_visual_equipment.gd" id="20_vehicle_visuals"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -104,3 +105,6 @@ script = ExtResource("18_navy_director")
 
 [node name="GCSForceWeaponAttachment" type="Node" parent="."]
 script = ExtResource("19_force_weapons")
+
+[node name="GCSVehicleVisualEquipment" type="Node" parent="."]
+script = ExtResource("20_vehicle_visuals")
