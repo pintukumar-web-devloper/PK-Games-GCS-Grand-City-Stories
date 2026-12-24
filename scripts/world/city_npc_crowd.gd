@@ -46,8 +46,12 @@ func _process(delta: float) -> void:
 			direction = target - root.position
 			direction.y = 0.0
 		if direction.length() > 0.01:
-			var heading := direction.normalized()
-			root.position += heading * walking_speed * float(data.speed_scale) * delta
+			var horizontal_distance := direction.length()
+			var heading := direction / horizontal_distance
+			var travel := walking_speed * float(data.speed_scale) * delta
+			var step := minf(travel,horizontal_distance)
+			root.position += heading * step
+			root.position.y = lerp(root.position.y,target.y,step/maxf(horizontal_distance,0.001))
 			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 5.0)
 		var phase: float = _time * 7.0 * float(data.speed_scale) + float(data.phase)
 		var swing := sin(phase) * 0.48
