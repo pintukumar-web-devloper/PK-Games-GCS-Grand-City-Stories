@@ -38,6 +38,9 @@ func build_city() -> void:
 	_build_marine_drive_and_coast()
 	_build_road_junction_details()
 	_build_park_features()
+	_build_outer_town_and_village()
+	_build_airport_and_rail_hub()
+	_build_harbour_and_lighthouse()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -369,3 +372,84 @@ func _build_park_features() -> void:
 	for x in [-70.0, 0.0, 70.0]:
 		_cylinder("Park_Lamp_Post", 0.09, 0.07, 4.8, Vector3(x, 2.4, 525), metal, 10)
 		_sphere("Park_Lamp_Glow", 0.22, Vector3(x, 4.9, 525), lamp_glow)
+
+
+func _build_outer_town_and_village() -> void:
+	var town_road := _mat(Color(0.075, 0.082, 0.085), 0.0, 0.96)
+	var village_wall := _mat(Color(0.72, 0.58, 0.39), 0.0, 0.92)
+	var tile_roof := _mat(Color(0.35, 0.12, 0.075), 0.0, 0.9)
+	for z in [-760.0, -620.0, 760.0, 900.0]:
+		_plane("Outer_Town_Road", Vector2(1250, 11), Vector3(0, -0.035, z), town_road)
+		for x in range(-580, 581, 34):
+			_plane("Town_Road_Dash", Vector2(6.0, 0.16), Vector3(float(x), 0.012, z), road_mark)
+	for x in [-760.0, -620.0, 620.0, 760.0]:
+		_plane("Village_Link_Road", Vector2(11, 780), Vector3(x, -0.03, 0), town_road)
+	var n := 0
+	for row in range(4):
+		for col in range(8):
+			var x := -540.0 + float(col) * 155.0
+			var z := 690.0 + float(row) * 82.0
+			if absf(x) < 190.0 and row < 2:
+				continue
+			var p := Vector3(x, 0, z)
+			var w := 5.2 + float((n * 7) % 4)
+			var h := 4.2 + float(n % 3) * 0.55
+			_cylinder("Village_House_Wall_%03d" % n, w, w * 0.96, h, p + Vector3(0, h * 0.5, 0), village_wall, 8)
+			_cylinder("Village_House_Tile_Roof_%03d" % n, w + 0.5, 0.25, 2.8, p + Vector3(0, h + 1.35, 0), tile_roof, 8)
+			for side in range(4):
+				var a := TAU * float(side) / 4.0 + 0.785
+				var outward := Vector3(cos(a), 0, sin(a))
+				_sphere("Village_Window", 0.65, p + outward * (w + 0.08) + Vector3(0, 2.3, 0), glass, Vector3(0.75, 0.9, 0.16))
+			_cylinder("Village_Door", 0.55, 0.55, 2.0, p + Vector3(0, 1.0, -w), village_wall, 8)
+			_add_cylinder_collision("Village_House_Collision", p + Vector3(0, h * 0.5, 0), w * 0.92, h + 0.3)
+			n += 1
+	var field := _mat(Color(0.24, 0.36, 0.13), 0.0, 1.0)
+	for i in range(10):
+		var x := -650.0 + float(i) * 145.0
+		_plane("Village_Cultivated_Field", Vector2(105, 64), Vector3(x, -0.07, 1060), field)
+	for i in range(54):
+		var x := -880.0 + float((i * 71) % 1760)
+		var z := 760.0 + float((i * 43) % 480)
+		_tree(Vector3(x, 0, z), 0.72 + float(i % 4) * 0.1)
+
+func _build_airport_and_rail_hub() -> void:
+	var runway := _mat(Color(0.10, 0.11, 0.12), 0.0, 0.88)
+	var runway_white := _mat(Color(0.9, 0.9, 0.84), 0.0, 0.7)
+	var terminal_glass := _mat(Color(0.06, 0.22, 0.28), 0.35, 0.2)
+	_plane("Angel_Valley_Airport_Runway", Vector2(660, 48), Vector3(-1120, -0.02, 260), runway)
+	_plane("Airport_Taxiway", Vector2(420, 18), Vector3(-1110, 0.0, 220), asphalt)
+	for x in range(-1430, -800, 32):
+		_plane("Runway_Centerline", Vector2(13, 0.34), Vector3(float(x), 0.012, 260), runway_white)
+	for x in [-1430.0, -800.0]:
+		for z in [240.0, 280.0]:
+			_cylinder("Runway_End_Light", 0.18, 0.18, 0.4, Vector3(x, 0.25, z), lamp_glow, 8)
+	_cylinder("Airport_Terminal_Main", 34, 28, 13, Vector3(-1100, 6.5, 165), terminal_glass, 24)
+	_cylinder("Airport_Terminal_Roof", 36, 30, 1.8, Vector3(-1100, 13.7, 165), roof_mat, 24)
+	for x in [-1120.0, -1100.0, -1080.0]:
+		_cylinder("Airport_Apron_Column", 0.45, 0.45, 9.0, Vector3(x, 4.5, 140), concrete, 10)
+	_plane("Rail_Corridor_Bed", Vector2(1450, 22), Vector3(0, -0.08, -900), dark_wall)
+	for z in [-904.0, -896.0]:
+		_cylinder("Rail_Track", 0.16, 0.16, 1450, Vector3(0, 0.1, z), roof_mat, 8).rotation.z = PI * 0.5
+	for x in [-180.0, 0.0, 180.0]:
+		_plane("Rail_Platform", Vector2(150, 7), Vector3(x, 0.35, -875), concrete)
+	_cylinder("Angel_Valley_Station_Hall", 24, 20, 9, Vector3(0, 4.5, -850), warm_wall, 20)
+	_cylinder("Station_Glass_Concourse", 20, 17, 5, Vector3(0, 8.0, -850), terminal_glass, 20)
+	for x in range(-60, 61, 20):
+		_cylinder("Station_Platform_Lamp", 0.12, 0.1, 5.5, Vector3(float(x), 3.1, -875), roof_mat, 8)
+		_sphere("Station_Lamp_Glow", 0.2, Vector3(float(x), 5.9, -875), lamp_glow)
+
+func _build_harbour_and_lighthouse() -> void:
+	var dock := _mat(Color(0.29, 0.31, 0.30), 0.12, 0.88)
+	var white := _mat(Color(0.82, 0.82, 0.75), 0.0, 0.78)
+	var red := _mat(Color(0.68, 0.12, 0.08), 0.0, 0.78)
+	for x in [-520.0, -260.0, 0.0, 260.0, 520.0]:
+		_plane("Harbour_Pier", Vector2(22, 145), Vector3(x, 0.1, 1135), dock)
+		for z in range(1080, 1201, 24):
+			_cylinder("Harbour_Mooring_Pile", 0.42, 0.34, 7.0, Vector3(x - 10, -2.8, float(z)), roof_mat, 10)
+			_cylinder("Harbour_Mooring_Pile", 0.42, 0.34, 7.0, Vector3(x + 10, -2.8, float(z)), roof_mat, 10)
+	_cylinder("Lighthouse_Base", 9.0, 7.5, 4.0, Vector3(820, 2.0, 1110), concrete, 24)
+	_cylinder("Angel_Bay_Lighthouse", 6.0, 3.6, 28.0, Vector3(820, 18.0, 1110), white, 20)
+	_cylinder("Lighthouse_Red_Band", 4.4, 4.0, 2.0, Vector3(820, 22.0, 1110), red, 20)
+	_cylinder("Lighthouse_Lantern_Room", 4.0, 4.0, 4.0, Vector3(820, 34.0, 1110), glass, 20)
+	_cylinder("Lighthouse_Roof", 4.8, 0.25, 2.8, Vector3(820, 37.4, 1110), red, 20)
+	_sphere("Lighthouse_Beacon", 0.7, Vector3(820, 34.0, 1110), lamp_glow)
