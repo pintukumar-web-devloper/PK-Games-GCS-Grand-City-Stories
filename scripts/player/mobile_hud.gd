@@ -14,7 +14,7 @@ signal grenade_pressed
 const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
 
 ## UI inventory catalogue. Model paths are enabled only after import validation.
-const WEAPON_HUD_SLOTS := ["FIST", "AK47", "GLOCK17", "GRENADE"]
+const WEAPON_HUD_SLOTS := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
 const NAVY_SHIP_EQUIPMENT := ["RPG-7"]
 
 var _joy_id := -1
@@ -78,6 +78,10 @@ func _select_weapon_from_wheel(pos: Vector2) -> void:
 		return
 	var angle := fposmod(offset.angle() + TAU, TAU)
 	var sector := int(floor(angle / (TAU / float(WEAPON_SLOT_NAMES.size())))) % WEAPON_SLOT_NAMES.size()
+	if not bool(_weapon_slot_available[sector]):
+		_weapon_wheel_open = false
+		queue_redraw()
+		return
 	_selected_weapon_slot = sector
 	weapon_selected.emit(_selected_weapon_slot)
 	_weapon_wheel_open = false
