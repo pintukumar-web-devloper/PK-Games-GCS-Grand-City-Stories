@@ -174,6 +174,12 @@ func _spawn_model_citizens() -> void:
 			model.name = "Character_Model"
 			root.add_child(model)
 			model.position = Vector3.ZERO
+			var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
+			if bridge_script != null:
+				var bridge := Node.new()
+				bridge.name = "GCSNPCAnimationBridge"
+				bridge.set_script(bridge_script)
+				root.add_child(bridge)
 			add_child(root)
 			_model_walkers.append({
 				"root": root,
@@ -200,6 +206,9 @@ func _process_model_citizens(delta: float) -> void:
 			var heading := direction.normalized()
 			root.position += heading * float(data.speed) * delta
 			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 3.5)
+		var bridge := root.get_node_or_null("GCSNPCAnimationBridge")
+		if bridge != null and bridge.has_method("set_locomotion"):
+			bridge.call("set_locomotion", float(data.speed))
 
 
 func _spawn_tourists() -> void:
