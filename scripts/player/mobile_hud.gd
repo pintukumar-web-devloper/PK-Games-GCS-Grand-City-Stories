@@ -8,12 +8,15 @@ signal camera_dragged(delta: Vector2)
 signal weapon_fire_pressed
 signal weapon_reload_pressed
 signal weapon_cycle_pressed
+signal weapon_selected(slot: int)
 
 var _joy_id := -1
 var _camera_id := -1
 var _run_id := -1
 var _jump_id := -1
 var _weapon_fire_id := -1
+var _weapon_wheel_open := false
+var _selected_weapon_slot := 0
 var _joy_origin := Vector2.ZERO
 var _joy_value := Vector2.ZERO
 var _run_down := false
@@ -54,7 +57,23 @@ func _reload_rect() -> Rect2:
 	return Rect2(size.x - 280.0, size.y - 285.0, 82.0, 82.0)
 
 func _weapon_cycle_rect() -> Rect2:
-	return Rect2(size.x - 380.0, size.y - 300.0, 82.0, 82.0)
+	return Rect2(size.x - 190.0, size.y - 445.0, 104.0, 104.0)
+
+func _weapon_wheel_center() -> Vector2:
+	return Vector2(size.x - 245.0, size.y - 270.0)
+
+func _select_weapon_from_wheel(pos: Vector2) -> void:
+	var offset := pos - _weapon_wheel_center()
+	if offset.length() > 150.0:
+		_weapon_wheel_open = false
+		queue_redraw()
+		return
+	var angle := fposmod(offset.angle() + TAU, TAU)
+	var sector := int(floor((angle + PI / 4.0) / (PI / 2.0))) % 4
+	_selected_weapon_slot = sector
+	weapon_selected.emit(_selected_weapon_slot)
+	_weapon_wheel_open = false
+	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -73,7 +92,9 @@ func _gui_input(event: InputEvent) -> void:
 		_move_touch(999, event.position, event.relative)
 
 func _begin_touch(index: int, pos: Vector2) -> void:
-	if _run_rect().has_point(pos):
+	if _weapon_wheel_open:
+		_select_weapon_from_wheel(pos)
+	elif _run_rect().has_point(pos):
 		_run_id = index
 		_run_down = true
 		run_changed.emit(true)
@@ -86,7 +107,9 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 	elif _reload_rect().has_point(pos):
 		weapon_reload_pressed.emit()
 	elif _weapon_cycle_rect().has_point(pos):
+		_weapon_wheel_open = true
 		weapon_cycle_pressed.emit()
+		queue_redraw()
 	elif pos.x < size.x * 0.48 and pos.y > size.y * 0.38 and _joy_id == -1:
 		_joy_id = index
 		_joy_origin = pos
@@ -151,7 +174,33 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), "JUMP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.9, 0.96, 1.0))
 	_draw_action_button(_fire_rect(), "FIRE", Color(0.62, 0.16, 0.12, 0.82))
 	_draw_action_button(_reload_rect(), "RELOAD", Color(0.12, 0.30, 0.42, 0.82))
-	_draw_action_button(_weapon_cycle_rect(), "SWITCH", Color(0.20, 0.28, 0.36, 0.82))
+	_draw_action_button(_weapon_cycle_rect(), "WEAPON", Color(0.20, 0.28, 0.36, 0.88))
+	if _weapon_wheel_open:
+		_draw_weapon_wheel()
+
+func _draw_weapon_wheel() -> void:
+	var center := _weapon_wheel_center()
+	var radius := 145.0
+	draw_circle(center, radius + 8.0, Color(0.015, 0.025, 0.04, 0.78))
+	var labels := ["FIST", "SLOT 1", "SLOT 2", "SLOT 3"]
+	for i in range(4):
+		var start_angle := -PI / 4.0 + float(i) * PI / 2.0
+		var end_angle := start_angle + PI / 2.0
+		var points := PackedVector2Array([center])
+		for step in range(13):
+			var a := lerpf(start_angle, end_angle, float(step) / 12.0)
+			points.append(center + Vector2(cos(a), sin(a)) * radius)
+		draw_colored_polygon(points, Color(0.20, 0.29, 0.36, 0.94) if i == 0 else Color(0.30, 0.22, 0.14, 0.94))
+		draw_arc(center, radius, start_angle, end_angle, 24, Color(0.94, 0.78, 0.48, 0.95), 2.0)
+		var mid := start_angle + PI / 4.0
+		var label_pos := center + Vector2(cos(mid), sin(mid)) * 88.0
+		var width := ThemeDB.fallback_font.get_string_size(labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		draw_string(ThemeDB.fallback_font, label_pos - Vector2(width * 0.5, -5.0), labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.96, 0.86))
+	draw_circle(center, 30.0, Color(0.05, 0.08, 0.11, 0.98))
+	draw_arc(center, 30.0, 0.0, TAU, 32, Color(0.96, 0.80, 0.48), 2.0)
+	var current := "FIST" if _selected_weapon_slot == 0 else "SLOT " + str(_selected_weapon_slot)
+	var width := ThemeDB.fallback_font.get_string_size(current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(ThemeDB.fallback_font, center - Vector2(width * 0.5, -4.0), current, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
 func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
 	var center := rect.get_center()
