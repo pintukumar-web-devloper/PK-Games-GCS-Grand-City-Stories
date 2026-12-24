@@ -99,17 +99,26 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled;
 uniform vec3 deep_color : source_color = vec3(0.012, 0.105, 0.19);
 uniform vec3 shallow_color : source_color = vec3(0.035, 0.34, 0.39);
 void vertex() {
-	float wave_a = sin(VERTEX.x * 0.075 + TIME * 1.25);
-	float wave_b = cos(VERTEX.z * 0.11 - TIME * 0.9);
-	VERTEX.y += (wave_a + wave_b) * 0.075;
+	float broad_a = sin(VERTEX.x * 0.026 + TIME * 0.62);
+	float broad_b = cos(VERTEX.z * 0.034 - TIME * 0.48);
+	float mid_a = sin((VERTEX.x + VERTEX.z) * 0.095 + TIME * 1.05);
+	float mid_b = cos((VERTEX.x - VERTEX.z) * 0.071 - TIME * 0.82);
+	VERTEX.y += broad_a * 0.12 + broad_b * 0.09 + mid_a * 0.035 + mid_b * 0.025;
 }
 void fragment() {
-	float ripple = sin(UV.x * 180.0 + TIME * 1.4) * cos(UV.y * 135.0 - TIME) * 0.035;
-	float fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.2);
-	ALBEDO = mix(deep_color, shallow_color, clamp(fresnel + ripple + 0.12, 0.0, 0.7));
-	METALLIC = 0.28;
-	ROUGHNESS = 0.16;
-	ALPHA = 0.94;
+	float view_fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+	float long_ripples = sin(UV.x * 92.0 + TIME * 0.72) * 0.5 + 0.5;
+	float cross_ripples = cos(UV.y * 118.0 - TIME * 0.86) * 0.5 + 0.5;
+	float fine_ripples = sin((UV.x + UV.y) * 310.0 + TIME * 1.7) * 0.5 + 0.5;
+	float wave_detail = long_ripples * 0.10 + cross_ripples * 0.07 + fine_ripples * 0.025;
+	float horizon = clamp(view_fresnel * 0.72 + wave_detail, 0.0, 0.82);
+	vec3 water_color = mix(deep_color, shallow_color, horizon);
+	float sun_glint = smoothstep(0.88, 0.99, fine_ripples + long_ripples * 0.08) * 0.18;
+	ALBEDO = water_color + vec3(0.42, 0.58, 0.57) * sun_glint;
+	METALLIC = 0.16;
+	ROUGHNESS = 0.23;
+	SPECULAR = 0.62;
+	ALPHA = 0.97;
 }
 """
 	var water_shader_material := ShaderMaterial.new()
@@ -1328,12 +1337,11 @@ func _add_cylinder_collision(label: String, p: Vector3, radius: float, height: f
 
 func _build_marine_drive_and_coast() -> void:
 	# Coastal district: sea, sandy shore, promenade, sea wall and repeated lamp bays.
-	var sea := _mat(Color(0.012, 0.105, 0.19, 0.94), 0.28, 0.16)
-	sea.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sea.refraction_enabled = true
-	sea.refraction_scale = 0.035
-	var sand := _mat(Color(0.63, 0.53, 0.37), 0.0, 0.96)
-	var promenade := _mat(Color(0.55, 0.54, 0.49), 0.0, 0.78)
+	# Reuse the animated multi-scale water shader for the bay so the coast has
+	# moving broad swells and fine surface glints without per-frame node spawning.
+	var sea := water
+	var sand := _procedural_surface_material(Color(0.63, 0.53, 0.37), 2)
+	var promenade := _procedural_surface_material(Color(0.55, 0.54, 0.49), 0)
 	var rail := _mat(Color(0.12, 0.15, 0.17), 0.72, 0.3)
 	_plane("Angel_Bay_Sea", Vector2(1900, 720), Vector3(0, -0.55, 1420), sea)
 	_plane("Golden_Shore_Sand", Vector2(1900, 105), Vector3(0, -0.30, 1010), sand)
