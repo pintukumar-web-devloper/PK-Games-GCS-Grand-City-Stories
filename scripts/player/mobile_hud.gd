@@ -2,11 +2,13 @@ extends Control
 ## Touch HUD: floating left joystick, right-side camera drag, and hold-to-run button.
 signal move_changed(value: Vector2)
 signal run_changed(value: bool)
+signal jump_pressed
 signal camera_dragged(delta: Vector2)
 
 var _joy_id := -1
 var _camera_id := -1
 var _run_id := -1
+var _jump_id := -1
 var _joy_origin := Vector2.ZERO
 var _joy_value := Vector2.ZERO
 var _run_down := false
@@ -37,6 +39,9 @@ func _ready() -> void:
 func _run_rect() -> Rect2:
 	return Rect2(size.x - 190.0, size.y - 185.0, 150.0, 150.0)
 
+func _jump_rect() -> Rect2:
+	return Rect2(size.x - 350.0, size.y - 150.0, 112.0, 112.0)
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -58,6 +63,9 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		_run_id = index
 		_run_down = true
 		run_changed.emit(true)
+	elif _jump_rect().has_point(pos):
+		_jump_id = index
+		jump_pressed.emit()
 	elif pos.x < size.x * 0.48 and pos.y > size.y * 0.38 and _joy_id == -1:
 		_joy_id = index
 		_joy_origin = pos
@@ -71,6 +79,8 @@ func _move_touch(index: int, pos: Vector2, relative: Vector2) -> void:
 		_update_joystick(pos)
 	elif index == _camera_id:
 		camera_dragged.emit(relative)
+	elif index == _jump_id:
+		_jump_id = -1
 	elif index == _run_id:
 		var inside := _run_rect().has_point(pos)
 		if inside != _run_down:
@@ -112,6 +122,10 @@ func _draw() -> void:
 	draw_circle(run_center, 61.0, Color(0.36, 0.19, 0.07, 0.78) if _run_down else Color(0.04, 0.07, 0.10, 0.62))
 	draw_arc(run_center, 61.0, 0.0, TAU, 48, Color(1.0, 0.78, 0.40, 0.9), 3.0)
 	draw_string(ThemeDB.fallback_font, run_center + Vector2(-29, 7), "RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.83))
+	var jump_center := _jump_rect().get_center()
+	draw_circle(jump_center, 48.0, Color(0.04, 0.07, 0.10, 0.62))
+	draw_arc(jump_center, 48.0, 0.0, TAU, 40, Color(0.48, 0.78, 0.98, 0.9), 3.0)
+	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), "JUMP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.9, 0.96, 1.0))
 
 
 func _build_phone_ui() -> void:
