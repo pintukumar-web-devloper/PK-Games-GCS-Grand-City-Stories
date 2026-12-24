@@ -9,7 +9,7 @@ class_name GCSForceWeaponAttachment
 @export var hand_position_offset := Vector3.ZERO
 @export var hand_rotation_degrees := Vector3.ZERO
 
-const ROLE_HINTS := ["police", "navy", "army", "commando", "military", "constable", "inspector"]
+const ROLE_HINTS := ["police", "navy", "army", "commando", "military", "constable", "inspector", "bodyguard", "escort"]
 const HAND_HINTS := ["bip01 r hand", "r hand", "right hand", "hand_r", "hand.r", "mixamorig:righthand"]
 
 var _scan_left := 0.0
