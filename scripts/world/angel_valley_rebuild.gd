@@ -518,6 +518,15 @@ func _build_royal_ruin_castle() -> void:
 		var h := 235.0 + float((i*19)%5)*26.0
 		_build_rock_peak("Fortress_Summit_Crag_%02d" % i,Vector3(fx+cos(angle)*radius,0,fz+sin(angle)*radius),95.0+float(i%3)*15.0,h,weathered)
 	_plane("Fortress_Rocky_Summit_Court",Vector2(230,190),Vector3(fx,summit-1.8,fz),weathered)
+	var summit_body := StaticBody3D.new()
+	summit_body.name = "Fortress_Summit_Walkable_Collision"
+	var summit_shape := CollisionShape3D.new()
+	var summit_box := BoxShape3D.new()
+	summit_box.size = Vector3(230,3,190)
+	summit_shape.shape = summit_box
+	summit_body.position = Vector3(fx,summit-1.8,fz)
+	summit_body.add_child(summit_shape)
+	add_child(summit_body)
 	var half_w := 82.0
 	var half_d := 62.0
 	var wall_y := summit
@@ -559,6 +568,15 @@ func _build_royal_ruin_castle() -> void:
 		var z := fz+210.0-t*175.0
 		var y := t*(summit-8.0)
 		_plane("Fortress_Ancient_Cliff_Stair",Vector2(17,7),Vector3(x,y,z),pale_stone)
+		var stair_body := StaticBody3D.new()
+		stair_body.name = "Fortress_Stair_Collision_%02d" % i
+		var stair_shape := CollisionShape3D.new()
+		var stair_box := BoxShape3D.new()
+		stair_box.size = Vector3(17,1.2,7)
+		stair_shape.shape = stair_box
+		stair_body.position = Vector3(x,y-0.6,z)
+		stair_body.add_child(stair_shape)
+		add_child(stair_body)
 	for i in range(5):
 		var light := OmniLight3D.new()
 		light.name = "Fortress_Haunted_Window_Glow_%d" % i
