@@ -4,11 +4,16 @@ signal move_changed(value: Vector2)
 signal run_changed(value: bool)
 signal jump_pressed
 signal camera_dragged(delta: Vector2)
+## Abstract game HUD actions; connect these to the game's fictional inventory system.
+signal weapon_fire_pressed
+signal weapon_reload_pressed
+signal weapon_cycle_pressed
 
 var _joy_id := -1
 var _camera_id := -1
 var _run_id := -1
 var _jump_id := -1
+var _weapon_fire_id := -1
 var _joy_origin := Vector2.ZERO
 var _joy_value := Vector2.ZERO
 var _run_down := false
@@ -42,6 +47,15 @@ func _run_rect() -> Rect2:
 func _jump_rect() -> Rect2:
 	return Rect2(size.x - 350.0, size.y - 150.0, 112.0, 112.0)
 
+func _fire_rect() -> Rect2:
+	return Rect2(size.x - 150.0, size.y - 330.0, 112.0, 112.0)
+
+func _reload_rect() -> Rect2:
+	return Rect2(size.x - 280.0, size.y - 285.0, 82.0, 82.0)
+
+func _weapon_cycle_rect() -> Rect2:
+	return Rect2(size.x - 380.0, size.y - 300.0, 82.0, 82.0)
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -66,6 +80,13 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 	elif _jump_rect().has_point(pos):
 		_jump_id = index
 		jump_pressed.emit()
+	elif _fire_rect().has_point(pos):
+		_weapon_fire_id = index
+		weapon_fire_pressed.emit()
+	elif _reload_rect().has_point(pos):
+		weapon_reload_pressed.emit()
+	elif _weapon_cycle_rect().has_point(pos):
+		weapon_cycle_pressed.emit()
 	elif pos.x < size.x * 0.48 and pos.y > size.y * 0.38 and _joy_id == -1:
 		_joy_id = index
 		_joy_origin = pos
@@ -95,6 +116,8 @@ func _end_touch(index: int) -> void:
 		_camera_id = -1
 	elif index == _jump_id:
 		_jump_id = -1
+	elif index == _weapon_fire_id:
+		_weapon_fire_id = -1
 	elif index == _run_id:
 		_run_id = -1
 		_run_down = false
@@ -126,6 +149,18 @@ func _draw() -> void:
 	draw_circle(jump_center, 48.0, Color(0.04, 0.07, 0.10, 0.62))
 	draw_arc(jump_center, 48.0, 0.0, TAU, 40, Color(0.48, 0.78, 0.98, 0.9), 3.0)
 	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), "JUMP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.9, 0.96, 1.0))
+	_draw_action_button(_fire_rect(), "FIRE", Color(0.62, 0.16, 0.12, 0.82))
+	_draw_action_button(_reload_rect(), "RELOAD", Color(0.12, 0.30, 0.42, 0.82))
+	_draw_action_button(_weapon_cycle_rect(), "SWITCH", Color(0.20, 0.28, 0.36, 0.82))
+
+func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
+	var center := rect.get_center()
+	var radius := minf(rect.size.x, rect.size.y) * 0.5
+	draw_circle(center, radius, tint)
+	draw_arc(center, radius, 0.0, TAU, 40, Color(0.95, 0.82, 0.60, 0.9), 2.5)
+	var font_size := 16 if caption.length() <= 5 else 12
+	var text_width := ThemeDB.fallback_font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(ThemeDB.fallback_font, center + Vector2(-text_width * 0.5, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 0.96, 0.88))
 
 
 func _build_phone_ui() -> void:
