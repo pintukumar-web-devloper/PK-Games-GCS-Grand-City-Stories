@@ -45,6 +45,7 @@ func build_city() -> void:
 	_build_harbour_and_lighthouse()
 	_build_fortress_jungle_details()
 	_build_outer_city_expansion()
+	_build_mega_city_districts()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -944,3 +945,41 @@ func _build_outer_city_expansion() -> void:
 		_cylinder("Bus_Terminal_Canopy_Support",0.42,0.32,7.0,Vector3(x,3.5,664.0),roof_mat,8)
 	for x in [-1050.0,-850.0,850.0,1050.0]:
 		_tree(Vector3(x,0,760.0),1.15)
+
+
+func _build_mega_city_districts() -> void:
+	# 24 planned neighbourhood sectors x 50 individually detailed houses = 1,200 new buildings.
+	# Every house uses the custom facade, pitched roof, gable, windows, doorway and porch builder.
+	var district_count := 0
+	var building_count := 0
+	var district_roads := _mat(Color(0.065,0.073,0.078),0.0,0.94)
+	var district_walk := _mat(Color(0.49,0.50,0.47),0.0,0.9)
+	for row in range(4):
+		for col in range(6):
+			var center_x := -1500.0 + float(col) * 600.0
+			var center_z := -900.0 + float(row) * 600.0
+			var sector_name := "Angel_Valley_Mega_District_%02d" % district_count
+			# A connected local street grid gives every neighbourhood a readable layout.
+			for road_row in range(3):
+				var road_z := center_z - 210.0 + float(road_row) * 210.0
+				_plane(sector_name+"_Cross_Street",Vector2(500.0,10.0),Vector3(center_x, -0.035,road_z),district_roads)
+				_plane(sector_name+"_North_Sidewalk",Vector2(500.0,2.4),Vector3(center_x,0.005,road_z-7.0),district_walk)
+				_plane(sector_name+"_South_Sidewalk",Vector2(500.0,2.4),Vector3(center_x,0.005,road_z+7.0),district_walk)
+			for road_col in range(4):
+				var road_x := center_x - 225.0 + float(road_col) * 150.0
+				_plane(sector_name+"_Avenue",Vector2(10.0,500.0),Vector3(road_x,-0.034,center_z),district_roads)
+			# Five rows of ten houses, with a generous frontage gap and varied roof/facade styles.
+			for house_row in range(5):
+				for house_col in range(10):
+					var px := center_x - 185.0 + float(house_col)*41.0
+					var pz := center_z - 170.0 + float(house_row)*82.0
+					var variant := district_count*50 + house_row*10 + house_col
+					var house_pos := Vector3(px,0.0,pz)
+					_build_house(sector_name+"_Detailed_Home_%04d" % building_count,house_pos,variant)
+					building_count += 1
+			district_count += 1
+	# A small set of district landmarks adds a different skyline beyond the housing grid.
+	for i in range(12):
+		var x := -1450.0 + float(i%6)*580.0
+		var z := 1450.0 + float(int(i/6))*190.0
+		_build_tower("Mega_City_District_Landmark_%02d" % i,Vector3(x,0.0,z),15.0+float(i%3)*3.0,34.0+float(i%4)*9.0,i+20)
