@@ -26,6 +26,7 @@ func _ready() -> void:
 	_build_extra_skyline()
 	_build_public_places()
 	_build_city_rail_network()
+	_build_royal_ruins_and_stone_homestead()
 
 func _make_materials() -> void:
 	glass = _mat(Color(0.045,0.19,0.27),0.58,0.2)
@@ -251,6 +252,91 @@ func _rail_station(label: String, p: Vector3, size: Vector3, platform_mat: Mater
 	if terminal:
 		_box(label+"_Concourse",Vector3(size.x*0.9,0.3,size.z*0.24),p+Vector3(0,0.75,size.z*0.58),concrete)
 		_box(label+"_Terminal_Sign",Vector3(size.x*0.55,1.2,0.3),p+Vector3(0,size.y+0.5,-size.z*0.34),gold)
+
+func _build_royal_ruins_and_stone_homestead() -> void:
+	# Remote hilltop fort: an abandoned royal-era stone stronghold.
+	var rock := _mat(Color(0.34,0.32,0.29),0.0,1.0)
+	var old_stone := _mat(Color(0.48,0.45,0.39),0.0,0.98)
+	var dark_stone := _mat(Color(0.22,0.22,0.20),0.0,1.0)
+	var moss := _mat(Color(0.18,0.27,0.14),0.0,1.0)
+	var hill_mesh := SphereMesh.new()
+	hill_mesh.radius = 1.0
+	hill_mesh.height = 2.0
+	var fort_hill := MeshInstance3D.new()
+	fort_hill.name = "Old_Royal_Fort_Hill"
+	fort_hill.mesh = hill_mesh
+	fort_hill.scale = Vector3(175,78,150)
+	fort_hill.position = Vector3(1120,48,-760)
+	fort_hill.material_override = rock
+	add_child(fort_hill)
+	# A second isolated rocky hill carries a small all-stone homestead.
+	var home_hill := MeshInstance3D.new()
+	home_hill.name = "Remote_Stone_House_Hill"
+	home_hill.mesh = hill_mesh
+	home_hill.scale = Vector3(125,55,112)
+	home_hill.position = Vector3(-1080,34,720)
+	home_hill.material_override = rock
+	add_child(home_hill)
+	_build_cliff_path("Royal_Fort_Winding_Cliff_Path",[
+		Vector3(980,3,-500),Vector3(1035,10,-560),Vector3(1000,17,-625),
+		Vector3(1080,25,-665),Vector3(1060,34,-720),Vector3(1120,43,-760)
+	],dark_stone,old_stone)
+	_build_cliff_path("Stone_Homestead_Winding_Path",[
+		Vector3(-900,2,520),Vector3(-950,8,575),Vector3(-910,15,625),
+		Vector3(-1010,22,660),Vector3(-1080,28,720)
+	],dark_stone,old_stone)
+	# Fort courtyard and ruined perimeter walls.
+	_box("Royal_Fort_Courtyard",Vector3(100,1.2,82),Vector3(1120,105,-760),old_stone)
+	_box("Fort_Ruined_West_Wall",Vector3(3,13,78),Vector3(1070,112,-760),old_stone)
+	_box("Fort_Ruined_East_Wall",Vector3(3,9,64),Vector3(1170,110,-768),old_stone)
+	_box("Fort_Ruined_North_Wall",Vector3(96,11,3),Vector3(1120,111,-800),old_stone)
+	_box("Fort_Ruined_South_Wall",Vector3(68,7,3),Vector3(1104,109,-720),old_stone)
+	# Broken battlements and two weathered watchtowers.
+	for x in [1080.0,1100.0,1140.0,1160.0]:
+		_box("Fort_Broken_Battlement",Vector3(5,3,4),Vector3(x,120,-800),dark_stone)
+	_cylinder("Fort_West_Watchtower",9,24,Vector3(1070,117,-800),old_stone)
+	_cylinder("Fort_East_Watchtower",8,19,Vector3(1170,114,-800),old_stone)
+	_box("Fort_Watchtower_Rubble",Vector3(12,2,10),Vector3(1170,127,-800),dark_stone)
+	# Fallen masonry, cracked-looking blocks and moss patches.
+	for i in range(18):
+		var x := 1080.0+float(i%6)*15.0
+		var z := -735.0+float(int(i/6))*13.0
+		var block := _box("Fort_Rubble_Stone",Vector3(3.0+float(i%3),2.0,2.5),Vector3(x,106,-z*0.0-760.0+z+735.0),dark_stone)
+		block.rotation.y = float(i)*0.31
+	for i in range(10):
+		_box("Fort_Moss_Patch",Vector3(4,0.12,3),Vector3(1080.0+float(i%5)*17.0,106.0,-790.0+float(int(i/5))*48.0),moss)
+	# Ancient stone arch entrance and a weathered royal emblem.
+	_box("Fort_Entrance_Left_Pillar",Vector3(4,13,4),Vector3(1110,112,-716),old_stone)
+	_box("Fort_Entrance_Right_Pillar",Vector3(4,13,4),Vector3(1130,112,-716),old_stone)
+	_box("Fort_Entrance_Arch_Lintel",Vector3(24,3,5),Vector3(1120,120,-716),old_stone)
+	_box("Fort_Royal_Emblem",Vector3(5,5,0.6),Vector3(1120,116,-713),gold)
+	# Isolated stone house on the neighbouring hill.
+	_box("Old_Stone_House_Foundation",Vector3(34,2,28),Vector3(-1080,83,720),dark_stone)
+	_box("Old_Stone_House_Main_Walls",Vector3(30,13,24),Vector3(-1080,90,720),old_stone)
+	_box("Old_Stone_House_Roof",Vector3(34,3,28),Vector3(-1080,98,720),dark_stone)
+	_box("Old_Stone_House_Door",Vector3(4,7,0.35),Vector3(-1080,87,707.7),dark_stone)
+	for x in [-1090.0,-1070.0]:
+		_box("Old_Stone_House_Window",Vector3(3,3,0.3),Vector3(x,91,707.6),glass)
+	# Low stone markers and sparse lamps make the remote approach readable at night.
+	for p in [Vector3(1010,9,-555),Vector3(1010,16,-625),Vector3(1050,31,-710),Vector3(-930,7,555),Vector3(-940,14,620)]:
+		_cylinder("Hill_Path_Stone_Marker",0.55,1.6,p,old_stone)
+
+func _build_cliff_path(label: String, points: Array[Vector3], path_mat: Material, edge_mat: Material) -> void:
+	for i in range(points.size()-1):
+		var a: Vector3 = points[i]
+		var b: Vector3 = points[i+1]
+		var delta := b-a
+		var length := Vector2(delta.x,delta.z).length()
+		var mid := (a+b)*0.5
+		var segment := _box(label+"_Narrow_Winding_Segment",Vector3(7.0,0.45,length+2.0),mid,path_mat)
+		segment.rotation.y = atan2(delta.x,delta.z)
+		# Uneven rock shoulders create a dramatic cliffside silhouette.
+		var side := Vector3(-delta.z,0,delta.x).normalized()*5.0
+		var left := _box(label+"_Rock_Edge_Left",Vector3(1.4,1.0,length+1.0),mid+side,path_mat)
+		left.rotation.y = segment.rotation.y
+		var right := _box(label+"_Rock_Edge_Right",Vector3(1.4,0.7,length+1.0),mid-side,path_mat)
+		right.rotation.y = segment.rotation.y
+		_cylinder(label+"_Old_Path_Lamp",0.12,3.2,a+Vector3(0,1.6,0),edge_mat)
 
 func _civic_building(label: String, p: Vector3, size: Vector3, tint: Color) -> void:
 	var body_material := _mat(tint,0.12,0.78)
