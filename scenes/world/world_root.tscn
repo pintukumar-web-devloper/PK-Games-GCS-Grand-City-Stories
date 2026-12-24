@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/player_bodyguard_escort.tscn" id="13_bodyguards"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_boutique_district.tscn" id="14_boutiques"]
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_map.tscn" id="15_map"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_signature_district.tscn" id="16_signature"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -77,6 +78,8 @@ position = Vector3(0, 0, 0)
 
 [node name="CityOuterWorld" parent="." instance=ExtResource("10_outer")]
 position = Vector3(0, 0, 0)
+
+[node name="CitySignatureDistrict" parent="." instance=ExtResource("16_signature")]
 
 [node name="CityNPCCrowd" parent="." instance=ExtResource("11_npc_crowd")]
 
