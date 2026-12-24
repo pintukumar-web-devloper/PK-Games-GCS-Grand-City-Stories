@@ -47,5 +47,5 @@ Do not mark an asset as release-ready until its source/license and import checks
 - `scripts/world/villa_asset_audit.gd` now checks the actual root-level locations for the three uploaded villa GLBs and also reports pending modules as missing.
 - `68-transportation-001 (1).zip` and `Obj.zip` have readable ZIP central directories; source contents remain archive-contained and are not yet imported into Godot. `textures.rar` and other archives remain unverified.
 - `r8.mtl` and `Free Brutalist Automotive 3D Scene v01.mtl` are companion fallback material files; original source textures and Godot import remain unverified.
-- No source archive was deleted because its full contents and dependencies have not been verified. Gangster/thug-labelled archives remain unintegrated.
+- Removed `Gangster_0105_obj.zip` and `thug_usd.zip` from the current repository because gangster/thug character content is deferred and is not part of the approved everyday-citizen NPC set. Other unverified source archives were preserved.
 - Static source review does not replace Godot editor import, scene launch, Android build or on-device performance tests.
