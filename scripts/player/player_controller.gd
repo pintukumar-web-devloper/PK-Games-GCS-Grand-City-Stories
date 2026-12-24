@@ -59,10 +59,14 @@ func play_character_activity(clip_name: String, blend: float = 0.18) -> bool:
 func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	if extra_animation_director == null:
 		return false
+	var state_name := "extra:" + clip_name
+	if current_animation == state_name:
+		return true
 	if animation_player != null:
 		animation_player.stop()
-	current_animation = ""
 	var played: bool = bool(extra_animation_director.call("play_animation", clip_name, blend))
+	if played:
+		current_animation = state_name
 	return played
 
 func _setup_mobile_hud() -> void:
