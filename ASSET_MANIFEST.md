@@ -122,3 +122,13 @@ Do not mark an asset as release-ready until its source/license and import checks
 - The weapon wheel emits the existing `weapon_selected(slot)` signal. This does not yet connect to a complete weapon inventory, character hand props, grenade action, projectile visuals, or Navy ship equipment.
 - The current player mobile HUD is not a separate Navy crew HUD. Navy ship visual equipment and crew loadouts still need their own scenes and verified source models.
 - No Godot runtime or Android HUD test has been run for this change.
+
+
+## Expanded force and aircraft visual loadouts — 2026-12-24
+
+- Added `scripts/animation/gcs_vehicle_visual_equipment.gd` and registered it under `WorldRoot`. It looks for explicitly named equipment mount nodes under Missouri/ship and F-104/fighter roots, then attaches an assigned imported PackedScene as a static visual prop. It does not simulate firing, guidance or combat operation.
+- Expanded `gcs_force_weapon_attachment.gd` to classify Player, Police, Army, Navy and Commando character rigs separately and use role-specific imported scene exports/candidate paths.
+- Confirmed the repository includes `AK47.blend`, `Glock17.rar`, `Missouri2.fbx` and `f104starfighterexport.fbx`. The combat ZIP's central directory was inspected: it contains character animation FBX/BVH clips only, not weapon or missile models.
+- No standalone RPG-7, grenade or fighter-jet missile model was found by repository filename audit. `Glock17.rar` remains unextracted, and `AK47.blend` is not a verified Godot PackedScene.
+- **Not yet visually loaded in-game:** hand props, Missouri deck prop and F-104 external stores. The new managers need imported PackedScenes and correctly named hand/mount nodes in the source rigs. The Missouri and F-104 FBX files are source assets only; neither is yet instantiated in `world_root.tscn`.
+- These are implementation hooks only, not a completed loadout. Full-game testing remains deferred until the project-wide integration pass.
