@@ -671,6 +671,7 @@ func _build_jungle_wildlife() -> void:
 			animal_root.rotation.y = angle
 			var controller := load("res://scripts/world/jungle_animal_controller.gd") as Script
 			animal_root.set_script(controller)
+			animal_root.set("animal_kind", int(animal_data["kind"]))
 			animal_root.set("movement_speed", _wildlife_speed(int(animal_data["kind"])))
 			animal_root.set("wander_radius", 24.0 if int(animal_data["kind"]) == 4 else 48.0)
 			animal_root.set("vertical_bob", 0.12 if int(animal_data["kind"]) == 5 or int(animal_data["kind"]) == 6 else 0.025)
