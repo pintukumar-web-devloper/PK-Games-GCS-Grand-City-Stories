@@ -71,3 +71,11 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Existing `scripts/world/gcs_police_response.gd` calls `CityVehicleFleet.create_car()`, but a matching `CityVehicleFleet` implementation was not found in the current repository tree inspection.
 - Do not mark either police vehicle as integrated or game-ready until both vehicle scenes exist, the fleet implementation instantiates them by role, and Godot import/runtime checks pass.
 - No Godot editor/runtime test has been run as part of this audit.
+
+
+## Police patrol / wanted response coordinator — 2026-12-24
+
+- Added `scripts/world/gcs_police_patrol_director.gd` (`GCSPolicePatrolDirector`).
+- Defines a city patrol route for the assigned constable vehicle scene, crime-event reporting, a capped wanted level with decay, and staged response thresholds.
+- Stage design: wanted level 1 = one constable patrol car; levels 2–3 = higher constable response stage; levels 4–5 = inspector stage.
+- **Integration is not complete:** the two police vehicle scenes are not yet imported and assigned; route waypoint NodePaths and crime-event connections must be configured in the main world scene. The higher-stage response currently exposes stage changes and assignment warnings; it does not yet spawn additional cars or connect to the existing fleet. No Godot runtime test has been run.
