@@ -24,6 +24,10 @@ Every external or user-created asset must be recorded here before it is integrat
 | R8 source model | `r8.obj` + `r8.mtl` | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source model and fallback material slots present | Original textures are missing; material colours are approximate; import and scale unverified |
 | Free Brutalist automotive scene | `Free+Brutalist+Automotive+3D+Scene+v01.obj` + companion MTL | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source environment scene present with companion MTL | Multi-object scene, not a single drivable car; import and placement unverified |
 
+
+| USS Missouri battleship | `Missouri2.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended as offshore Navy vessel. Deck/runway coordinates, scale, orientation, materials, collision and interior/detention layout must be inspected before positioning gameplay objects. |
+| F-104 Starfighter | `f104starfighterexport.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended to be parked on the upper deck/runway of the Missouri ship. Exact deck mount transform, scale, textures and animation are pending visual import validation. |
+
 ## Required checks for every 3D model
 
 1. Confirm creator/source and permission to use it in the game.
