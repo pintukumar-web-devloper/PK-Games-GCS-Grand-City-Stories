@@ -29,6 +29,7 @@ func build_city() -> void:
 	_build_terrain()
 	_build_road_network()
 	_build_tunnel_network()
+	_build_citywide_road_connections()
 	_build_river_and_bridges()
 	_build_downtown()
 	_build_residential_districts()
@@ -1582,3 +1583,45 @@ func _build_outer_village_hamlets() -> void:
 			for furrow in range(6):
 				_plane("Village_Crop_Furrow",Vector2(0.18,24.0),field_pos+Vector3(-15.0+float(furrow)*6.0,0.025,0),dirt)
 		_tree(center+Vector3(0,0,52.0),1.25)
+
+
+func _build_citywide_road_connections() -> void:
+	# Continuous arterial grid links downtown, outer neighbourhoods, village,
+	# airport, rail hub, harbour, forest access and the perimeter bypass.
+	var arterial := _mat(Color(0.065,0.073,0.080),0.0,0.93)
+	var boulevard := _mat(Color(0.052,0.060,0.067),0.0,0.9)
+	var sidewalk := _mat(Color(0.50,0.51,0.48),0.0,0.88)
+	# North-south arterial roads connect the 24 outer residential sectors.
+	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		_road_strip("Citywide_North_South_Arterial",Vector3(x,-0.045,0.0),3650.0,17.0,false)
+	# East-west arterial roads tie the residential sectors into one continuous grid.
+	for z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
+		_road_strip("Citywide_East_West_Arterial",Vector3(0.0,-0.045,z),3650.0,17.0,true)
+	# Wider boulevard spines link the civic core with the airport and old town.
+	_road_strip("Airport_City_Boulevard",Vector3(-1100.0,-0.035,0.0),2350.0,23.0,false)
+	_road_strip("Railway_Central_Boulevard",Vector3(0.0,-0.035,-900.0),3650.0,21.0,true)
+	_road_strip("Old_Town_Village_Boulevard",Vector3(0.0,-0.035,820.0),3650.0,23.0,true)
+	# Two rural connectors run from the outer town into the four village hamlets.
+	for x in [-1460.0,1460.0]:
+		_road_strip("Village_Hamlet_Connector",Vector3(x,-0.04,650.0),1200.0,12.0,false)
+		_road_strip("Village_Farm_Access_Road",Vector3(x,-0.045,1040.0),620.0,9.0,true)
+	# Harbour access road and a coastal service loop.
+	_road_strip("Angel_Bay_Harbour_Access",Vector3(820.0,-0.035,950.0),760.0,16.0,false)
+	_road_strip("Angel_Bay_Coastal_Service_Road",Vector3(0.0,-0.04,1210.0),1900.0,12.0,true)
+	# Bridge decks and approach ramps align with the river crossings.
+	for bridge_x in [-560.0,-140.0,280.0,560.0]:
+		_road_strip("River_Crossing_Bridge_Road_Deck",Vector3(bridge_x,17.12,700.0),112.0,43.0,false)
+		_road_strip("River_Bridge_South_Approach",Vector3(bridge_x,0.02,610.0),68.0,19.0,false)
+		_road_strip("River_Bridge_North_Approach",Vector3(bridge_x,0.02,790.0),68.0,19.0,false)
+	# Access spurs tie the ring bypass to the arterial grid at all four sides.
+	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		_road_strip("North_Bypass_City_Entry",Vector3(x,-0.02,-1810.0),180.0,15.0,false)
+		_road_strip("South_Bypass_City_Entry",Vector3(x,-0.02,1810.0),180.0,15.0,false)
+	for z in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		_road_strip("West_Bypass_City_Entry",Vector3(-1810.0,-0.02,z),180.0,15.0,true)
+		_road_strip("East_Bypass_City_Entry",Vector3(1810.0,-0.02,z),180.0,15.0,true)
+	# Reflective edge markers and planted medians distinguish major boulevards.
+	for z in [-900.0,820.0]:
+		for x in range(-1750,1751,70):
+			_cylinder("Boulevard_Reflective_Road_Stud",0.12,0.08,0.10,Vector3(float(x),0.06,z),lamp_glow,8)
+		_plane("Boulevard_Landscaped_Median",Vector2(3500.0,1.3),Vector3(0.0,0.035,z),foliage[1])
