@@ -109,7 +109,7 @@ func _sphere(label: String, radius: float, p: Vector3, material: Material, scale
 	node.material_override = material
 	node.position = p
 	node.scale = scale
-	parent.add_child(node)
+	add_child(node)
 	return node
 
 func _build_terrain() -> void:
