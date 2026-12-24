@@ -98,8 +98,6 @@ func _update_animation() -> void:
 		tail.rotation.z = sin(_phase * 1.7) * 0.10
 	for head in _head_parts:
 		head.rotation.x = sin(_phase * 1.3) * 0.035
-	for body in _body_parts:
-		body.position.y += sin(_phase * 2.0) * vertical_bob * 0.02
 	position.y = _base_y + sin(_phase * 2.0) * vertical_bob
 
 func _try_animal_call() -> void:
