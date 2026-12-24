@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_public_places()
 	_build_city_rail_network()
 	_build_royal_ruins_and_stone_homestead()
+	_build_city_and_forest_wildlife()
 
 func _make_materials() -> void:
 	glass = _mat(Color(0.045,0.19,0.27),0.58,0.2)
@@ -252,6 +253,98 @@ func _rail_station(label: String, p: Vector3, size: Vector3, platform_mat: Mater
 	if terminal:
 		_box(label+"_Concourse",Vector3(size.x*0.9,0.3,size.z*0.24),p+Vector3(0,0.75,size.z*0.58),concrete)
 		_box(label+"_Terminal_Sign",Vector3(size.x*0.55,1.2,0.3),p+Vector3(0,size.y+0.5,-size.z*0.34),gold)
+
+func _build_city_and_forest_wildlife() -> void:
+	var fur_brown := _mat(Color(0.38,0.22,0.11),0.0,0.95)
+	var fur_gold := _mat(Color(0.62,0.42,0.18),0.0,0.95)
+	var fur_dark := _mat(Color(0.16,0.13,0.11),0.0,0.95)
+	var fur_light := _mat(Color(0.72,0.65,0.48),0.0,0.95)
+	var elephant_grey := _mat(Color(0.39,0.42,0.42),0.0,0.98)
+	var mane := _mat(Color(0.30,0.16,0.07),0.0,0.98)
+	var feather_blue := _mat(Color(0.05,0.25,0.55),0.0,0.55)
+	var feather_green := _mat(Color(0.05,0.42,0.25),0.0,0.55)
+	var feather_red := _mat(Color(0.65,0.12,0.08),0.0,0.6)
+	var feather_grey := _mat(Color(0.42,0.45,0.48),0.0,0.75)
+	var feather_white := _mat(Color(0.88,0.88,0.82),0.0,0.7)
+	var beak := _mat(Color(0.9,0.55,0.08),0.0,0.7)
+	# Friendly small wildlife around parks, gardens, waterfront and neighbourhoods.
+	_wild_mammal("City_Rabbit",Vector3(520,0.2,-285),0.75,fur_light,fur_light,"rabbit")
+	_wild_mammal("City_Fox",Vector3(570,0.2,-320),0.9,fur_gold,fur_gold,"fox")
+	_wild_mammal("City_Squirrel",Vector3(475,0.2,-315),0.48,fur_brown,fur_brown,"small")
+	_wild_mammal("Park_Deer",Vector3(535,0.2,-270),1.1,fur_gold,fur_light,"deer")
+	_wild_mammal("Park_Hedgehog",Vector3(560,0.2,-275),0.4,fur_dark,fur_light,"small")
+	_wild_mammal("Waterfront_Otter",Vector3(630,0.2,-675),0.65,fur_brown,fur_brown,"small")
+	_wild_mammal("Neighbourhood_Cat",Vector3(360,0.2,-555),0.45,fur_dark,fur_light,"small")
+	_wild_mammal("Neighbourhood_Dog",Vector3(385,0.2,-555),0.65,fur_gold,fur_light,"small")
+	# A spacious forest wildlife reserve with large animals kept apart from city streets.
+	_wild_mammal("Forest_Lion",Vector3(1280,0.2,-680),1.8,fur_gold,mane,"lion")
+	_wild_mammal("Forest_Tiger",Vector3(1335,0.2,-735),1.8,fur_gold,fur_dark,"tiger")
+	_wild_mammal("Forest_Elephant",Vector3(1240,0.2,-790),2.5,elephant_grey,elephant_grey,"elephant")
+	_wild_mammal("Forest_Bear",Vector3(1390,0.2,-650),1.8,fur_dark,fur_dark,"bear")
+	_wild_mammal("Forest_Zebra",Vector3(1370,0.2,-800),1.7,feather_white,fur_dark,"zebra")
+	_wild_mammal("Forest_Giraffe",Vector3(1460,0.2,-735),2.0,fur_gold,fur_dark,"giraffe")
+	_wild_mammal("Forest_Deer",Vector3(1200,0.2,-620),1.1,fur_gold,fur_light,"deer")
+	_wild_mammal("Forest_Monkey",Vector3(1450,0.2,-620),0.8,fur_brown,fur_light,"small")
+	_wild_mammal("Forest_Wild_Boar",Vector3(1300,0.2,-850),1.1,fur_dark,fur_light,"small")
+	# Birds in the city and forest canopy.
+	for i in range(8):
+		var x := 430.0+float(i%4)*34.0
+		var z := -330.0-float(int(i/4))*24.0
+		_bird("Park_Pigeon",Vector3(x,5.0+float(i%3),z),0.7,feather_grey,feather_white,beak)
+	for i in range(6):
+		_bird("Forest_Parrot",Vector3(1190.0+float(i%3)*42.0,8.0+float(i%2)*3.0,-620.0-float(int(i/3))*48.0),0.85,feather_green,feather_red,beak)
+	for i in range(5):
+		_bird("Forest_Peacock",Vector3(1260.0+float(i%3)*40.0,0.2,-900.0-float(int(i/3))*24.0),1.0,feather_blue,feather_green,beak)
+	_bird("City_Sparrow",Vector3(400,4,-300),0.45,fur_brown,fur_light,beak)
+	_bird("City_Crow",Vector3(580,6,-350),0.65,fur_dark,fur_dark,beak)
+	_bird("Lake_Duck",Vector3(510,0.4,-790),0.75,feather_white,feather_grey,beak)
+	_bird("Lake_Swan",Vector3(550,0.4,-800),1.1,feather_white,feather_white,beak)
+	_bird("Forest_Owl",Vector3(1410,9,-700),0.75,fur_brown,fur_light,beak)
+	_bird("Forest_Eagle",Vector3(1350,24,-600),1.25,fur_dark,feather_white,beak)
+
+func _wild_mammal(label: String, p: Vector3, s: float, body_mat: Material, head_mat: Material, kind: String) -> void:
+	var body := _sphere(label+"_Body",0.75*s,p+Vector3(0,0.95*s,0),body_mat)
+	body.scale = Vector3(1.55,0.9,0.85)
+	var head_pos := p+Vector3(0,1.55*s,-0.78*s)
+	if kind == "lion":
+		var mane_node := _sphere(label+"_Mane",0.72*s,head_pos,mane)
+		mane_node.scale = Vector3(1.1,1.05,1.0)
+	var head := _sphere(label+"_Head",0.43*s,head_pos,head_mat)
+	head.scale = Vector3(1.0,0.9,0.9)
+	for x in [-0.42,0.42]:
+		for z in [-0.48,0.48]:
+			_cylinder(label+"_Leg",0.13*s,0.85*s,p+Vector3(x*s,0.43*s,z*s),body_mat)
+	if kind == "elephant":
+		_sphere(label+"_Ear_Left",0.42*s,head_pos+Vector3(-0.42*s,0,0),head_mat)
+		_sphere(label+"_Ear_Right",0.42*s,head_pos+Vector3(0.42*s,0,0),head_mat)
+		_cylinder(label+"_Trunk",0.19*s,1.0*s,head_pos+Vector3(0,-0.55*s,-0.35*s),head_mat)
+		_cylinder(label+"_Tusk_Left",0.07*s,0.48*s,head_pos+Vector3(-0.28*s,-0.2*s,-0.25*s),feather_white)
+		_cylinder(label+"_Tusk_Right",0.07*s,0.48*s,head_pos+Vector3(0.28*s,-0.2*s,-0.25*s),feather_white)
+	elif kind == "giraffe":
+		_cylinder(label+"_Long_Neck",0.22*s,1.45*s,head_pos+Vector3(0,0.55*s,0),body_mat)
+		for i in range(5):
+			_sphere(label+"_Spots",0.12*s,p+Vector3(-0.3*s,0.9*s+float(i)*0.2*s,0.2*s),head_mat)
+	elif kind == "deer":
+		_cylinder(label+"_Antler_Left",0.045*s,0.75*s,head_pos+Vector3(-0.2*s,0.55*s,0),head_mat)
+		_cylinder(label+"_Antler_Right",0.045*s,0.75*s,head_pos+Vector3(0.2*s,0.55*s,0),head_mat)
+	elif kind == "rabbit":
+		_sphere(label+"_Ear_Left",0.16*s,head_pos+Vector3(-0.2*s,0.45*s,0),head_mat)
+		_sphere(label+"_Ear_Right",0.16*s,head_pos+Vector3(0.2*s,0.45*s,0),head_mat)
+	elif kind == "tiger" or kind == "zebra":
+		for i in range(5):
+			var stripe := _box(label+"_Stripe",Vector3(0.12*s,0.9*s,0.95*s),p+Vector3((-0.5+float(i)*0.25)*s,1.0*s,0),head_mat)
+			stripe.rotation.z = 0.25
+	_sphere(label+"_Tail",0.12*s,p+Vector3(0,1.0*s,0.85*s),head_mat)
+
+func _bird(label: String, p: Vector3, s: float, body_mat: Material, wing_mat: Material, beak_mat: Material) -> void:
+	var body := _sphere(label+"_Body",0.38*s,p,body_mat)
+	body.scale = Vector3(1.4,0.9,0.8)
+	_sphere(label+"_Head",0.22*s,p+Vector3(0,0.28*s,-0.28*s),body_mat)
+	var left := _sphere(label+"_Wing_Left",0.27*s,p+Vector3(-0.32*s,0.02*s,0),wing_mat)
+	left.scale = Vector3(1.2,0.25,0.7)
+	var right := _sphere(label+"_Wing_Right",0.27*s,p+Vector3(0.32*s,0.02*s,0),wing_mat)
+	right.scale = Vector3(1.2,0.25,0.7)
+	_cylinder(label+"_Beak",0.07*s,0.22*s,p+Vector3(0,0.25*s,-0.55*s),beak_mat)
 
 func _build_royal_ruins_and_stone_homestead() -> void:
 	# Remote hilltop fort: an abandoned royal-era stone stronghold.
