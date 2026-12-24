@@ -340,7 +340,7 @@ func _build_river_and_bridges() -> void:
 		deck.rotation.y = 0.0
 		for side in [-1.0, 1.0]:
 			for z in range(650, 751, 12):
-				_cylinder("Bridge_Railing_Post", 0.14, 0.14, 2.0, Vector3(x + side * 21.0, 7.0, float(z)), concrete, 8)
+				_cylinder("Bridge_Railing_Post", 0.14, 0.14, 2.0, Vector3(x + side * 15.0, 7.0, float(z)), concrete, 8)
 		for z in range(650, 751, 20):
 			_cylinder("Bridge_Lamp_Pole", 0.10, 0.08, 5.0, Vector3(x, 8.5, float(z)), roof_mat, 10)
 			_sphere("Bridge_Lamp_Glow", 0.28, Vector3(x + 0.6, 11.0, float(z)), lamp_glow)
@@ -1665,10 +1665,10 @@ func _build_citywide_road_connections() -> void:
 	_road_strip("Angel_Bay_Coastal_Service_Road",Vector3(0.0,-0.04,1210.0),1900.0,12.0,true)
 	# Bridge decks and approach ramps align with the river crossings.
 	for bridge_x in [-560.0,-140.0,280.0,560.0]:
-		_road_strip("River_Crossing_Bridge_Road_Deck",Vector3(bridge_x,6.12,700.0),112.0,43.0,false)
+		_road_strip("River_Crossing_Bridge_Road_Deck",Vector3(bridge_x,6.12,700.0),112.0,19.0,false)
 		_build_road_ramp("River_Bridge_South_Ramp",bridge_x,584.0,0.02,644.0,6.12)
 		_build_road_ramp("River_Bridge_North_Ramp",bridge_x,756.0,6.12,816.0,0.02)
-		_add_road_box_collision("River_Bridge_Deck_Collision",Vector3(bridge_x,6.0,700.0),Vector3(43.0,0.55,112.0))
+		_add_road_box_collision("River_Bridge_Deck_Collision",Vector3(bridge_x,6.0,700.0),Vector3(19.0,0.55,112.0))
 	# Access spurs tie the ring bypass to the arterial grid at all four sides.
 	for x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
 		_road_strip("North_Bypass_City_Entry",Vector3(x,-0.02,-1810.0),180.0,15.0,false)
