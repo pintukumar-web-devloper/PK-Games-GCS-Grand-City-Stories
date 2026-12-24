@@ -214,17 +214,14 @@ func _process_model_citizens(delta: float) -> void:
 func _spawn_tourists() -> void:
 	# Twenty-eight lightweight tourist characters are distributed across scenic
 	# groups: coastal beach, riverbanks, waterfall viewpoint, lake shore, hills and waterfront.
+	# Goa-inspired Angel Bay beach and Marine Drive promenade.
 	var anchors := [
-		Vector3(490, 0.12, -650),
-		Vector3(322, 0.12, -390),
-		Vector3(398, 0.12, 160),
-		Vector3(20, 0.12, 116),
-		Vector3(-315, 0.12, 48),
-		Vector3(-760, 0.12, 650),
-		Vector3(970, 0.12, 270),
-		Vector3(500, 0.12, -535),
-		Vector3(640, 0.12, -700),
-		Vector3(760, 0.12, -460)
+		Vector3(-820, 0.12, 930), Vector3(-640, 0.12, 985),
+		Vector3(-450, 0.12, 1000), Vector3(-260, 0.12, 985),
+		Vector3(-70, 0.12, 1000), Vector3(120, 0.12, 985),
+		Vector3(310, 0.12, 1000), Vector3(500, 0.12, 985),
+		Vector3(690, 0.12, 1000), Vector3(830, 0.12, 930),
+		Vector3(-720, 0.12, 915), Vector3(720, 0.12, 915)
 	]
 	for i in range(tourist_count):
 		var anchor: Vector3 = anchors[i % anchors.size()]
@@ -246,11 +243,20 @@ func _spawn_tourists() -> void:
 		var rig := Node3D.new()
 		rig.name = "Tourist_Rig"
 		root.add_child(rig)
+		var is_woman := i % 2 == 1
+		var outfit_accent: StandardMaterial3D = _shirt_materials[(i + 4) % _shirt_materials.size()]
 		_box_part(rig, "Tourist_Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
 		_sphere_part(rig, "Tourist_Head", 0.19, Vector3(0,1.72,0), skin)
-		_box_part(rig, "Tourist_Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
-		# Bright backpack and a small camera distinguish visitors from commuters.
-		_box_part(rig, "Tourist_Backpack", Vector3(0.30,0.42,0.16), Vector3(0,1.28,0.19), _shirt_materials[(i + 4) % _shirt_materials.size()])
+		if is_woman:
+			# Casual summer dress / long beach tunic variants.
+			_box_part(rig, "Tourist_Long_Summer_Tunic", Vector3(0.48,0.48,0.27), Vector3(0,0.78,0), outfit_accent)
+			_box_part(rig, "Tourist_Long_Hair", Vector3(0.35,0.42,0.22), Vector3(0,1.57,0.10), _hair_material)
+		else:
+			# Warm-weather shirt and knee-length shorts.
+			_box_part(rig, "Tourist_Shorts", Vector3(0.40,0.32,0.24), Vector3(0,0.62,0), pants)
+			_box_part(rig, "Tourist_Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
+		if i % 4 == 0:
+			_box_part(rig, "Tourist_Backpack", Vector3(0.30,0.42,0.16), Vector3(0,1.28,0.19), outfit_accent)
 		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		var right_leg := _limb(rig, "Right_Leg", Vector3(0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		_box_part(left_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
