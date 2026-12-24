@@ -33,6 +33,9 @@ const CAR_NAMES := [
 	"Performance SUV","Electric Coupe","Electric Pickup","Vintage Muscle","Modern Muscle",
 	"Compact Taxi","Premium Taxi","Police Interceptor","Rescue Utility","Concept GT"
 ]
+const AMBIENT_CAR_MODELS := ["res://Mercedes_Benz_GLS_580.glb", "res://gt-race-car.glb", "res://supercar.glb"]
+const AMBIENT_BIKE_MODELS := ["res://race-sport-bike.glb"]
+
 const BIKE_NAMES := [
 	"Commuter 100","Commuter 125","Street 150","Street 200","Sport 250",
 	"Sport 300","Naked 400","Naked 650","Superbike 1000","Touring Bike",
@@ -160,7 +163,7 @@ func _spawn_traffic() -> void:
 		[Vector3(280.0,0.0,550.0),Vector3(280.0,0.0,584.0),Vector3(280.0,6.12,644.0),Vector3(280.0,6.12,756.0),Vector3(280.0,0.0,816.0),Vector3(280.0,0.0,820.0),Vector3(550.0,0.0,820.0),Vector3(550.0,0.0,550.0)]
 	]
 	for i in range(traffic_cars):
-		var car := _make_car(i * 4 + 3)
+		var car := _make_traffic_car(i)
 		car.name = "AI_Traffic_Car_%02d" % i
 		add_child(car)
 		var path: Array = loops[i % loops.size()]
@@ -178,7 +181,7 @@ func _spawn_bike_traffic() -> void:
 		[Vector3(-557.0,0.0,550.0),Vector3(-557.0,0.0,584.0),Vector3(-557.0,6.12,644.0),Vector3(-557.0,6.12,756.0),Vector3(-557.0,0.0,816.0),Vector3(-557.0,0.0,820.0),Vector3(-1097.0,0.0,820.0),Vector3(-1097.0,0.0,550.0)]
 	]
 	for i in range(traffic_bikes):
-		var bike := _make_bike(i * 3 + 1)
+		var bike := _make_traffic_bike(i)
 		bike.name = "AI_Traffic_Bike_%02d" % i
 		add_child(bike)
 		var path: Array = loops[i % loops.size()]
@@ -187,6 +190,36 @@ func _spawn_bike_traffic() -> void:
 			total += (path[(segment+1)%path.size()] as Vector3).distance_to(path[segment])
 		var distance := fposmod(float(i) * total / float(traffic_bikes), total)
 		_traffic.append({"node":bike,"path":path,"distance":distance,"length":total,"speed_scale":0.88+float(i%5)*0.08,"wheels":bike.get_meta("wheels")})
+
+
+func _make_traffic_car(index: int) -> Node3D:
+	# Use the uploaded detailed vehicle assets for a rotating sample of ambient traffic.
+	# The procedural catalogue remains the fallback and continues powering the garage UI.
+	if index % 3 == 0:
+		var model_path: String = AMBIENT_CAR_MODELS[(index / 3) % AMBIENT_CAR_MODELS.size()]
+		var packed := load(model_path) as PackedScene
+		if packed != null:
+			var root := Node3D.new()
+			var model := packed.instantiate() as Node3D
+			model.name = "Imported_Traffic_Vehicle"
+			model.scale = Vector3.ONE * 0.82
+			root.add_child(model)
+			root.set_meta("wheels", [])
+			return root
+	return _make_car(index * 4 + 3)
+
+func _make_traffic_bike(index: int) -> Node3D:
+	if index % 3 == 0:
+		var packed := load(AMBIENT_BIKE_MODELS[0]) as PackedScene
+		if packed != null:
+			var root := Node3D.new()
+			var model := packed.instantiate() as Node3D
+			model.name = "Imported_Traffic_Motorcycle"
+			model.scale = Vector3.ONE * 0.78
+			root.add_child(model)
+			root.set_meta("wheels", [])
+			return root
+	return _make_bike(index * 3 + 1)
 
 func _spawn_parked_cars() -> void:
 	for i in range(parked_cars):
