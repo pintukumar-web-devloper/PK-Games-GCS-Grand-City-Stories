@@ -2,7 +2,7 @@ extends Node3D
 ## Ambient pedestrian crowd for Angel Valley. NPCs stay on sidewalk corridors.
 ## Visual-only crowd: no collision bodies, so they do not obstruct the hero or traffic.
 
-@export_range(8, 60, 1) var pedestrian_count := 60
+@export_range(8, 96, 1) var pedestrian_count := 88
 @export_range(0, 48, 1) var tourist_count := 28
 @export var walking_speed := 1.25
 
