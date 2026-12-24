@@ -37,6 +37,7 @@ func build_city() -> void:
 	_build_dense_forest_belts()
 	_build_cinematic_jungle_biome()
 	_build_jungle_wildlife()
+	_build_procedural_jungle_wildlife()
 	_build_mountain_range()
 	_build_royal_ruin_castle()
 	_build_street_furniture()
@@ -51,6 +52,8 @@ func build_city() -> void:
 	_build_mega_city_districts()
 	_build_skyline_helipads_and_bypass()
 	_build_named_city_malls()
+	_build_city_utility_and_public_details()
+	_build_outer_village_hamlets()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -635,7 +638,7 @@ func _build_cinematic_jungle_biome() -> void:
 		_build_rock_peak("Jungle_Falls_Monolithic_Cliff_%02d" % i, Vector3(x, 0, z), 48.0 + float(i % 3) * 12.0, 125.0 + float(i % 5) * 22.0, deep_rock)
 
 
-func _build_jungle_wildlife() -> void:
+func _build_procedural_jungle_wildlife() -> void:
 	# Procedural Amazon-region wildlife. All animals are built from low-poly meshes,
 	# so no external animal archive or imported model is required.
 	var habitats := [
@@ -1371,7 +1374,11 @@ func _build_named_city_malls() -> void:
 		{"name":"Marina Bay Mall","p":Vector3(0,0,760),"w":116.0,"d":80.0},
 		{"name":"Old Town City Centre","p":Vector3(1080,0,760),"w":102.0,"d":72.0},
 		{"name":"Emerald Square Mall","p":Vector3(-760,0,0),"w":98.0,"d":70.0},
-		{"name":"Central Metro Mall","p":Vector3(760,0,0),"w":110.0,"d":74.0}
+		{"name":"Central Metro Mall","p":Vector3(760,0,0),"w":110.0,"d":74.0},
+		{"name":"Horizon Business Mall","p":Vector3(-1480,0,-420),"w":108.0,"d":74.0},
+		{"name":"Angel Bay Lifestyle Centre","p":Vector3(1480,0,-420),"w":112.0,"d":76.0},
+		{"name":"Greenfield Mega Mall","p":Vector3(-1480,0,420),"w":106.0,"d":72.0},
+		{"name":"Imperial Avenue Mall","p":Vector3(1480,0,420),"w":114.0,"d":78.0}
 	]
 	var mall_glass := _mat(Color(0.035,0.20,0.27),0.52,0.16)
 	var mall_stone := _mat(Color(0.62,0.61,0.56),0.08,0.72)
@@ -1471,3 +1478,104 @@ func _build_jungle_wildlife() -> void:
 				add_child(root)
 			animal_index += 1
 
+
+
+func _build_city_utility_and_public_details() -> void:
+	# City-scale visual finishing: power distribution, signals, bus shelters,
+	# planted medians, road signs and pedestrian furniture.
+	var pole_mat := _mat(Color(0.20,0.22,0.22),0.42,0.58)
+	var wire_mat := _mat(Color(0.075,0.082,0.085),0.18,0.72)
+	var signal_red := _mat(Color(0.62,0.035,0.025),0.0,0.35)
+	var signal_amber := _mat(Color(0.85,0.38,0.025),0.0,0.35)
+	var signal_green := _mat(Color(0.025,0.48,0.12),0.0,0.35)
+	var sign_blue := _mat(Color(0.035,0.16,0.28),0.12,0.48)
+	var bench_wood := _mat(Color(0.31,0.18,0.095),0.0,0.84)
+	# Power poles follow selected avenues; cross arms and insulators create a
+	# readable utility silhouette without expensive individual light sources.
+	for road_z in [-560.0,-420.0,-280.0,-140.0,0.0,140.0,280.0,420.0,560.0]:
+		for x in range(-980,981,140):
+			_cylinder("City_Electric_Utility_Pole",0.20,0.13,10.5,Vector3(float(x),5.25,road_z+13.0),pole_mat,9)
+			_cylinder("Utility_Cross_Arm",0.12,0.12,3.4,Vector3(float(x),9.1,road_z+13.0),pole_mat,8).rotation.z = PI*0.5
+			for side in [-1.0,0.0,1.0]:
+				_cylinder("Utility_Insulator",0.10,0.08,0.55,Vector3(float(x)+side*1.25,9.45,road_z+13.0),concrete,7)
+	# Traffic signals at key central junctions, with three distinct signal lenses.
+	for x in [-420.0,-140.0,140.0,420.0]:
+		for z in [-420.0,-140.0,140.0,420.0]:
+			for corner in [-1.0,1.0]:
+				var sx := x+corner*8.0
+				var sz := z-8.0
+				_cylinder("Traffic_Signal_Pole",0.13,0.10,5.8,Vector3(sx,2.9,sz),pole_mat,8)
+				_architectural_shell("Traffic_Signal_Housing",Vector3(sx,4.9,sz),0.72,0.48,1.8,roof_mat)
+				_sphere("Traffic_Light_Red_Lens",0.16,Vector3(sx,5.52,sz-0.27),signal_red,Vector3(1.0,1.0,0.45))
+				_sphere("Traffic_Light_Amber_Lens",0.16,Vector3(sx,5.02,sz-0.27),signal_amber,Vector3(1.0,1.0,0.45))
+				_sphere("Traffic_Light_Green_Lens",0.16,Vector3(sx,4.52,sz-0.27),signal_green,Vector3(1.0,1.0,0.45))
+	# Bus shelters and street-name boards make the main avenues feel inhabited.
+	for i in range(12):
+		var x := -770.0+float(i)*140.0
+		var z := 600.0 if i%2==0 else -600.0
+		_architectural_shell("Angel_Valley_Bus_Shelter_Base_%02d" % i,Vector3(x,0.0,z),8.0,3.0,2.7,concrete)
+		_plane("Bus_Shelter_Glass_Side",Vector2(2.5,2.3),Vector3(x-3.8,1.45,z),glass)
+		_plane("Bus_Shelter_Roof",Vector2(9.0,4.0),Vector3(x,2.95,z),roof_mat)
+		_architectural_shell("Bus_Stop_Name_Board",Vector3(x+5.0,2.2,z),0.35,0.3,2.4,sign_blue)
+	# Extra benches and planters along the civic and riverfront promenades.
+	for i in range(24):
+		var x := -520.0+float(i)*45.0
+		var z := 735.0 if i%2==0 else 665.0
+		_cylinder("Riverfront_Bench_Seat",0.11,0.11,2.8,Vector3(x,0.62,z),bench_wood,9)
+		_cylinder("Riverfront_Bench_Back",0.09,0.09,2.8,Vector3(x,1.18,z+0.25),bench_wood,9)
+		_cylinder("Riverfront_Planter",0.8,0.72,0.75,Vector3(x+12.0,0.38,z),concrete,12)
+		_tree(Vector3(x+12.0,0.75,z),0.48)
+	# Decorative avenue medians with palms and low planting.
+	for z in [-560.0,560.0]:
+		_plane("Landscaped_Avenue_Median",Vector2(980.0,2.2),Vector3(0,0.04,z),foliage[1])
+		for x in range(-450,451,90):
+			_tree(Vector3(float(x),0.08,z),0.58)
+	# Roadside reflective direction boards.
+	for i in range(16):
+		var x := -840.0+float(i)*112.0
+		var z := -585.0 if i%2==0 else 585.0
+		_cylinder("Road_Sign_Post",0.10,0.08,3.4,Vector3(x,1.7,z),pole_mat,8)
+		_architectural_shell("Road_Direction_Sign",Vector3(x,3.15,z),2.8,0.22,0.85,sign_blue)
+
+
+func _build_outer_village_hamlets() -> void:
+	# Four rural hamlets extend the village beyond the original southern roadside row.
+	# Each cluster has 18 varied homes, a dirt lane, wells, crop plots and shade trees.
+	var mud_wall := _mat(Color(0.56,0.39,0.25),0.0,0.98)
+	var lime_wall := _mat(Color(0.72,0.64,0.45),0.0,0.96)
+	var thatch := _mat(Color(0.34,0.23,0.12),0.0,1.0)
+	var dirt := _mat(Color(0.31,0.24,0.15),0.0,1.0)
+	var field := _mat(Color(0.22,0.34,0.12),0.0,1.0)
+	var hamlets := [
+		Vector3(-1460.0,0.0,520.0),
+		Vector3(1460.0,0.0,520.0),
+		Vector3(-1460.0,0.0,930.0),
+		Vector3(1460.0,0.0,930.0)
+	]
+	var home_index := 0
+	for hamlet_index in range(hamlets.size()):
+		var center: Vector3 = hamlets[hamlet_index]
+		_plane("Village_Hamlet_Main_Dirt_Lane",Vector2(210.0,7.0),center+Vector3(0,-0.045,0),dirt)
+		for row in range(3):
+			for col in range(6):
+				var side := -1.0 if row%2==0 else 1.0
+				var px := center.x-82.0+float(col)*32.0
+				var pz := center.z+side*(13.0+float(row)*12.0)
+				var wall: Material = mud_wall if (home_index+hamlet_index)%2==0 else lime_wall
+				var width := 10.5+float(home_index%3)*1.1
+				var depth := 9.5+float((home_index+1)%3)*0.9
+				_architectural_shell("Village_Hamlet_Home_%03d_Mud_Plaster" % home_index,Vector3(px,0,pz),width,depth,4.2,wall)
+				_quad_mesh("Village_Hamlet_Home_%03d_Thatch_Roof" % home_index,Vector3(px-width*0.58,4.1,pz-depth*0.58),Vector3(px+width*0.58,4.1,pz-depth*0.58),Vector3(px+width*0.05,6.8,pz),Vector3(px-width*0.05,6.8,pz),thatch)
+				_quad_mesh("Village_Hamlet_Home_%03d_Back_Roof" % home_index,Vector3(px+width*0.58,4.1,pz+depth*0.58),Vector3(px-width*0.58,4.1,pz+depth*0.58),Vector3(px-width*0.05,6.8,pz),Vector3(px+width*0.05,6.8,pz),thatch)
+				_quad_mesh("Village_Hamlet_Home_%03d_Door" % home_index,Vector3(px-0.55,0,pz-depth*0.5-0.05),Vector3(px+0.55,0,pz-depth*0.5-0.05),Vector3(px+0.55,2.1,pz-depth*0.5-0.05),Vector3(px-0.55,2.1,pz-depth*0.5-0.05),roof_mat)
+				_facade_window("Village_Hamlet_Home_%03d_Window" % home_index,Vector3(px+2.5,2.6,pz-depth*0.5-0.06),Vector3.RIGHT,Vector3.UP,1.2,1.0,glass)
+				home_index += 1
+		# Community well, crop plots and a shared shade tree.
+		_cylinder("Village_Common_Well_Stone_Rim",1.8,1.55,1.2,center+Vector3(0,0.6,42.0),concrete,14)
+		_cylinder("Village_Common_Well_Water",1.25,1.25,0.12,center+Vector3(0,1.22,42.0),water,14)
+		for plot in range(4):
+			var field_pos := center+Vector3(-76.0+float(plot)*48.0,-0.08,66.0)
+			_plane("Village_Crop_Field_Plot",Vector2(38.0,28.0),field_pos,field)
+			for furrow in range(6):
+				_plane("Village_Crop_Furrow",Vector2(0.18,24.0),field_pos+Vector3(-15.0+float(furrow)*6.0,0.025,0),dirt)
+		_tree(center+Vector3(0,0,52.0),1.25)
