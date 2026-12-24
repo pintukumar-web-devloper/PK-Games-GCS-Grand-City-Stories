@@ -689,6 +689,20 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 				var offset := (float(bay)-1.0) * (width*0.27 if side < 2 else depth*0.27)
 				var window_center := center + right*offset
 				_facade_window(label+"_Floor_%02d_Side_%d_Bay_%d" % [floor,side,bay],window_center,right,Vector3.UP,2.0,2.45,glass)
+	# Fine horizontal spandrel bands make each floor read as a layered facade.
+	var spandrel_mat := _mat(Color(0.36,0.41,0.43),0.48,0.38)
+	for floor_band in range(1, floors):
+		var band_y := p.y + podium_height + float(floor_band) * 3.6
+		for side_sign in [-1.0, 1.0]:
+			var front_z := p.z + side_sign * (depth * 0.5 + 0.075)
+			_quad_mesh(label+"_Front_Floor_Spandrel",Vector3(p.x-width*0.5,band_y-0.07,front_z),Vector3(p.x+width*0.5,band_y-0.07,front_z),Vector3(p.x+width*0.5,band_y+0.07,front_z),Vector3(p.x-width*0.5,band_y+0.07,front_z),spandrel_mat)
+			var side_x := p.x + side_sign * (width * 0.5 + 0.075)
+			_quad_mesh(label+"_Side_Floor_Spandrel",Vector3(side_x,band_y-0.07,p.z-depth*0.5),Vector3(side_x,band_y-0.07,p.z+depth*0.5),Vector3(side_x,band_y+0.07,p.z+depth*0.5),Vector3(side_x,band_y+0.07,p.z-depth*0.5),spandrel_mat)
+	# Slim corner piers add depth to the tower's four vertical edges.
+	var corner_mat := _mat(Color(0.48,0.52,0.52),0.38,0.42)
+	for sx in [-1.0,1.0]:
+		for sz in [-1.0,1.0]:
+			_architectural_shell(label+"_Facade_Corner_Pier",p+Vector3(sx*(width*0.5-0.32),podium_height+height*0.5,sz*(depth*0.5+0.10)),0.48,0.30,height,corner_mat)
 	# Recessed crown, mechanical penthouse and a roof parapet.
 	_architectural_shell(label+"_Crown_Setback",p+Vector3(0,podium_height+height,0),width*0.76,depth*0.76,3.0,roof_mat)
 	_architectural_shell(label+"_Mechanical_Penthouse",p+Vector3(0,podium_height+height+3.0,0),width*0.38,depth*0.38,4.5,concrete)
