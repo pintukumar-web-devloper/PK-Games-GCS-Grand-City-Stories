@@ -37,6 +37,7 @@ func build_city() -> void:
 	_build_dense_forest_belts()
 	_build_cinematic_jungle_biome()
 	_build_jungle_wildlife()
+	_build_jungle_wildlife()
 	_build_mountain_range()
 	_build_royal_ruin_castle()
 	_build_street_furniture()
@@ -1300,3 +1301,66 @@ func _build_named_city_malls() -> void:
 		sign.modulate = Color(1.0,0.88,0.62)
 		sign.pixel_size = 0.012
 		add_child(sign)
+
+func _build_jungle_wildlife() -> void:
+	# Load the GLB wildlife models already packaged in wildlife.zip.
+	# Models are instanced from memory; the source archive stays intact in the project.
+	var archive := ZIPReader.new()
+	var open_error := archive.open("res://wildlife.zip")
+	if open_error != OK:
+		push_warning("GCS wildlife archive could not be opened: %s" % open_error)
+		return
+	var habitats := [
+		{"name":"Emerald_Rainforest_Clearings","center":Vector3(-1380.0,0.0,520.0)},
+		{"name":"Misty_River_Jungle","center":Vector3(1380.0,0.0,520.0)},
+		{"name":"Deep_Canopy_Sanctuary","center":Vector3(-1380.0,0.0,-520.0)},
+		{"name":"Waterfall_Wildlife_Basin","center":Vector3(1380.0,0.0,-520.0)}
+	]
+	var species := [
+		{"file":"elephant.glb","count":2,"scale":1.0},
+		{"file":"hippo.glb","count":2,"scale":0.9},
+		{"file":"lion.glb","count":2,"scale":0.85},
+		{"file":"rhino.glb","count":2,"scale":0.9},
+		{"file":"giraffe.glb","count":1,"scale":0.85},
+		{"file":"zebra.glb","count":2,"scale":0.85},
+		{"file":"fox.glb","count":2,"scale":0.7}
+	]
+	var loaded_scenes: Dictionary = {}
+	for animal in species:
+		var file_path := "wildlife/" + str(animal["file"])
+		var bytes: PackedByteArray = archive.read_file(file_path)
+		if bytes.is_empty():
+			push_warning("Missing wildlife model in archive: " + file_path)
+			continue
+		var gltf := GLTFDocument.new()
+		var state := GLTFState.new()
+		var parse_error := gltf.append_from_buffer(bytes, "res://wildlife/", state)
+		if parse_error != OK:
+			push_warning("Could not import wildlife model: " + file_path)
+			continue
+		var animal_scene := gltf.generate_scene(state)
+		if animal_scene != null:
+			loaded_scenes[str(animal["file"])] = animal_scene
+	archive.close()
+	var animal_index := 0
+	for animal in species:
+		var key := str(animal["file"])
+		if not loaded_scenes.has(key):
+			continue
+		var habitat: Dictionary = habitats[animal_index % habitats.size()]
+		var center: Vector3 = habitat["center"]
+		for instance_index in range(int(animal["count"])):
+			var angle := float(animal_index * 2 + instance_index) * 2.399963
+			var radius := 22.0 + float((animal_index * 13 + instance_index * 7) % 34)
+			var position := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+			var root := Node3D.new()
+			root.name = str(habitat["name"]) + "_" + key.get_basename() + "_%02d" % instance_index
+			root.position = position
+			root.rotation.y = angle
+			root.scale = Vector3.ONE * float(animal["scale"])
+			var model: Node3D = loaded_scenes[key].duplicate() as Node3D
+			if model != null:
+				root.add_child(model)
+				add_child(root)
+			animal_index += 1
+
