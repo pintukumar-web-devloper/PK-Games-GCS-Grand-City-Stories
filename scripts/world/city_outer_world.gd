@@ -16,6 +16,7 @@ var _roof: Array[StandardMaterial3D] = []
 var _glass: StandardMaterial3D
 var _rock: StandardMaterial3D
 var _water: StandardMaterial3D
+var _sand: StandardMaterial3D
 var _trunk: StandardMaterial3D
 var _leaf: Array[StandardMaterial3D] = []
 
@@ -40,6 +41,7 @@ func build_outer_world() -> void:
 	_build_forest()
 	_build_lake_and_hills()
 	_build_super_region_expansion()
+	_build_coastal_beach()
 	_build_second_city_and_bridges()
 
 func _make_materials() -> void:
@@ -57,7 +59,8 @@ func _make_materials() -> void:
 	_water.roughness = 0.14
 	_water.metallic = 0.12
 	_water.emission_enabled = true
-	_water.emission = Color(0.01, 0.07, 0.11)
+ 	_water.emission = Color(0.01, 0.07, 0.11)
+	_sand = _mat(Color(0.76, 0.66, 0.45), 0.0, 0.98)
 	_trunk = _mat(Color(0.25, 0.14, 0.075), 0.0, 1.0)
 	_wall.clear()
 	for c in [Color(0.72,0.65,0.52), Color(0.60,0.66,0.64), Color(0.78,0.72,0.61), Color(0.54,0.59,0.57)]:
@@ -617,3 +620,32 @@ func _build_second_city_and_bridges() -> void:
 		var tx := 800.0 + float((i * 37) % 340)
 		var tz := 250.0 + float((i * 19) % 42)
 		_tree(Vector3(tx,0,tz), 1.0 + float(i % 4) * 0.16)
+
+
+func _build_coastal_beach() -> void:
+	# A small sandy visitor beach on the west shore of Angel Bay.
+	_box("Angel_Bay_Sandy_Beach", Vector3(100.0,0.18,220.0), Vector3(488.0,0.02,-650.0), _sand)
+	for i in range(4):
+		var z := -725.0 + float(i) * 48.0
+		var umbrella_pole := CylinderMesh.new()
+		umbrella_pole.top_radius = 0.055
+		umbrella_pole.bottom_radius = 0.075
+		umbrella_pole.height = 2.25
+		var pole_node := MeshInstance3D.new()
+		pole_node.name = "Beach_Umbrella_Pole_%02d" % i
+		pole_node.mesh = umbrella_pole
+		pole_node.material_override = _roof[i % _roof.size()]
+		pole_node.position = Vector3(488.0 + float(i % 2) * 28.0, 1.15, z)
+		add_child(pole_node)
+		var canopy := SphereMesh.new()
+		canopy.radius = 1.75
+		canopy.height = 0.7
+		var canopy_node := MeshInstance3D.new()
+		canopy_node.name = "Beach_Umbrella_Canopy_%02d" % i
+		canopy_node.mesh = canopy
+		canopy_node.scale = Vector3(1.0,0.42,1.0)
+		canopy_node.material_override = _wall[i % _wall.size()]
+		canopy_node.position = pole_node.position + Vector3(0,1.25,0)
+		add_child(canopy_node)
+		_box("Beach_Sun_Lounger_%02d" % i, Vector3(2.0,0.18,0.72), pole_node.position + Vector3(2.0,-0.9,0.0), _roof[(i+1) % _roof.size()])
+		_box("Beach_Lounger_Back_%02d" % i, Vector3(0.18,0.78,0.72), pole_node.position + Vector3(2.9,-0.55,0.0), _roof[(i+1) % _roof.size()])
