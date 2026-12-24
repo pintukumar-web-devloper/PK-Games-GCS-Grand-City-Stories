@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_map.tscn" id="15_map"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_signature_district.tscn" id="16_signature"]
 [ext_resource type="PackedScene" path="res://scenes/world/gcs_police_response.tscn" id="17_police_response"]
+[ext_resource type="Script" path="res://scripts/world/gcs_navy_interception_director.gd" id="18_navy_director"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -96,3 +97,6 @@ position = Vector3(0, 0, 0)
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.15, 5.8)
+
+[node name="GCSNavyInterceptionDirector" type="Node" parent="."]
+script = ExtResource("18_navy_director")
