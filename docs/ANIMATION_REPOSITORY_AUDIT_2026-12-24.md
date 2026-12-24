@@ -1,39 +1,66 @@
-# GCS Animation Repository Audit — 2026-12-24
+# GCS Animation Inventory — 2026-12-24
 
-## Verified repository cleanup
+## Binary structure checks performed
 
-- Removed `race-sport-bike (1).glb`.
-- The removed file had the exact same Git blob SHA as `race-sport-bike.glb` (`e507a0870d5dc6e4f21c8dfa7183bfcdd86b9da7`), so this was a byte-identical duplicate, not merely a similar-looking model.
-- Kept `race-sport-bike.glb`.
-- Confirmed on the updated `main` tree that the duplicate path is gone.
+The repository's GLB files were fetched as base64 and their GLB headers and JSON chunks were parsed. The KinemIQ ZIP central directory was also read successfully.
 
-## Animation-related files currently present
+| File | Result | Animation clips |
+|---|---|---:|
+| assets/animations/hero/Hero_Idle.glb | Valid GLB v2; 67 animation channels | 1 |
+| assets/animations/hero/Hero_Walk.glb | Valid GLB v2; 67 animation channels | 1 |
+| assets/animations/hero/Hero_Run.glb | Valid GLB v2; 67 animation channels | 1 |
+| assets/animations/hero/Hero_Punch.glb | Valid GLB v2; 67 animation channels | 1 |
+| mesh2motion-mannequin-animated.glb | Valid GLB v2; 23 clips, 23 channels each | 23 |
+| KinemIQ_Free_Animations_CC0_FBX.zip | ZIP central directory readable; 37 entries | 35 FBX files + mannequin + README |
 
-- `assets/animations/hero/Hero_Idle.glb`
-- `assets/animations/hero/Hero_Walk.glb`
-- `assets/animations/hero/Hero_Run.glb`
-- `assets/animations/hero/Hero_Punch.glb` (existing legacy file; not modified)
-- `mesh2motion-mannequin-animated.glb`
-- `KinemIQ_Free_Animations_CC0_FBX.zip`
-- `Motifect_combat_complete_v1_0.zip` (archive not inspected or integrated)
-- `race-sport-bike.glb` (vehicle model, not confirmed as an animation asset)
+## Exact clip names in mesh2motion-mannequin-animated.glb
 
-## Important verification limitation
+- Idle Shield Break
+- Death D
+- Hit Chest
+- Driving
+- Hit Knockback
+- Idle Talking
+- Lay To Idle
+- Melee Hook
+- Pistol Reload
+- Pistol Idle
+- Pistol Shoot
+- Roll
+- Punch Cross
+- Swim Forward
+- Swim Idle
+- Death C
+- Land Three Point
+- Power Up
+- Run Jump
+- Turn Right 180
+- Turn Left 180
+- Turn Right 90
+- Turn Left 90
 
-The GitHub repository listing exposes archive names, sizes and blob hashes, but the available repository-file reader does not decode binary ZIP/GLB/FBX payloads for clip-level inspection. Therefore this audit does **not** claim that every clip inside the ZIP archives has been inspected, that their internal duplicates have been removed, or that every GLB has valid animation tracks.
+For general GCS integration, the new reusable importer allow-lists non-weapon, non-combat utility clips: Driving, Idle Talking, Swim Forward, Swim Idle, Run Jump, Land Three Point, Lay To Idle, and four turn clips. Other clips remain in their original source file and are not wired into gameplay.
 
-No archive was deleted. No animation pack was unpacked or integrated based only on its filename.
+## KinemIQ ZIP inventory
 
-## Current integration status
+The archive contains 35 FBX animation files:
+- Action_dance, Action_interact, Action_pick_up_from_a_table, Action_sit_down, Action_stand_up_from_sitting
+- Block_with_the_sword, Death_fall_backwards, Dodge_roll, Hit_knockback, Hit_to_the_chest, Hit_to_the_head
+- Idle_arms_folded_waiting, Idle_crouching, Idle_relaxed, Idle_sitting, Idle_talking, Idle_with_a_sword, Idle_zombie
+- Jump_in_the_air, Jump_landing, Jump_take_off, Move_climb_up_1_m, Move_get_up_from_the_ground
+- Punch_cross_right_2, Punch_hook_right_2, Punch_jab_left_2, Run_jog_forwards, Run_sprint
+- Strike_zombie_scratch, Sword_slash, Walk_carrying, Walk_crouched_forwards, Walk_formal, Walk_forwards, Walk_zombie_forwards
 
-- The player controller currently imports the three dedicated hero clips (Idle, Walk and Run) and retargets supported 3D bone tracks to the hero skeleton.
-- The vehicle fleet script creates procedural display and traffic vehicles; it does not yet implement a player vehicle mount/drive/dismount animation system.
-- Cinematic-quality character animation requires compatible rigged animation data and verified skeleton mapping. Node-transform code alone cannot create convincing full-body motion on an arbitrary character rig.
+The archive's directory structure is readable, but this check did not decompress and import each FBX in Godot. Therefore individual FBX payload integrity and rig compatibility are not yet certified.
 
-## Next validation needed
+## Cleanup decision
 
-1. Inspect the ZIP and GLB contents, enumerate each animation clip and compare actual clip data.
-2. Verify rig compatibility against the GCS hero/NPC skeletons.
-3. Keep one verified copy of each genuinely duplicate clip; preserve unique clips even if their filenames differ.
-4. Integrate suitable non-combat everyday, locomotion and vehicle clips, then test in Godot and on Android.
-5. Mark cinematic quality only after visual playback review.
+No new file was deleted in this pass:
+- All five checked GLBs have valid GLB v2 headers and parseable JSON animation metadata.
+- The KinemIQ ZIP has a readable ZIP central directory and 37 listed entries.
+- No new byte-identical duplicate was proven in this pass.
+- Existing previously removed duplicate `race-sport-bike (1).glb` remains removed; its bytes matched `race-sport-bike.glb`.
+
+## Integration note
+
+The new `scripts/animation/gcs_animation_director.gd` is a reusable allow-list importer. It maps animation bone tracks to the target skeleton by exact or case-insensitive bone name. It must be attached/configured on a rigged character before the extra clips can play. A successful GLB parse is not the same as a verified in-engine animation preview; run the project in Godot 4.3 to confirm final motion and retarget quality.
