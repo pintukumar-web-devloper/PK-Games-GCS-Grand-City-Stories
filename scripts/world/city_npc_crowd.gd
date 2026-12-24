@@ -204,7 +204,7 @@ func _spawn_tourists() -> void:
 		Vector3(490, 0.12, -650),
 		Vector3(322, 0.12, -390),
 		Vector3(398, 0.12, 160),
-		Vector3(-285, 0.12, 48),
+		Vector3(-315, 0.12, 48),
 		Vector3(-760, 0.12, 650),
 		Vector3(970, 0.12, 270)
 	]
