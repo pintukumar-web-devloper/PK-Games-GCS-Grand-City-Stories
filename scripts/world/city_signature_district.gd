@@ -1,0 +1,188 @@
+extends Node3D
+## Angel Valley signature district: supertall skyline, coastal boulevard,
+## beach promenade, lighthouse, rooftop helipads and dense mobile-friendly forest.
+## Built from original procedural meshes; roads connect to the existing outer grid.
+
+var glass: StandardMaterial3D
+var dark_glass: StandardMaterial3D
+var concrete: StandardMaterial3D
+var gold: StandardMaterial3D
+var road: StandardMaterial3D
+var line: StandardMaterial3D
+var sand: StandardMaterial3D
+var water: StandardMaterial3D
+var trunk: StandardMaterial3D
+var leaves: Array[StandardMaterial3D] = []
+
+func _ready() -> void:
+	_make_materials()
+	_build_coastal_links()
+	_build_skyline()
+	_build_marine_drive()
+	_build_beach_and_lighthouse()
+	_build_forest()
+
+func _make_materials() -> void:
+	glass = _mat(Color(0.045,0.19,0.27),0.58,0.2)
+	dark_glass = _mat(Color(0.025,0.085,0.14),0.48,0.22)
+	concrete = _mat(Color(0.55,0.58,0.59),0.12,0.75)
+	gold = _mat(Color(0.72,0.48,0.18),0.72,0.25)
+	road = _mat(Color(0.055,0.065,0.075),0.0,0.92)
+	line = _mat(Color(0.95,0.84,0.55),0.0,0.75)
+	sand = _mat(Color(0.78,0.68,0.48),0.0,0.98)
+	water = _mat(Color(0.025,0.29,0.43),0.18,0.16)
+	trunk = _mat(Color(0.24,0.13,0.07),0.0,0.98)
+	for c in [Color(0.07,0.24,0.11),Color(0.10,0.32,0.14),Color(0.16,0.38,0.16),Color(0.06,0.18,0.10)]:
+		leaves.append(_mat(c,0.0,0.98))
+
+func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _build_coastal_links() -> void:
+	# Boulevard and feeder roads meet the existing coastal promenade/tourist district.
+	_box("Marina_Drive_Main_Road",Vector3(310,0.22,14),Vector3(500,0.0,-500),road)
+	_box("Marina_Drive_Centre_Line",Vector3(292,0.035,0.22),Vector3(500,0.14,-500),line)
+	_box("Coastal_Feeder_Road_West",Vector3(10,0.2,160),Vector3(345,0,-520),road)
+	_box("Coastal_Feeder_Road_East",Vector3(10,0.2,160),Vector3(655,0,-520),road)
+	for x in range(350,651,24):
+		_box("Marina_Lane_Dash",Vector3(5,0.035,0.18),Vector3(float(x),0.14,-500),line)
+		_lamp(Vector3(float(x),0,-490))
+		_lamp(Vector3(float(x),0,-510))
+		_tree(Vector3(float(x),0,-518),1.15)
+		_box("Marina_Promenade",Vector3(20,0.18,3.0),Vector3(float(x),0.06,-535),concrete)
+
+func _build_skyline() -> void:
+	# Distinctive original supertall tower silhouette, inspired by global skyscraper scale.
+	_tower("Angel_Crown_Supertall",Vector3(500,0,-455),Vector2(34,34),168.0,true)
+	_tower("Oceanic_Financial_Tower",Vector3(450,0,-455),Vector2(25,25),82.0,false)
+	_tower("Sky_Garden_Residence",Vector3(550,0,-455),Vector2(26,25),96.0,false)
+	_tower("Grand_Marina_Hotel",Vector3(450,0,-545),Vector2(28,24),68.0,false)
+	_tower("Angel_Valley_Mall_Tower",Vector3(550,0,-545),Vector2(31,26),74.0,false)
+	_tower("Harbour_Office_Tower",Vector3(500,0,-390),Vector2(27,24),58.0,false)
+	# Mixed low-rise shops and glass-fronted retail on the boulevard.
+	for i in range(10):
+		var x := 380.0 + float(i)*27.0
+		_box("Marina_Retail_Shop",Vector3(21,7,15),Vector3(x,3.5,-565),concrete)
+		_box("Marina_Shop_Glass",Vector3(17,3.1,0.16),Vector3(x,2.4,-572.6),glass)
+		_box("Marina_Shop_Sign",Vector3(13,0.8,0.2),Vector3(x,5.2,-572.7),gold)
+
+func _tower(label: String, p: Vector3, footprint: Vector2, height: float, spire: bool) -> void:
+	var w := footprint.x
+	var d := footprint.y
+	_box(label+"_Podium",Vector3(w+8,4,d+8),p+Vector3(0,2,0),concrete)
+	_box(label+"_Glass_Core",Vector3(w,height,d),p+Vector3(0,height*0.5+4,0),glass)
+	for y in range(8,int(height),8):
+		_box(label+"_Floor_Band",Vector3(w+0.5,0.24,d+0.5),p+Vector3(0,float(y)+4,0),gold if y%24==0 else dark_glass)
+	for side in [-1.0,1.0]:
+		for floor in range(2,int(height/4),1):
+			_box(label+"_Window_Ribbon",Vector3(w*0.82,1.25,0.08),p+Vector3(0,4+float(floor)*4,side*(d*0.5+0.05)),dark_glass)
+	if spire:
+		for tier in range(5):
+			var scale := 1.0-float(tier)*0.16
+			_box(label+"_Stepped_Crown",Vector3(w*scale,5.0,d*scale),p+Vector3(0,height+6+float(tier)*5,0),glass)
+		_box(label+"_Spire",Vector3(1.0,34.0,1.0),p+Vector3(0,height+48,0),gold)
+	# Functional-looking rooftop helipad marking and H symbol.
+	var roof_y := height+4.2
+	_box(label+"_Roof_Helipad",Vector3(13,0.25,13),p+Vector3(0,roof_y,0),concrete)
+	_box(label+"_Helipad_H",Vector3(5,0.08,1.0),p+Vector3(0,roof_y+0.18,0),gold)
+	_box(label+"_Helipad_H_Vert",Vector3(1.0,0.08,5),p+Vector3(0,roof_y+0.18,0),gold)
+
+func _build_marine_drive() -> void:
+	# Waterfront drive follows the shoreline and links beach, shops and tower district.
+	_box("Marine_Drive_Seaside_Road",Vector3(300,0.22,16),Vector3(500,0,-620),road)
+	_box("Marine_Drive_Seaside_Median",Vector3(290,0.12,1.0),Vector3(500,0.17,-620),gold)
+	_box("Marine_Drive_Sea_Wall",Vector3(300,1.4,1.4),Vector3(500,0.7,-640),concrete)
+	_box("Marine_Drive_Sea_Walk",Vector3(300,0.22,8),Vector3(500,0.12,-650),concrete)
+	for x in range(360,641,20):
+		_lamp(Vector3(float(x),0,-612))
+		_tree(Vector3(float(x),0,-660),1.0)
+		_box("Marine_Drive_Bench",Vector3(2.2,0.18,0.6),Vector3(float(x)+5,0.5,-650),dark_glass)
+
+func _build_beach_and_lighthouse() -> void:
+	_box("Angel_Bay_Beach_Sand",Vector3(300,0.18,90),Vector3(500,-0.05,-710),sand)
+	_box("Angel_Bay_Shallow_Water",Vector3(300,0.12,72),Vector3(500,-0.18,-790),water)
+	_box("Beach_Wooden_Walkway",Vector3(5,0.24,70),Vector3(430,0.12,-705),concrete)
+	_box("Lighthouse_Base",Vector3(15,3,15),Vector3(640,1.5,-700),concrete)
+	_cylinder("Angel_Bay_Lighthouse",5.2,28,Vector3(640,17,-700),concrete)
+	_cylinder("Lighthouse_Lantern_Room",4.8,4,Vector3(640,33,-700),gold)
+	_box("Lighthouse_Roof",Vector3(10,1,10),Vector3(640,35.5,-700),dark_glass)
+	var glow := _mat(Color(1.0,0.82,0.45),0.0,0.25)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0,0.62,0.22)
+	_box("Lighthouse_Light",Vector3(4,1,4),Vector3(640,33,-700),glow)
+	for i in range(16):
+		var x := 380.0+float(i)*16.0
+		_tree(Vector3(x,0,-690),0.8)
+
+func _build_forest() -> void:
+	# Dense mixed-height forest belt, with clear walking gaps and a connected dirt trail.
+	var dirt := _mat(Color(0.28,0.22,0.13),0.0,1.0)
+	_box("Angel_Forest_Trail",Vector3(12,0.18,300),Vector3(760,0,-460),dirt)
+	for row in range(9):
+		for col in range(13):
+			var x := 690.0+float(col)*13.0+float((row%2)*4)
+			var z := -590.0+float(row)*30.0
+			if absf(x-760.0)>10.0:
+				_tree(Vector3(x,0,z),0.85+float((row+col)%4)*0.22)
+	for i in range(24):
+		var x := 680.0+float(i%8)*22.0
+		var z := -610.0+float(int(i/8))*75.0
+		_tree(Vector3(x,0,z),1.35)
+	# Trail-side rocks and low shrubs add depth without excessive geometry.
+	for i in range(18):
+		_sphere("Forest_Understory_Shrub",1.1,Vector3(700.0+float(i%6)*26.0,0.65,-570.0+float(int(i/6))*85.0),leaves[i%leaves.size()])
+
+func _tree(p: Vector3, s: float) -> void:
+	_cylinder("Forest_Tree_Trunk",0.22*s,3.0*s,p+Vector3(0,1.5*s,0),trunk)
+	for tier in range(3):
+		var mesh := SphereMesh.new()
+		mesh.radius = (1.55-float(tier)*0.18)*s
+		mesh.height = (2.4-float(tier)*0.2)*s
+		var node := MeshInstance3D.new()
+		node.name = "Tree_Canopy"
+		node.mesh = mesh
+		node.material_override = leaves[(tier+int(abs(p.x+p.z)))%leaves.size()]
+		node.position = p+Vector3(0,(2.5+float(tier)*0.72)*s,0)
+		add_child(node)
+
+func _cylinder(label: String, radius: float, height: float, p: Vector3, material: Material) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius*0.78
+	mesh.bottom_radius = radius
+	mesh.height = height
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	add_child(node)
+
+func _sphere(label: String, radius: float, p: Vector3, material: Material) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius*2.0
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	add_child(node)
+
+func _lamp(p: Vector3) -> void:
+	_cylinder("Marina_Streetlight_Pole",0.09,5.8,p+Vector3(0,2.9,0),dark_glass)
+	_box("Marina_Streetlight_Arm",Vector3(1.0,0.12,0.12),p+Vector3(0.45,5.55,0),dark_glass)
+	_box("Marina_Streetlight_Bulb",Vector3(0.4,0.16,0.4),p+Vector3(0.9,5.45,0),gold)
+
+func _box(label: String, size: Vector3, p: Vector3, material: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	add_child(node)
