@@ -2,7 +2,8 @@ extends Node3D
 ## Ambient pedestrian crowd for Angel Valley. NPCs stay on sidewalk corridors.
 ## Visual-only crowd: no collision bodies, so they do not obstruct the hero or traffic.
 
-@export_range(8, 48, 1) var pedestrian_count := 28
+@export_range(8, 60, 1) var pedestrian_count := 36
+@export_range(0, 48, 1) var tourist_count := 24
 @export var walking_speed := 1.25
 
 var _routes: Array = []
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_make_routes()
 	_spawn_crowd()
 	_spawn_model_citizens()
+	_spawn_tourists()
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -79,6 +81,17 @@ func _make_routes() -> void:
 	# Cross-sidewalk routes around shopping and civic blocks.
 	for z in [-112.0, -62.0, 28.0, 68.0, 112.0]:
 		_routes.append([Vector3(-76,0.12,z), Vector3(-25,0.12,z), Vector3(25,0.12,z), Vector3(76,0.12,z)])
+	# Extend ordinary pedestrian routes into the regional city, lake town,
+	# coastal district, river promenades and the second city.
+	_routes.append([Vector3(-145,0.12,430), Vector3(-120,0.12,520), Vector3(-95,0.12,610), Vector3(-70,0.12,690)])
+	_routes.append([Vector3(405,0.12,80), Vector3(470,0.12,120), Vector3(535,0.12,160), Vector3(600,0.12,200)])
+	_routes.append([Vector3(-30,0.12,-470), Vector3(45,0.12,-520), Vector3(120,0.12,-570), Vector3(195,0.12,-620)])
+	_routes.append([Vector3(-700,0.12,-10), Vector3(-630,0.12,35), Vector3(-560,0.12,80), Vector3(-490,0.12,125)])
+	_routes.append([Vector3(490,0.12,-560), Vector3(530,0.12,-620), Vector3(570,0.12,-680), Vector3(610,0.12,-740)])
+	_routes.append([Vector3(820,0.12,-150), Vector3(920,0.12,-70), Vector3(1020,0.12,20), Vector3(1120,0.12,110)])
+	_routes.append([Vector3(820,0.12,220), Vector3(920,0.12,250), Vector3(1020,0.12,275), Vector3(1120,0.12,300)])
+	_routes.append([Vector3(329,0.12,-600), Vector3(329,0.12,-200), Vector3(329,0.12,200), Vector3(329,0.12,600)])
+	_routes.append([Vector3(391,0.12,-600), Vector3(391,0.12,-200), Vector3(391,0.12,200), Vector3(391,0.12,600)])
 
 func _spawn_crowd() -> void:
 	for i in range(pedestrian_count):
@@ -182,3 +195,69 @@ func _process_model_citizens(delta: float) -> void:
 			var heading := direction.normalized()
 			root.position += heading * float(data.speed) * delta
 			root.rotation.y = lerp_angle(root.rotation.y, atan2(heading.x, heading.z), delta * 3.5)
+
+
+func _spawn_tourists() -> void:
+	# Twenty-four lightweight tourist characters are distributed in six scenic
+	# groups: coastal beach, riverbanks, lake shore, hill viewpoint and waterfront.
+	var anchors := [
+		Vector3(490, 0.12, -650),
+		Vector3(322, 0.12, -390),
+		Vector3(398, 0.12, 160),
+		Vector3(-285, 0.12, 48),
+		Vector3(-760, 0.12, 650),
+		Vector3(970, 0.12, 270)
+	]
+	for i in range(tourist_count):
+		var anchor: Vector3 = anchors[i % anchors.size()]
+		var group_index := int(i / anchors.size())
+		var route := [
+			anchor + Vector3(-7.0, 0.0, -5.0),
+			anchor + Vector3(7.0, 0.0, -5.0),
+			anchor + Vector3(7.0, 0.0, 5.0),
+			anchor + Vector3(-7.0, 0.0, 5.0)
+		]
+		var start_index := group_index % route.size()
+		var root := Node3D.new()
+		root.name = "Tourist_%02d" % (i + 1)
+		root.position = route[start_index]
+		add_child(root)
+		var skin: StandardMaterial3D = _skin_materials[(i + 1) % _skin_materials.size()]
+		var shirt: StandardMaterial3D = _shirt_materials[(i + 2) % _shirt_materials.size()]
+		var pants: StandardMaterial3D = _pants_materials[(i + 1) % _pants_materials.size()]
+		var rig := Node3D.new()
+		rig.name = "Tourist_Rig"
+		root.add_child(rig)
+		_box_part(rig, "Tourist_Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
+		_sphere_part(rig, "Tourist_Head", 0.19, Vector3(0,1.72,0), skin)
+		_box_part(rig, "Tourist_Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
+		# Bright backpack and a small camera distinguish visitors from commuters.
+		_box_part(rig, "Tourist_Backpack", Vector3(0.30,0.42,0.16), Vector3(0,1.28,0.19), _shirt_materials[(i + 4) % _shirt_materials.size()])
+		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
+		var right_leg := _limb(rig, "Right_Leg", Vector3(0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
+		_box_part(left_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
+		_box_part(right_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
+		var left_arm := _limb(rig, "Left_Arm", Vector3(-0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
+		var right_arm := _limb(rig, "Right_Arm", Vector3(0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
+		if i % 3 == 0:
+			var camera := _box_part(right_arm, "Tourist_Camera", Vector3(0.16,0.10,0.12), Vector3(0,-0.48,-0.03), _metal_tourist_material())
+			camera.rotation.x = -0.25
+		_walkers.append({
+			"root": root,
+			"route": route,
+			"target": (start_index + 1) % route.size(),
+			"left_leg": left_leg,
+			"right_leg": right_leg,
+			"left_arm": left_arm,
+			"right_arm": right_arm,
+			"body": rig,
+			"speed_scale": 0.58 + float(i % 4) * 0.10,
+			"phase": float(i) * 1.17
+		})
+
+func _metal_tourist_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.08, 0.10, 0.12)
+	material.metallic = 0.35
+	material.roughness = 0.38
+	return material
