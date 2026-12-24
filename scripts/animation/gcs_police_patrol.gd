@@ -18,10 +18,23 @@ var _pause_left := 0.0
 var _radio_timer := 0.0
 var _radio_left := 0.0
 var _moving := false
+var _owned_director := false
 
 func _ready() -> void:
 	_visual = get_node_or_null(visual_path) as Node3D
 	_director = get_node_or_null(animation_director_path)
+	if _visual != null and _director == null:
+		var director_script := load("res://scripts/animation/gcs_animation_director.gd") as Script
+		if director_script != null:
+			var director := Node.new()
+			director.name = "GCSExtraAnimationDirector"
+			director.set_script(director_script)
+			director.set("target_visual_path", visual_path)
+			director.set("source_glb_path", "res://assets/animations/hero/Hero_Walk.glb")
+			director.set("allowed_animation_names", PackedStringArray(["Walks_forward_like_a_ninja"]))
+			add_child(director)
+			_director = director
+			_owned_director = true
 	if _visual == null:
 		push_warning("GCSPolicePatrol: assign a rigged CharacterVisual.")
 		return
@@ -61,7 +74,7 @@ func _process(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), delta * 5.0)
 	if not _moving:
 		_moving = true
-		_play("Walk")
+		_play("Walks_forward_like_a_ninja")
 
 func _play(clip_name: String) -> void:
 	if _director != null and _director.has_method("play_animation"):
