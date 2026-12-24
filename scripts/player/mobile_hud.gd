@@ -57,10 +57,10 @@ func _reload_rect() -> Rect2:
 	return Rect2(size.x - 280.0, size.y - 285.0, 82.0, 82.0)
 
 func _weapon_cycle_rect() -> Rect2:
-	return Rect2(size.x - 190.0, size.y - 445.0, 104.0, 104.0)
+	return Rect2(size.x - 150.0, size.y - 310.0, 104.0, 104.0)
 
 func _weapon_wheel_center() -> Vector2:
-	return Vector2(size.x - 245.0, size.y - 270.0)
+	return Vector2(size.x - 245.0, size.y - 180.0)
 
 func _select_weapon_from_wheel(pos: Vector2) -> void:
 	var offset := pos - _weapon_wheel_center()
