@@ -248,3 +248,17 @@ func _build_mountain_range() -> void:
 	for i in range(8):
 		_sphere("Waterfall_Cliff", 1.0, Vector3(850.0, 70.0 + float(i % 3) * 18.0, -650.0 - float(i) * 60.0), rock, Vector3(42.0, 90.0, 48.0))
 	_plane("Mountain_Waterfall_Pool", Vector2(160, 120), Vector3(820, 1.0, -700), water)
+
+
+func _build_street_furniture() -> void:
+	for x in range(-520, 521, 80):
+		for z in [-430.0, -290.0, -150.0, -10.0, 130.0, 270.0, 410.0]:
+			_streetlight(Vector3(float(x), 0, z + 10.0))
+	for z in range(-520, 521, 80):
+		for x in [-430.0, -290.0, -150.0, -10.0, 130.0, 270.0, 410.0]:
+			_streetlight(Vector3(x + 10.0, 0, float(z)))
+
+func _streetlight(p: Vector3) -> void:
+	_cylinder("Streetlight_Tapered_Pole", 0.13, 0.08, 6.5, p + Vector3(0, 3.25, 0), roof_mat, 10)
+	_cylinder("Streetlight_Arm", 0.07, 0.06, 1.5, p + Vector3(0.65, 6.2, 0), roof_mat, 8)
+	_sphere("Streetlight_LED", 0.28, p + Vector3(1.25, 6.05, 0), lamp_glow, Vector3(1.2, 0.35, 0.7))
