@@ -3,8 +3,8 @@ extends Node3D
 ## 60 car variants, 20 motorcycle variants, 3 aircraft and 3 helicopters.
 ## Models are original low-poly procedural meshes; traffic is visual-only.
 
-@export var traffic_cars := 14
-@export var traffic_bikes := 6
+@export var traffic_cars := 24
+@export var traffic_bikes := 12
 @export var parked_cars := 8
 @export var aircraft_count := 2
 @export var helicopter_count := 2
@@ -58,19 +58,33 @@ func _process(delta: float) -> void:
 		if distance >= length:
 			distance = fposmod(distance, length)
 		item.distance = distance
-		var route: int = int(item.route)
-		if route == 0:
-			node.position = Vector3(-82.0, 0.0, -188.0 + distance)
-			node.rotation.y = PI
-		elif route == 1:
-			node.position = Vector3(-218.0 + distance, 0.0, 64.0)
-			node.rotation.y = -PI * 0.5
-		elif route == 2:
-			node.position = Vector3(44.0, 0.0, 188.0 - distance)
-			node.rotation.y = 0.0
+		if item.has("path"):
+			var path: Array = item.path
+			var remaining := distance
+			for segment in range(path.size()):
+				var a: Vector3 = path[segment]
+				var b: Vector3 = path[(segment + 1) % path.size()]
+				var segment_length := a.distance_to(b)
+				if remaining <= segment_length:
+					var direction := (b-a).normalized()
+					node.position = a.lerp(b, remaining / maxf(segment_length,0.001))
+					node.rotation.y = atan2(direction.x,direction.z)
+					break
+				remaining -= segment_length
 		else:
-			node.position = Vector3(218.0 - distance, 0.0, 110.0)
-			node.rotation.y = PI * 0.5
+			var route: int = int(item.route)
+			if route == 0:
+				node.position = Vector3(-82.0, 0.0, -188.0 + distance)
+				node.rotation.y = PI
+			elif route == 1:
+				node.position = Vector3(-218.0 + distance, 0.0, 64.0)
+				node.rotation.y = -PI * 0.5
+			elif route == 2:
+				node.position = Vector3(44.0, 0.0, 188.0 - distance)
+				node.rotation.y = 0.0
+			else:
+				node.position = Vector3(218.0 - distance, 0.0, 110.0)
+				node.rotation.y = PI * 0.5
 		for wheel in item.wheels:
 			(wheel as Node3D).rotate_x(delta * 8.0 * float(item.speed_scale))
 	for item in _air:
@@ -135,24 +149,39 @@ func _material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	return m
 
 func _spawn_traffic() -> void:
+	var loops := [
+		[Vector3(-545.0,0.0,-545.0),Vector3(545.0,0.0,-545.0),Vector3(545.0,0.0,545.0),Vector3(-545.0,0.0,545.0)],
+		[Vector3(-805.0,0.0,-805.0),Vector3(805.0,0.0,-805.0),Vector3(805.0,0.0,805.0),Vector3(-805.0,0.0,805.0)],
+		[Vector3(-1090.0,0.0,-1090.0),Vector3(1090.0,0.0,-1090.0),Vector3(1090.0,0.0,1090.0),Vector3(-1090.0,0.0,1090.0)],
+		[Vector3(-1640.0,0.0,-1640.0),Vector3(1640.0,0.0,-1640.0),Vector3(1640.0,0.0,1640.0),Vector3(-1640.0,0.0,1640.0)]
+	]
 	for i in range(traffic_cars):
 		var car := _make_car(i * 4 + 3)
 		car.name = "AI_Traffic_Car_%02d" % i
 		add_child(car)
-		var route := i % 4
-		var length := 376.0 if route == 0 or route == 2 else 436.0
-		var distance := float(i / 4) * 72.0 + 8.0
-		_traffic.append({"node":car,"route":route,"distance":distance,"length":length,"speed_scale":0.75+float(i%5)*0.1,"wheels":car.get_meta("wheels")})
+		var path: Array = loops[i % loops.size()]
+		var total := 0.0
+		for segment in range(path.size()):
+			total += (path[(segment+1)%path.size()] as Vector3).distance_to(path[segment])
+		var distance := fposmod(float(i) * total / float(traffic_cars), total)
+		_traffic.append({"node":car,"path":path,"distance":distance,"length":total,"speed_scale":0.72+float(i%6)*0.09,"wheels":car.get_meta("wheels")})
 
 func _spawn_bike_traffic() -> void:
+	var loops := [
+		[Vector3(-536.0,0.0,-536.0),Vector3(536.0,0.0,-536.0),Vector3(536.0,0.0,536.0),Vector3(-536.0,0.0,536.0)],
+		[Vector3(-796.0,0.0,-796.0),Vector3(796.0,0.0,-796.0),Vector3(796.0,0.0,796.0),Vector3(-796.0,0.0,796.0)],
+		[Vector3(-1081.0,0.0,-1081.0),Vector3(1081.0,0.0,-1081.0),Vector3(1081.0,0.0,1081.0),Vector3(-1081.0,0.0,1081.0)]
+	]
 	for i in range(traffic_bikes):
 		var bike := _make_bike(i * 3 + 1)
 		bike.name = "AI_Traffic_Bike_%02d" % i
 		add_child(bike)
-		var route := (i + 1) % 4
-		var length := 376.0 if route == 0 or route == 2 else 436.0
-		var distance := float(i / 4) * 88.0 + 36.0
-		_traffic.append({"node":bike,"route":route,"distance":distance,"length":length,"speed_scale":0.9+float(i%4)*0.1,"wheels":bike.get_meta("wheels")})
+		var path: Array = loops[i % loops.size()]
+		var total := 0.0
+		for segment in range(path.size()):
+			total += (path[(segment+1)%path.size()] as Vector3).distance_to(path[segment])
+		var distance := fposmod(float(i) * total / float(traffic_bikes), total)
+		_traffic.append({"node":bike,"path":path,"distance":distance,"length":total,"speed_scale":0.88+float(i%5)*0.08,"wheels":bike.get_meta("wheels")})
 
 func _spawn_parked_cars() -> void:
 	for i in range(parked_cars):
