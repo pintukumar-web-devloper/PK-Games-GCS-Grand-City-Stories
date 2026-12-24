@@ -221,3 +221,11 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Reused the existing crowd scene and animation loop; no separate 36-character imported model pack was created. These are procedural low-detail NPC visuals, not the previously uploaded high-detail GLB characters.
 - Kept the existing 42 pedestrian crowd, 36 tourist count, hero villa, boutique GLBs and other uploaded assets intact.
 - Static source changes only. Godot parser, NPC movement/foot placement, kiosk appearance, lighting and 4 GB Android performance have not been runtime-tested. The beach visitors are visual ambient citizens, not full conversational AI agents.
+
+
+## Maharaja hill-fort redesign — 2026-12-24
+
+- Expanded the existing hilltop ruin toward a jungle-ruin stone-fort aesthetic: layered hand-cut masonry courses, broken battlement teeth, a ruined royal arcade with stone pillars/capitals, exposed collapsed hall ribs, an outer ruined gate tower and cliff lookout remnants.
+- Replaced the previous short stair sequence with a longer winding mountain approach (64 stone tread segments), irregular loose-rock accents and corresponding static collision shapes.
+- Kept the fort as a weathered ruin rather than a restored palace. Existing castle summit, gatehouse, bastions, rubble, haunted window lights and surrounding mountain assets remain.
+- Static source update only; Godot parser, path traversal, collision alignment, lighting and Android performance are not runtime-tested. Geometry remains procedural and is not a scanned or imported photorealistic asset.
