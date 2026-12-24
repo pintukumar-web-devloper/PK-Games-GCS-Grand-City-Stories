@@ -25,6 +25,7 @@ var extra_animation_director: Node
 var _was_airborne := false
 var _landing_animation_lock := 0.0
 var _swimming := false
+var _jump_requested := false
 
 func _ready() -> void:
 	camera_yaw = rotation.y
@@ -78,6 +79,7 @@ func _setup_mobile_hud() -> void:
 	layer.add_child(hud)
 	hud.move_changed.connect(func(value: Vector2): mobile_input = value)
 	hud.run_changed.connect(func(value: bool): mobile_run = value)
+	hud.jump_pressed.connect(func(): _jump_requested = true)
 	hud.camera_dragged.connect(_on_mobile_camera_drag)
 
 func _on_mobile_camera_drag(delta: Vector2) -> void:
@@ -233,7 +235,8 @@ func _physics_process(delta: float) -> void:
 	var target := direction * target_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
-	if is_on_floor() and Input.is_action_just_pressed("ui_accept"):
+	if is_on_floor() and (Input.is_action_just_pressed("ui_accept") or _jump_requested):
+		_jump_requested = false
 		velocity.y = jump_velocity
 		_was_airborne = true
 		play_extra_animation("Run Jump")
