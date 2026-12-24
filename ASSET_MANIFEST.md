@@ -187,3 +187,11 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Corrected terrain triangle winding so generated normals face upward.
 - Existing villa, boutique GLB placements, character/vehicle systems and other imported assets were not removed or replaced.
 - These changes are source-level only. Shader compilation, terrain appearance, water transparency, frame rate, collision alignment and Android rendering still require Godot/device validation. They are not proof of final high-end graphics or release readiness.
+
+
+## Architectural replacement pass — 2026-12-24
+
+- Reworked the active Angel Valley generator's downtown towers, residential houses and outer-village houses. Their main structures are now custom SurfaceTool architectural meshes with separate facade surfaces, framed window bays, glass panes, roof slopes, podiums/crowns and entrance details rather than the earlier round cylinder/sphere building silhouettes.
+- The active city generator does not instantiate BoxMesh geometry. The new building shells are authored from custom mesh triangles; existing imported villa and boutique GLBs remain preserved and connected.
+- The old `city_signature_district` and other legacy city scripts remain disconnected from WorldRoot; they are retained pending a reference audit rather than deleted blindly. Their presence in the repository does not mean they are part of the active rebuilt city.
+- This is a procedural architecture pass, not a claim that every building is a unique hand-authored photorealistic asset. Detailed texture maps, authored GLB landmarks, LODs, collision/road clearance, Godot import/render validation and Android performance checks remain outstanding.
