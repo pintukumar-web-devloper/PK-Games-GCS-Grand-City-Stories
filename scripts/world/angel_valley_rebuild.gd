@@ -34,6 +34,7 @@ func build_city() -> void:
 	_build_commercial_strip()
 	_build_forest_and_parks()
 	_build_dense_forest_belts()
+	_build_cinematic_jungle_biome()
 	_build_mountain_range()
 	_build_royal_ruin_castle()
 	_build_street_furniture()
@@ -475,6 +476,125 @@ func _build_dense_forest_belts() -> void:
 		if absf(x) < 720.0 and absf(z) < 720.0:
 			continue
 		_sphere("Forest_Boulder_%03d" % i,1.0,Vector3(x,_terrain_height(x,z)+1.4,z),rock,Vector3(3.0+float(i%5),2.0+float(i%4),2.5+float(i%6)))
+
+
+func _build_cinematic_jungle_biome() -> void:
+	# Layered jungle biome: giant buttress trees, understory, shrubs, vines and boulder fields.
+	var giant_bark := _mat(Color(0.105, 0.067, 0.038), 0.0, 1.0)
+	var moss := _mat(Color(0.075, 0.19, 0.085), 0.0, 1.0)
+	var fern_mat := _mat(Color(0.10, 0.27, 0.105), 0.0, 0.96)
+	var deep_rock := _mat(Color(0.105, 0.13, 0.13), 0.0, 1.0)
+	var giant_trunk_mesh := CylinderMesh.new()
+	giant_trunk_mesh.top_radius = 0.72
+	giant_trunk_mesh.bottom_radius = 1.65
+	giant_trunk_mesh.height = 22.0
+	giant_trunk_mesh.radial_segments = 9
+	var giant_crown_mesh := SphereMesh.new()
+	giant_crown_mesh.radius = 8.5
+	giant_crown_mesh.height = 17.0
+	giant_crown_mesh.radial_segments = 9
+	giant_crown_mesh.rings = 6
+	var shrub_mesh := SphereMesh.new()
+	shrub_mesh.radius = 1.0
+	shrub_mesh.height = 1.4
+	shrub_mesh.radial_segments = 7
+	shrub_mesh.rings = 4
+	var giant_trunks := MultiMesh.new()
+	giant_trunks.transform_format = MultiMesh.TRANSFORM_3D
+	giant_trunks.mesh = giant_trunk_mesh
+	var giant_crowns := MultiMesh.new()
+	giant_crowns.transform_format = MultiMesh.TRANSFORM_3D
+	giant_crowns.mesh = giant_crown_mesh
+	var shrubs := MultiMesh.new()
+	shrubs.transform_format = MultiMesh.TRANSFORM_3D
+	shrubs.mesh = shrub_mesh
+	var tree_points: Array[Vector3] = []
+	var shrub_points: Array[Vector3] = []
+	# Several broad woodland belts surround the developed city, leaving roads and districts clear.
+	for i in range(760):
+		var angle := float(i) * 2.399963
+		var radius := 1120.0 + float((i * 71) % 850)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		if absf(x) < 900.0 and absf(z) < 900.0:
+			continue
+		tree_points.append(Vector3(x, _terrain_height(x, z), z))
+	giant_trunks.instance_count = tree_points.size()
+	giant_crowns.instance_count = tree_points.size()
+	for i in range(tree_points.size()):
+		var p := tree_points[i]
+		var scale_factor := 0.82 + float((i * 17) % 10) * 0.105
+		var yaw := float((i * 43) % 360) * PI / 180.0
+		giant_trunks.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor, scale_factor, scale_factor)), p + Vector3(0, 11.0 * scale_factor, 0)))
+		giant_crowns.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor * 1.25, scale_factor, scale_factor * 1.25)), p + Vector3(0, 23.0 * scale_factor, 0)))
+	var trunk_node := MultiMeshInstance3D.new()
+	trunk_node.name = "Cinematic_Jungle_Giant_Buttress_Trunks"
+	trunk_node.multimesh = giant_trunks
+	trunk_node.material_override = giant_bark
+	add_child(trunk_node)
+	var crown_node := MultiMeshInstance3D.new()
+	crown_node.name = "Cinematic_Jungle_Overhead_Canopy"
+	crown_node.multimesh = giant_crowns
+	crown_node.material_override = foliage[0]
+	add_child(crown_node)
+	# Thick low vegetation fills the gaps beneath the canopy.
+	for i in range(1180):
+		var angle := float(i) * 2.399963
+		var radius := 1040.0 + float((i * 47) % 920)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		if absf(x) < 880.0 and absf(z) < 880.0:
+			continue
+		shrub_points.append(Vector3(x, _terrain_height(x, z) + 0.9, z))
+	shrubs.instance_count = shrub_points.size()
+	for i in range(shrub_points.size()):
+		var p := shrub_points[i]
+		var scale_factor := 1.2 + float((i * 11) % 12) * 0.19
+		var yaw := float((i * 29) % 360) * PI / 180.0
+		shrubs.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor * 1.45, scale_factor, scale_factor)), p))
+	var shrub_node := MultiMeshInstance3D.new()
+	shrub_node.name = "Cinematic_Jungle_Dense_Understory"
+	shrub_node.multimesh = shrubs
+	shrub_node.material_override = fern_mat
+	add_child(shrub_node)
+	# Close-up landmark trees, roots, hanging vines and mossy rock clusters.
+	for i in range(44):
+		var x := -1720.0 + float((i * 173) % 3440)
+		var z := -1720.0 + float((i * 251) % 3440)
+		if absf(x) < 1050.0 and absf(z) < 1050.0:
+			continue
+		var p := Vector3(x, _terrain_height(x, z), z)
+		var scale_factor := 1.5 + float(i % 5) * 0.28
+		_cylinder("Ancient_Jungle_Giant_Trunk_%02d" % i, 1.45 * scale_factor, 1.05 * scale_factor, 19.0 * scale_factor, p + Vector3(0, 9.5 * scale_factor, 0), giant_bark, 11)
+		for root_index in range(4):
+			var a := TAU * float(root_index) / 4.0 + float(i)
+			var root_start := p + Vector3(cos(a) * 0.7, 1.1, sin(a) * 0.7)
+			var root_end := p + Vector3(cos(a) * 5.2 * scale_factor, 0.65, sin(a) * 5.2 * scale_factor)
+			var root_mid := (root_start + root_end) * 0.5
+			var root := _cylinder("Giant_Buttress_Root", 0.62 * scale_factor, 0.18 * scale_factor, root_start.distance_to(root_end), root_mid, giant_bark, 7)
+			root.look_at(root_end, Vector3.UP)
+		for vine_index in range(3):
+			var vx := x + float(vine_index - 1) * 1.8
+			var vine := _cylinder("Hanging_Jungle_Vine", 0.075, 0.045, 8.0 + float(vine_index % 2) * 3.0, Vector3(vx, 14.0 * scale_factor, z + 2.0), moss, 5)
+			vine.rotation.z = 0.18 * float(vine_index - 1)
+		_sphere("Mossy_Jungle_Boulder", 1.0, p + Vector3(3.0, 1.1, -2.0), deep_rock, Vector3(4.0, 2.3, 3.2))
+		_sphere("Jungle_Fern_Cluster", 1.0, p + Vector3(-3.5, 0.8, 2.5), fern_mat, Vector3(3.8, 1.2, 3.0))
+	# More dramatic stepped cascades and pools complement the existing Angel Falls ravine.
+	var cascade_water := water
+	for i in range(5):
+		var y := 118.0 - float(i) * 19.0
+		var z := -690.0 - float(i) * 33.0
+		var sheet := _plane("Angel_Falls_Stepped_Cascade_%02d" % i, Vector2(22.0 + float(i % 2) * 8.0, 42.0), Vector3(850.0, y, z), cascade_water)
+		sheet.rotation.x = PI * 0.5
+		_plane("Angel_Falls_Rock_Ledge_%02d" % i, Vector2(74.0, 34.0), Vector3(850.0, y - 2.5, z - 19.0), deep_rock)
+	_plane("Jungle_Waterfall_Foam_Pool_%02d" % i, Vector2(95.0 + float(i) * 12.0, 54.0), Vector3(850.0, 1.0 + float(i) * 0.4, z - 30.0), cascade_water)
+	# A shadowy ravine grove frames the falls with towering cliff-like rock formations.
+	for i in range(16):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var x := 850.0 + side * (72.0 + float(i % 4) * 24.0)
+		var z := -590.0 - float(i) * 27.0
+		_build_rock_peak("Jungle_Falls_Monolithic_Cliff_%02d" % i, Vector3(x, 0, z), 48.0 + float(i % 3) * 12.0, 125.0 + float(i % 5) * 22.0, deep_rock)
+
 
 func _build_mountain_range() -> void:
 	var rock := _mat(Color(0.22,0.24,0.24),0.0,0.98)
