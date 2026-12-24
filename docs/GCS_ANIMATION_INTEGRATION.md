@@ -28,6 +28,14 @@ Only safe general-purpose clips are allow-listed by the GCS director. Combat-spe
 - The response scene exposes these methods but the existing wanted/mission trigger has not yet been connected to call them. Seat placement is provisional and must be checked against the final vehicle interior.
 - Officer GLB animation names and visual fit have not yet been verified in Godot. If a model has an imported idle clip, the script tries common idle names; otherwise it remains in its bind pose.
 
+### Police character animation set (2026-12-24)
+
+- Both uploaded police GLBs were inspected: each contains an 80-joint skin but **zero embedded animation clips**.
+- Added `scripts/animation/gcs_police_animation_rig.gd`. It creates four runtime clips on each police skeleton: `Idle`, `Walk`, `Run`, and `Talking`, using matching Bip01 bone names where present.
+- The police response spawner attaches this rig to each spawned Constable and Inspector and starts `Idle`.
+- The rig exposes `play("Walk")`, `play("Run")`, and `play("Talking")` for later patrol/interaction logic.
+- This is a procedural starter set, not downloaded motion-capture animation. Exact bone matching, pose quality, seated pose, and playback must still be verified in Godot 4.3. Missing bone hints are skipped safely.
+
 ## Still required before calling the animation system finished
 
 1. Import and test the KinemIQ FBX archive in Godot 4.3; the archive directory was inspected, but FBX payloads have not been imported or retargeted.
