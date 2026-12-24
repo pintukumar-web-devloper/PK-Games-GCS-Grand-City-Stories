@@ -161,3 +161,11 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Added a coastal district foundation with bay water surface, sand strip, Marine Drive promenade and carriageway, sea wall, railings, palm rows, breakwater arms, plus park benches, walkway, lawn, lamps, roundabout islands and pedestrian-crossing markings.
 - Removed the old duplicate flat GroundMesh from world_root.tscn so it no longer visually overlaps the replacement terrain surface. The existing ground collision remains.
 - Static source inspection only. No Godot editor/runtime render, water shader validation, collision walk-through, Android import or frame-rate test has been run. Coast/water is currently a visual foundation, not a finished swimmable/boat-ready system. Procedural building forms still need substantial architectural refinement and performance optimization for 4 GB Android devices.
+
+
+## Real 3D landmark preservation — 2026-12-24
+
+- Reconnected `scenes/world/city_boutique_district.tscn` to the active `WorldRoot`. Its seven named shopping locations instantiate the existing `clothing-boutique.glb` model; the source GLB and district scene were preserved unchanged.
+- Kept `VillaHomeAssembly` and `VillaCourtyard` active in `WorldRoot`; `villa_exterior.glb`, `villa_interior_blockout.glb` and `pool_and_swing_area.glb` were not removed or overwritten.
+- The rebuilt procedural city remains an additional environment layer; it is not permission to delete authored 3D buildings or other uploaded models. Any future asset cleanup must first verify scene references and model contents.
+- The seven boutique instances are real GLB placements, not newly generated box substitutes. Their scale, collision, exact road clearance and Android rendering still require the agreed final Godot/device validation.
