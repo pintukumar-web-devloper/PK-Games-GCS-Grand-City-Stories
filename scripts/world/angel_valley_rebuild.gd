@@ -47,6 +47,7 @@ func build_city() -> void:
 	_build_outer_city_expansion()
 	_build_mega_city_districts()
 	_build_skyline_helipads_and_bypass()
+	_build_named_city_malls()
 
 func _make_materials() -> void:
 	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
@@ -1035,3 +1036,54 @@ func _build_skyline_helipads_and_bypass() -> void:
 		var x := cos(angle)*radius
 		var z := sin(angle)*radius
 		_tree(Vector3(x,_terrain_height(x,z),z),0.85+float(i%5)*0.12)
+
+
+func _build_named_city_malls() -> void:
+	# Eight distinct multi-level mall landmarks built from custom facade meshes.
+	# The repository currently has a boutique GLB, but no separate mall GLB asset;
+	# these are purpose-built mall structures, not falsely relabelled boutique models.
+	var mall_sites := [
+		{"name":"Angel Grand Mall","p":Vector3(-1080,0,-760),"w":112.0,"d":76.0},
+		{"name":"Royal Crown Shopping Centre","p":Vector3(0,0,-760),"w":104.0,"d":72.0},
+		{"name":"Skyline Galleria","p":Vector3(1080,0,-760),"w":116.0,"d":78.0},
+		{"name":"Riverfront Plaza Mall","p":Vector3(-1080,0,760),"w":108.0,"d":74.0},
+		{"name":"Marina Bay Mall","p":Vector3(0,0,760),"w":116.0,"d":80.0},
+		{"name":"Old Town City Centre","p":Vector3(1080,0,760),"w":102.0,"d":72.0},
+		{"name":"Emerald Square Mall","p":Vector3(-760,0,0),"w":98.0,"d":70.0},
+		{"name":"Central Metro Mall","p":Vector3(760,0,0),"w":110.0,"d":74.0}
+	]
+	var mall_glass := _mat(Color(0.035,0.20,0.27),0.52,0.16)
+	var mall_stone := _mat(Color(0.62,0.61,0.56),0.08,0.72)
+	var mall_trim := _mat(Color(0.78,0.57,0.29),0.35,0.38)
+	for i in range(mall_sites.size()):
+		var site: Dictionary = mall_sites[i]
+		var label := str(site["name"]).replace(" ","_")
+		var p: Vector3 = site["p"]
+		var w: float = site["w"]
+		var d: float = site["d"]
+		_architectural_shell(label+"_Three_Level_Mall_Structure",p,w,d,20.0,mall_stone)
+		_architectural_shell(label+"_Glass_Atrium_Crown",p+Vector3(0,20.0,0),w*0.82,d*0.82,8.0,mall_glass)
+		_architectural_shell(label+"_Roof_Pavilion",p+Vector3(0,28.0,0),w*0.48,d*0.48,4.0,roof_mat)
+		for floor in range(3):
+			var y := 3.2+float(floor)*7.0
+			for side in [-1.0,1.0]:
+				for bay in range(7):
+					var x := p.x+(float(bay)-3.0)*w*0.125
+					_facade_window(label+"_Front_Glass_Floor_%d" % floor,Vector3(x,p.y+y,p.z-side*(d*0.5+0.08)),Vector3.RIGHT,Vector3.UP,w*0.105,4.2,mall_glass)
+			for side in [-1.0,1.0]:
+				for bay in range(5):
+					var z := p.z+(float(bay)-2.0)*d*0.15
+					_facade_window(label+"_Side_Glass_Floor_%d" % floor,Vector3(p.x+side*(w*0.5+0.08),p.y+y,z),Vector3.FORWARD,Vector3.UP,5.2,4.2,mall_glass)
+		# Recessed grand entrance, canopy and paired architectural columns.
+		_architectural_shell(label+"_Entrance_Portal",p+Vector3(0,0.0,-d*0.5-2.5),w*0.34,5.0,11.0,mall_trim)
+		for side in [-1.0,1.0]:
+			_cylinder(label+"_Entrance_Column",0.85,0.72,10.0,Vector3(p.x+side*w*0.22,5.0,p.z-d*0.5-4.0),mall_stone,16)
+		var sign := Label3D.new()
+		sign.name = label+"_Visible_Name_Sign"
+		sign.text = str(site["name"])
+		sign.font_size = 48
+		sign.outline_size = 8
+		sign.position = p+Vector3(0,23.0,-d*0.5-0.8)
+		sign.modulate = Color(1.0,0.88,0.62)
+		sign.pixel_size = 0.012
+		add_child(sign)
