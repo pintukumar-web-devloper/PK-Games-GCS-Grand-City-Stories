@@ -1,24 +1,21 @@
 @tool
 extends EditorScript
 ## GCS Villa Asset Audit
-## Run from Godot's Script > Run menu after the villa GLBs have been copied
-## into the repository. This reports real imported dimensions without
-## guessing placement, scale, or alignment.
+## Run from Godot's Script > Run menu to inspect available villa GLBs.
+## Current uploaded villa assets are stored at repository root.
 
-const VILLA_DIR := "res://assets/environment/villa/"
-const ASSETS := [
-	"villa_exterior.glb",
-	"villa_interior_blockout.glb",
-	"pool_and_swing_area.glb",
-	"foyer_staircase.glb",
-	"four_car_garage.glb",
-	"living_room.glb",
+const ASSET_PATHS := [
+	"res://villa_exterior.glb",
+	"res://villa_interior_blockout.glb",
+	"res://pool_and_swing_area.glb",
+	"res://assets/environment/villa/foyer_staircase.glb",
+	"res://assets/environment/villa/four_car_garage.glb",
+	"res://assets/environment/villa/living_room.glb",
 ]
 
 func _run() -> void:
 	print("\n========== GCS VILLA ASSET AUDIT ==========")
-	for file_name in ASSETS:
-		var path := VILLA_DIR + file_name
+	for path in ASSET_PATHS:
 		if not ResourceLoader.exists(path):
 			print("[MISSING] ", path)
 			continue
@@ -31,15 +28,15 @@ func _run() -> void:
 		var instance := packed.instantiate()
 		var bounds := _collect_bounds(instance)
 		if bounds.size == Vector3.ZERO:
-			print("[NO MESH BOUNDS] ", file_name)
+			print("[NO MESH BOUNDS] ", path)
 		else:
 			print("[OK] %s | size=%s | center=%s" % [
-				file_name,
+				path,
 				str(bounds.size),
 				str(bounds.position + bounds.size * 0.5)
 			])
 		instance.free()
-	print("========== END VILLA AUDIT ==========\n")
+	print("========== END VILLA AUDIT =========\n")
 
 func _collect_bounds(root: Node) -> AABB:
 	var result := AABB()
