@@ -77,26 +77,26 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _make_routes() -> void:
 	# Sidewalk-side lanes alongside central boulevard and the outer town avenues.
 	for x in [-88.0, -80.0, 80.0, 88.0, 116.0, 124.0, 166.0, 174.0, 216.0, 224.0, 266.0, 274.0, 316.0, 324.0]:
-		_routes.append([Vector3(x,0.12,-158), Vector3(x,0.12,-80), Vector3(x,0.12,0), Vector3(x,0.12,80), Vector3(x,0.12,158)])
+		_routes.append([Vector3(x,0.0,-158), Vector3(x,0.0,-80), Vector3(x,0.0,0), Vector3(x,0.0,80), Vector3(x,0.0,158)])
 	# Cross-sidewalk routes around shopping and civic blocks.
 	for z in [-112.0, -62.0, 28.0, 68.0, 112.0]:
-		_routes.append([Vector3(-76,0.12,z), Vector3(-25,0.12,z), Vector3(25,0.12,z), Vector3(76,0.12,z)])
+		_routes.append([Vector3(-76,0.0,z), Vector3(-25,0.0,z), Vector3(25,0.0,z), Vector3(76,0.0,z)])
 	# Extend ordinary pedestrian routes into the regional city, lake town,
 	# coastal district, river promenades and the second city.
-	_routes.append([Vector3(-145,0.12,430), Vector3(-120,0.12,520), Vector3(-95,0.12,610), Vector3(-70,0.12,690)])
-	_routes.append([Vector3(405,0.12,80), Vector3(470,0.12,120), Vector3(535,0.12,160), Vector3(600,0.12,200)])
-	_routes.append([Vector3(-30,0.12,-470), Vector3(45,0.12,-520), Vector3(120,0.12,-570), Vector3(195,0.12,-620)])
-	_routes.append([Vector3(-700,0.12,-10), Vector3(-630,0.12,35), Vector3(-560,0.12,80), Vector3(-490,0.12,125)])
-	_routes.append([Vector3(490,0.12,-560), Vector3(530,0.12,-620), Vector3(570,0.12,-680), Vector3(610,0.12,-740)])
-	_routes.append([Vector3(820,0.12,-150), Vector3(920,0.12,-70), Vector3(1020,0.12,20), Vector3(1120,0.12,110)])
-	_routes.append([Vector3(820,0.12,220), Vector3(920,0.12,250), Vector3(1020,0.12,275), Vector3(1120,0.12,300)])
-	_routes.append([Vector3(329,0.12,-600), Vector3(329,0.12,-200), Vector3(329,0.12,200), Vector3(329,0.12,600)])
-	_routes.append([Vector3(391,0.12,-600), Vector3(391,0.12,-200), Vector3(391,0.12,200), Vector3(391,0.12,600)])
+	_routes.append([Vector3(-145,0.0,430), Vector3(-120,0.0,520), Vector3(-95,0.0,610), Vector3(-70,0.0,690)])
+	_routes.append([Vector3(405,0.0,80), Vector3(470,0.0,120), Vector3(535,0.0,160), Vector3(600,0.0,200)])
+	_routes.append([Vector3(-30,0.0,-470), Vector3(45,0.0,-520), Vector3(120,0.0,-570), Vector3(195,0.0,-620)])
+	_routes.append([Vector3(-700,0.0,-10), Vector3(-630,0.0,35), Vector3(-560,0.0,80), Vector3(-490,0.0,125)])
+	_routes.append([Vector3(490,0.0,-560), Vector3(530,0.0,-620), Vector3(570,0.0,-680), Vector3(610,0.0,-740)])
+	_routes.append([Vector3(820,0.0,-150), Vector3(920,0.0,-70), Vector3(1020,0.0,20), Vector3(1120,0.0,110)])
+	_routes.append([Vector3(820,0.0,220), Vector3(920,0.0,250), Vector3(1020,0.0,275), Vector3(1120,0.0,300)])
+	_routes.append([Vector3(329,0.0,-600), Vector3(329,0.0,-200), Vector3(329,0.0,200), Vector3(329,0.0,600)])
+	_routes.append([Vector3(391,0.0,-600), Vector3(391,0.0,-200), Vector3(391,0.0,200), Vector3(391,0.0,600)])
 	# New Marina Drive, supertall skyline, lighthouse and forest walking routes.
-	_routes.append([Vector3(380,0.12,-500), Vector3(450,0.12,-500), Vector3(550,0.12,-500), Vector3(640,0.12,-500)])
-	_routes.append([Vector3(380,0.12,-535), Vector3(470,0.12,-535), Vector3(560,0.12,-535), Vector3(640,0.12,-535)])
-	_routes.append([Vector3(430,0.12,-650), Vector3(500,0.12,-650), Vector3(570,0.12,-650), Vector3(640,0.12,-650)])
-	_routes.append([Vector3(700,0.12,-460), Vector3(760,0.12,-460), Vector3(820,0.12,-460), Vector3(820,0.12,-380)])
+	_routes.append([Vector3(380,0.0,-500), Vector3(450,0.0,-500), Vector3(550,0.0,-500), Vector3(640,0.0,-500)])
+	_routes.append([Vector3(380,0.0,-535), Vector3(470,0.0,-535), Vector3(560,0.0,-535), Vector3(640,0.0,-535)])
+	_routes.append([Vector3(430,0.0,-650), Vector3(500,0.0,-650), Vector3(570,0.0,-650), Vector3(640,0.0,-650)])
+	_routes.append([Vector3(700,0.0,-460), Vector3(760,0.0,-460), Vector3(820,0.0,-460), Vector3(820,0.0,-380)])
 
 
 	# Citywide sidewalk routes mirror the 17 m arterial grid. Walkers stay
@@ -105,27 +105,27 @@ func _make_routes() -> void:
 		for side in [-1.0,1.0]:
 			var sidewalk_z := road_z + side * 10.7
 			_routes.append([
-				Vector3(-1700.0,0.12,sidewalk_z),
-				Vector3(-850.0,0.12,sidewalk_z),
-				Vector3(0.0,0.12,sidewalk_z),
-				Vector3(850.0,0.12,sidewalk_z),
-				Vector3(1700.0,0.12,sidewalk_z)
+				Vector3(-1700.0,0.0,sidewalk_z),
+				Vector3(-850.0,0.0,sidewalk_z),
+				Vector3(0.0,0.0,sidewalk_z),
+				Vector3(850.0,0.0,sidewalk_z),
+				Vector3(1700.0,0.0,sidewalk_z)
 			])
 	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
 		for side in [-1.0,1.0]:
 			var sidewalk_x := road_x + side * 10.7
 			_routes.append([
-				Vector3(sidewalk_x,0.12,-1700.0),
-				Vector3(sidewalk_x,0.12,-850.0),
-				Vector3(sidewalk_x,0.12,0.0),
-				Vector3(sidewalk_x,0.12,850.0),
-				Vector3(sidewalk_x,0.12,1700.0)
+				Vector3(sidewalk_x,0.0,-1700.0),
+				Vector3(sidewalk_x,0.0,-850.0),
+				Vector3(sidewalk_x,0.0,0.0),
+				Vector3(sidewalk_x,0.0,850.0),
+				Vector3(sidewalk_x,0.0,1700.0)
 			])
 	# Outer residential corridors, town market and coastal pedestrian promenade.
 	for x in [-930.0,930.0]:
-		_routes.append([Vector3(x+7.2,0.12,-1600.0),Vector3(x+7.2,0.12,-800.0),Vector3(x+7.2,0.12,0.0),Vector3(x+7.2,0.12,800.0),Vector3(x+7.2,0.12,1500.0)])
+		_routes.append([Vector3(x+7.2,0.0,-1600.0),Vector3(x+7.2,0.0,-800.0),Vector3(x+7.2,0.0,0.0),Vector3(x+7.2,0.0,800.0),Vector3(x+7.2,0.0,1500.0)])
 	for z in [820.0,1210.0]:
-		_routes.append([Vector3(-1700.0,0.12,z+8.2),Vector3(-850.0,0.12,z+8.2),Vector3(0.0,0.12,z+8.2),Vector3(850.0,0.12,z+8.2),Vector3(1700.0,0.12,z+8.2)])
+		_routes.append([Vector3(-1700.0,0.0,z+8.2),Vector3(-850.0,0.0,z+8.2),Vector3(0.0,0.0,z+8.2),Vector3(850.0,0.0,z+8.2),Vector3(1700.0,0.0,z+8.2)])
 
 func _spawn_crowd() -> void:
 	for i in range(pedestrian_count):
@@ -143,7 +143,7 @@ func _spawn_crowd() -> void:
 		root.add_child(rig)
 		var torso := _box_part(rig, "Torso", Vector3(0.43,0.62,0.25), Vector3(0,1.18,0), shirt)
 		var head := _sphere_part(rig, "Head", 0.19, Vector3(0,1.72,0), skin)
-		_box_part(rig, "Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
+		_box_part(rig, "Hair", Vector3(0.34,0.0,0.34), Vector3(0,1.87,0), _hair_material)
 		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		var right_leg := _limb(rig, "Right_Leg", Vector3(0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
 		_box_part(left_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
@@ -283,7 +283,7 @@ func _spawn_tourists() -> void:
 		else:
 			# Warm-weather shirt and knee-length shorts.
 			_box_part(rig, "Tourist_Shorts", Vector3(0.40,0.32,0.24), Vector3(0,0.62,0), pants)
-			_box_part(rig, "Tourist_Hair", Vector3(0.34,0.12,0.34), Vector3(0,1.87,0), _hair_material)
+			_box_part(rig, "Tourist_Hair", Vector3(0.34,0.0,0.34), Vector3(0,1.87,0), _hair_material)
 		if i % 4 == 0:
 			_box_part(rig, "Tourist_Backpack", Vector3(0.30,0.42,0.16), Vector3(0,1.28,0.19), outfit_accent)
 		var left_leg := _limb(rig, "Left_Leg", Vector3(-0.12,0.76,0), Vector3(0.14,0.67,0.16), pants)
