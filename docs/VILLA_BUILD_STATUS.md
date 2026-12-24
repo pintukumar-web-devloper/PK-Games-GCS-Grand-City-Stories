@@ -14,7 +14,7 @@ The three assets above were generated with Creative Claw. The image-generation w
 
 ## Recovered source assets
 
-The following original GLBs have been recovered from the ChatGPT file library and copied into a local handoff bundle. They are **not yet stored as binary files in this GitHub repository**.
+The following original GLBs were recovered and are now present as binary files at the repository root. Their scene import and placement still require Godot validation.
 
 | Source model | Intended repository path | Verified condition |
 |---|---|---|
@@ -44,7 +44,7 @@ A local handoff archive named `GCS_Angel_Valley_Villa_Assets_Pack.zip` contains 
 
 ## Current limitation
 
-The connected GitHub workflow can update repository text files, but no direct local-file-to-repository binary transfer action is available here. Therefore the GLB files and generated image files are **not yet committed as binary assets**. Creative Claw has permanent URLs for the newly generated outputs, but those URLs are references, not copies inside the GitHub repository. The local ZIP is a handoff package, not a GitHub upload or a finished assembled villa.
+The generated foyer, garage and living-room modules and generated image files remain outside the repository. The three recovered villa GLBs listed above are committed at repository root. Creative Claw has permanent URLs for the newly generated outputs, but those URLs are references, not copies inside the GitHub repository. The local ZIP is a handoff package, not a GitHub upload or a finished assembled villa.
 
 
 ## Runway workspace check — 19 December 2026
@@ -129,6 +129,6 @@ Validation note: this interaction is currently keyboard-based and has not been t
 
 Added `scenes/world/villa_home_assembly.tscn` and `scripts/world/villa_home_assembly.gd`, and connected the assembly scene to `scenes/world/world_root.tscn`. The assembly script loads the exterior and interior GLBs from `assets/environment/villa/` when those exact files exist. The interior's source Z-up layout is rotated into Godot's Y-up world; a hero spawn marker is placed in the living-room area, and a broad ground collision slab is added under the interior blockout. `world_root.gd` now prefers that interior marker and otherwise falls back to the courtyard spawn.
 
-A GitHub check of `assets/environment/villa/` currently returns only `README.md`; the three GLB binaries are not present in that folder. The source files exist in the current working upload area, but have not been committed to GitHub. Therefore the new scene wiring is committed, but the game will still use the courtyard fallback until the GLB binaries are actually added. The interior spawn transform and exterior scale are provisional and still require Godot visual/runtime validation. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified.
+The three GLB binaries are committed at repository root (`villa_exterior.glb`, `villa_interior_blockout.glb`, `pool_and_swing_area.glb`), and `scripts/world/villa_home_assembly.gd` loads/detects them from those root paths. They are not stored under `assets/environment/villa/`. Therefore the new scene wiring is committed, but the game will still use the courtyard fallback until the GLB binaries are actually added. The interior spawn transform and exterior scale are provisional and still require Godot visual/runtime validation. The pool/swing GLB is detected but not placed because its alignment to the house has not been verified.
 
 This is integration wiring, not a completed or tested in-house spawn yet.
