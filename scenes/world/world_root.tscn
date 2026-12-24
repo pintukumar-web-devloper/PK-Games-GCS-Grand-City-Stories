@@ -1,10 +1,11 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/villa_courtyard.tscn" id="3_courtyard"]
 [ext_resource type="PackedScene" path="res://scenes/world/villa_home_assembly.tscn" id="4_villa_home"]
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_rebuilt_city.tscn" id="5_city"]
+[ext_resource type="PackedScene" path="res://scenes/world/city_boutique_district.tscn" id="22_boutiques"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_npc_crowd.tscn" id="11_npc_crowd"]
 [ext_resource type="PackedScene" path="res://scenes/world/city_vehicle_fleet.tscn" id="12_vehicle_fleet"]
 [ext_resource type="PackedScene" path="res://scenes/world/player_bodyguard_escort.tscn" id="13_bodyguards"]
@@ -50,6 +51,8 @@ position = Vector3(0, 0, 0)
 
 [node name="AngelValleyRebuiltCity" parent="." instance=ExtResource("5_city")]
 position = Vector3(0, 0, 0)
+
+[node name="CityBoutiqueDistrict" parent="." instance=ExtResource("22_boutiques")]
 
 [node name="CityNPCCrowd" parent="." instance=ExtResource("11_npc_crowd")]
 
