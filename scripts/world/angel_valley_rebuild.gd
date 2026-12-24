@@ -6,7 +6,7 @@ extends Node3D
 @export var build_on_ready := true
 @export_range(1, 3) var detail_tier := 2
 
-var asphalt: StandardMaterial3D
+var asphalt: Material
 var concrete: StandardMaterial3D
 var glass: StandardMaterial3D
 var warm_wall: StandardMaterial3D
@@ -60,7 +60,32 @@ func build_city() -> void:
 	_build_outer_village_hamlets()
 
 func _make_materials() -> void:
-	asphalt = _mat(Color(0.055, 0.062, 0.068), 0.02, 0.92)
+	var asphalt_shader := Shader.new()
+	asphalt_shader.code = """
+shader_type spatial;
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+void fragment() {
+	vec2 fine_cell = floor(UV * vec2(1250.0, 92.0));
+	vec2 broad_cell = floor(UV * vec2(74.0, 12.0));
+	float grain = hash21(fine_cell);
+	float patch = hash21(broad_cell);
+	float wear = hash21(floor(UV * vec2(18.0, 5.0)));
+	float tone = 0.91 + grain * 0.11 + patch * 0.035;
+	float faded = smoothstep(0.72, 0.96, wear) * 0.035;
+	vec3 base = vec3(0.052, 0.060, 0.067);
+	ALBEDO = base * tone + vec3(faded);
+	METALLIC = 0.015;
+	ROUGHNESS = 0.93;
+	SPECULAR = 0.18;
+}
+"""
+	var asphalt_material := ShaderMaterial.new()
+	asphalt_material.shader = asphalt_shader
+	asphalt = asphalt_material
 	concrete = _mat(Color(0.43, 0.45, 0.44), 0.0, 0.86)
 	glass = _mat(Color(0.025, 0.13, 0.19), 0.48, 0.18)
 	warm_wall = _mat(Color(0.68, 0.59, 0.46), 0.0, 0.83)
