@@ -673,17 +673,31 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	_architectural_shell(label+"_Side_Bay_Window_Base",p+Vector3(width*0.5+0.42,3.0,0.0),0.9,3.8,2.5,trim)
 	_house_detail_quad(label+"_Side_Bay_Glazing",Vector3(p.x+width*0.5+0.90,2.25,p.z-1.55),Vector3(p.x+width*0.5+0.90,2.25,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z-1.55),glass)
 	_quad_mesh(label+"_Front_Door",Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07),frame_mat)
+	# Recessed door panels, a stone surround and a small metal handle give the entrance depth.
+	_house_detail_quad(label+"_Door_Upper_Inset",Vector3(p.x-0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+2.25,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+2.25,p.z-depth*0.5-0.095),trim)
+	_house_detail_quad(label+"_Door_Lower_Inset",Vector3(p.x-0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.08,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+1.08,p.z-depth*0.5-0.095),trim)
+	_cylinder(label+"_Door_Handle",0.055,0.055,0.12,Vector3(p.x+0.43,p.y+1.22,p.z-depth*0.5-0.14),frame_mat,10)
 	for side in [-1.0,1.0]:
 		_cylinder(label+"_Porch_Column",0.16,0.14,3.0,Vector3(p.x+side*1.6,p.y+1.5,p.z-depth*0.5-1.0),trim,12)
-	# Entrance canopy, stone doorstep and rainwater downpipe add residential scale cues.
+		_architectural_shell(label+"_Entrance_Lamp_Housing",Vector3(p.x+side*1.12,p.y+2.05,p.z-depth*0.5-0.18),0.22,0.18,0.34,frame_mat)
+		_sphere(label+"_Entrance_Lamp_Glass",0.12,Vector3(p.x+side*1.12,p.y+2.08,p.z-depth*0.5-0.285),glass,Vector3(0.72,1.0,0.55))
+	# Entrance canopy, stone doorstep and layered approach steps.
 	_plane(label+"_Entrance_Canopy",Vector2(4.6,2.0),Vector3(p.x,p.y+3.05,p.z-depth*0.5-1.0),roof_mat)
 	_plane(label+"_Stone_Doorstep",Vector2(2.5,1.0),Vector3(p.x,p.y+0.08,p.z-depth*0.5-0.55),trim)
+	for step_index in range(3):
+		var step_depth := 0.42
+		var step_y := p.y+0.11+float(step_index)*0.16
+		_architectural_shell(label+"_Entry_Stone_Step_%d" % step_index,Vector3(p.x,step_y,p.z-depth*0.5-0.95-float(step_index)*0.36),2.65,step_depth,0.16,concrete)
 	_cylinder(label+"_Rainwater_Downpipe",0.10,0.10,height+0.25,Vector3(p.x+width*0.48,p.y+height*0.5,p.z-depth*0.48),frame_mat,8)
 	# A subset of homes receives a balcony and rooftop water tank to keep the skyline varied.
 	if variant % 4 == 0:
 		var balcony_y := p.y+4.15
 		_plane(label+"_Front_Balcony_Slab",Vector2(4.8,1.25),Vector3(p.x,p.y+3.85,p.z-depth*0.5-0.72),concrete)
 		_quad_mesh(label+"_Front_Balcony_Railing",Vector3(p.x-2.35,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+2.35,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+2.35,balcony_y+0.92,p.z-depth*0.5-1.30),Vector3(p.x-2.35,balcony_y+0.92,p.z-depth*0.5-1.30),glass)
+		for baluster_index in range(9):
+			var bx := p.x-2.15+float(baluster_index)*0.5375
+			_cylinder(label+"_Balcony_Metal_Baluster",0.035,0.035,0.92,Vector3(bx,balcony_y+0.46,p.z-depth*0.5-1.34),frame_mat,6)
+		_plane(label+"_Balcony_Handrail",Vector2(4.9,0.16),Vector3(p.x,balcony_y+0.96,p.z-depth*0.5-1.34),trim)
 	if variant % 7 == 0:
 		_cylinder(label+"_Roof_Water_Tank",0.78,0.78,1.55,Vector3(p.x+width*0.27,ridge_y+0.9,p.z+depth*0.18),concrete,16)
 	_add_cylinder_collision(label+"_Collision",p+Vector3(0,height*0.5,0),maxf(width,depth)*0.46,height+0.5)
