@@ -57,3 +57,4 @@ The archive uploads (`68-transportation-001 (1).zip`, `Obj.zip`, `textures.rar`)
 - ZIP/RAR binary payloads are not fully extractable through the connected GitHub file interface. `textures.rar` and the gangster/thug-labelled archives were not extracted or integrated. No archive was deleted because its full contents and dependencies have not been verified.
 - The two root-level `Fortuner.mtl` and `glk.mtl` files remain unpaired with matching root-level OBJ files; they are source material files, not standalone models.
 - No Godot editor import, Android build, or on-device runtime test was performed in this audit. GLB import validity, material appearance, rig compatibility and scene performance remain to be tested in Godot.
+- Checked all 19 tracked GLB files at the binary-container header level: each has the glTF magic, version 2, and a declared byte length matching the actual file size. This does not replace Godot importer or visual/animation testing.
