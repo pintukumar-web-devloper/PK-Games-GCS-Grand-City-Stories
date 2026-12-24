@@ -369,7 +369,6 @@ func _cylinder(label: String, radius: float, height: float, p: Vector3, material
 	node.material_override = material
 	node.position = p
 	add_child(node)
-	return node
 
 func _sphere(label: String, radius: float, p: Vector3, material: Material) -> void:
 	var mesh := SphereMesh.new()
@@ -396,3 +395,4 @@ func _box(label: String, size: Vector3, p: Vector3, material: Material) -> MeshI
 	node.material_override = material
 	node.position = p
 	add_child(node)
+	return node
