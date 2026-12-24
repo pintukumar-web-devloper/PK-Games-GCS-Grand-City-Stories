@@ -14,6 +14,7 @@ const LEVEL_COUNTS := [6, 8, 10, 12, 16, 20]
 
 var _guards: Array[Node3D] = []
 var _hero: Node3D
+var _active_count := 6
 var _time := 0.0
 var _suit_dark: StandardMaterial3D
 var _suit_light: StandardMaterial3D
@@ -63,6 +64,7 @@ func _resolve_hero() -> void:
 func set_guard_level(level: int) -> void:
 	guard_level = clampi(level, 1, 6)
 	var active := get_active_guard_count()
+	_active_count = active
 	for i in range(_guards.size()):
 		_guards[i].visible = i < active
 	_place_initial_formation()
@@ -76,12 +78,13 @@ func set_guard_count(count: int) -> void:
 			break
 	guard_level = level
 	set_guard_level(level)
+	_active_count = safe_count
 	# Allow an exact count for missions/rewards, not only tier presets.
 	for i in range(_guards.size()):
 		_guards[i].visible = i < safe_count
 
 func get_active_guard_count() -> int:
-	return LEVEL_COUNTS[clampi(guard_level, 1, 6) - 1]
+	return _active_count
 
 func get_max_guard_count() -> int:
 	return MAX_GUARDS
@@ -94,7 +97,7 @@ func command_follow(enabled: bool) -> void:
 func _formation_offset(index: int) -> Vector3:
 	var row := int(index / 2) + 1
 	var side := -1.0 if index % 2 == 0 else 1.0
-	var extra_width := float(row / 5) * 0.25
+	var extra_width := (float(row) / 5.0) * 0.25
 	return Vector3(side * (formation_width + extra_width), 0.0, float(row) * follow_distance)
 
 func _place_initial_formation() -> void:
