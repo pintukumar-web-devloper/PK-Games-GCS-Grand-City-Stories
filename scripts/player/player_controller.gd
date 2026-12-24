@@ -251,20 +251,23 @@ func _physics_process(delta: float) -> void:
 	var target := direction * target_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
+	var jump_started := false
 	if is_on_floor() and (Input.is_action_just_pressed("ui_accept") or _jump_requested):
 		_jump_requested = false
 		velocity.y = jump_velocity
 		_was_airborne = true
+		jump_started = true
 		play_extra_animation("Run Jump")
 		_landing_animation_lock = 0.25
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-	else:
-		if _was_airborne:
-			_was_airborne = false
-			_landing_animation_lock = 0.45
-			play_extra_animation("Land Three Point")
-		velocity.y = maxf(velocity.y, 0.0)
+	if not jump_started:
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		else:
+			if _was_airborne:
+				_was_airborne = false
+				_landing_animation_lock = 0.45
+				play_extra_animation("Land Three Point")
+			velocity.y = maxf(velocity.y, 0.0)
 	move_and_slide()
 	if _landing_animation_lock > 0.0:
 		_landing_animation_lock = maxf(0.0, _landing_animation_lock - delta)
