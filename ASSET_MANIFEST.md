@@ -195,3 +195,12 @@ Do not mark an asset as release-ready until its source/license and import checks
 - The active city generator does not instantiate BoxMesh geometry. The new building shells are authored from custom mesh triangles; existing imported villa and boutique GLBs remain preserved and connected.
 - The old `city_signature_district` and other legacy city scripts remain disconnected from WorldRoot; they are retained pending a reference audit rather than deleted blindly. Their presence in the repository does not mean they are part of the active rebuilt city.
 - This is a procedural architecture pass, not a claim that every building is a unique hand-authored photorealistic asset. Detailed texture maps, authored GLB landmarks, LODs, collision/road clearance, Godot import/render validation and Android performance checks remain outstanding.
+
+
+## Expanded cinematic wilderness and terrain pass — 2026-12-24
+
+- Expanded the generated valley terrain footprint from 2.6 km square to 4.2 km square, increased terrain tessellation, and expanded the world ground-collision plane to match.
+- Added a batched MultiMesh forest belt with 520 planned tree placements and a separate batched canopy/trunk mesh, plus woodland boulders. Batching avoids creating hundreds of independent tree nodes.
+- Replaced the soft sphere-based distant mountain silhouette with custom faceted rock-peak meshes, layered ridgelines, eastern cliff peaks, a dark ravine around Angel Falls and stepped waterfall pools.
+- Added subtle world fog and glow settings for a more cinematic atmospheric distance effect.
+- The expanded wilderness is still procedural geometry and stylized material work. It is not scanned photogrammetry or a collection of unique authored mountain/forest GLBs. The 4 GB Android performance, fog/glow cost, terrain collision alignment and Godot shader/render result must be checked in the agreed final test pass.
