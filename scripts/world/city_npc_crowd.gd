@@ -92,6 +92,11 @@ func _make_routes() -> void:
 	_routes.append([Vector3(820,0.12,220), Vector3(920,0.12,250), Vector3(1020,0.12,275), Vector3(1120,0.12,300)])
 	_routes.append([Vector3(329,0.12,-600), Vector3(329,0.12,-200), Vector3(329,0.12,200), Vector3(329,0.12,600)])
 	_routes.append([Vector3(391,0.12,-600), Vector3(391,0.12,-200), Vector3(391,0.12,200), Vector3(391,0.12,600)])
+	# New Marina Drive, supertall skyline, lighthouse and forest walking routes.
+	_routes.append([Vector3(380,0.12,-500), Vector3(450,0.12,-500), Vector3(550,0.12,-500), Vector3(640,0.12,-500)])
+	_routes.append([Vector3(380,0.12,-535), Vector3(470,0.12,-535), Vector3(560,0.12,-535), Vector3(640,0.12,-535)])
+	_routes.append([Vector3(430,0.12,-650), Vector3(500,0.12,-650), Vector3(570,0.12,-650), Vector3(640,0.12,-650)])
+	_routes.append([Vector3(700,0.12,-460), Vector3(760,0.12,-460), Vector3(820,0.12,-460), Vector3(820,0.12,-380)])
 
 func _spawn_crowd() -> void:
 	for i in range(pedestrian_count):
@@ -207,7 +212,10 @@ func _spawn_tourists() -> void:
 		Vector3(20, 0.12, 116),
 		Vector3(-315, 0.12, 48),
 		Vector3(-760, 0.12, 650),
-		Vector3(970, 0.12, 270)
+		Vector3(970, 0.12, 270),
+		Vector3(500, 0.12, -535),
+		Vector3(640, 0.12, -700),
+		Vector3(760, 0.12, -460)
 	]
 	for i in range(tourist_count):
 		var anchor: Vector3 = anchors[i % anchors.size()]
