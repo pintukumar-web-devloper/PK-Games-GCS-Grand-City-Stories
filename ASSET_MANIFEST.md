@@ -238,3 +238,9 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Extended Angel Valley with two outer residential neighbourhood corridors, additional individually detailed houses, a six-bay old-town market arcade, a civic hall and a bus terminal.
 - Existing imported villa, boutique and other landmark assets are untouched.
 - Geometry is procedural scene generation; this is not a photorealistic imported castle/building pack. Static source edits only; Godot parse/runtime and Android performance have not been verified.
+
+## Angel Valley terrain detail pass
+
+- The generated valley floor now uses a 192 × 192 tessellated grid (up from 112 × 112) and an additional low-amplitude terrain variation layer to reduce broad faceting.
+- This is a procedural terrain-detail improvement, not a replacement for authored rock/cliff meshes or imported landscape assets.
+- Godot editor parsing, visual inspection, collision alignment, and Android performance still require runtime validation.
