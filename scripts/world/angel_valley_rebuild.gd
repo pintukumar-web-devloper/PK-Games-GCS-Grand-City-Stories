@@ -68,7 +68,7 @@ func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
 	m.roughness = rough
 	return m
 
-func _plane(label: String, size: Vector2, p: Vector3, material: Material, parent: Node = self) -> MeshInstance3D:
+func _plane(label: String, size: Vector2, p: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := PlaneMesh.new()
 	mesh.size = size
 	var node := MeshInstance3D.new()
@@ -76,10 +76,10 @@ func _plane(label: String, size: Vector2, p: Vector3, material: Material, parent
 	node.mesh = mesh
 	node.material_override = material
 	node.position = p
-	parent.add_child(node)
+	add_child(node)
 	return node
 
-func _cylinder(label: String, bottom: float, top: float, height: float, p: Vector3, material: Material, sides: int = 12, parent: Node = self) -> MeshInstance3D:
+func _cylinder(label: String, bottom: float, top: float, height: float, p: Vector3, material: Material, sides: int = 12) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
 	mesh.bottom_radius = bottom
 	mesh.top_radius = top
@@ -94,7 +94,7 @@ func _cylinder(label: String, bottom: float, top: float, height: float, p: Vecto
 	parent.add_child(node)
 	return node
 
-func _sphere(label: String, radius: float, p: Vector3, material: Material, scale: Vector3 = Vector3.ONE, parent: Node = self) -> MeshInstance3D:
+func _sphere(label: String, radius: float, p: Vector3, material: Material, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius * 2.0
