@@ -558,8 +558,8 @@ func _build_airport_and_rail_hub() -> void:
 	for x in [-1430.0, -800.0]:
 		for z in [240.0, 280.0]:
 			_cylinder("Runway_End_Light", 0.18, 0.18, 0.4, Vector3(x, 0.25, z), lamp_glow, 8)
-	_cylinder("Airport_Terminal_Main", 34, 28, 13, Vector3(-1100, 6.5, 165), terminal_glass, 24)
-	_cylinder("Airport_Terminal_Roof", 36, 30, 1.8, Vector3(-1100, 13.7, 165), roof_mat, 24)
+	_architectural_shell("Airport_Terminal_Glass_Concourse", Vector3(-1100, 0.2, 165), 68, 56, 13, terminal_glass)
+	_architectural_shell("Airport_Terminal_Roof_Mezzanine", Vector3(-1100, 13.2, 165), 72, 60, 1.8, roof_mat)
 	for x in [-1120.0, -1100.0, -1080.0]:
 		_cylinder("Airport_Apron_Column", 0.45, 0.45, 9.0, Vector3(x, 4.5, 140), concrete, 10)
 	_plane("Rail_Corridor_Bed", Vector2(1450, 22), Vector3(0, -0.08, -900), dark_wall)
@@ -567,8 +567,8 @@ func _build_airport_and_rail_hub() -> void:
 		_cylinder("Rail_Track", 0.16, 0.16, 1450, Vector3(0, 0.1, z), roof_mat, 8).rotation.z = PI * 0.5
 	for x in [-180.0, 0.0, 180.0]:
 		_plane("Rail_Platform", Vector2(150, 7), Vector3(x, 0.35, -875), concrete)
-	_cylinder("Angel_Valley_Station_Hall", 24, 20, 9, Vector3(0, 4.5, -850), warm_wall, 20)
-	_cylinder("Station_Glass_Concourse", 20, 17, 5, Vector3(0, 8.0, -850), terminal_glass, 20)
+	_architectural_shell("Angel_Valley_Station_Hall", Vector3(0, 0.2, -850), 48, 40, 9, warm_wall)
+	_architectural_shell("Station_Glass_Concourse", Vector3(0, 9.2, -850), 40, 34, 5, terminal_glass)
 	for x in range(-60, 61, 20):
 		_cylinder("Station_Platform_Lamp", 0.12, 0.1, 5.5, Vector3(float(x), 3.1, -875), roof_mat, 8)
 		_sphere("Station_Lamp_Glow", 0.2, Vector3(float(x), 5.9, -875), lamp_glow)
