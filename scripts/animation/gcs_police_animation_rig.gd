@@ -32,6 +32,7 @@ func _ready() -> void:
 	_build_walk()
 	_build_run()
 	_build_talking()
+	_build_action_poses()
 	var err := animation_player.add_animation_library("police", _library)
 	if err != OK:
 		push_warning("GCSPoliceAnimationRig: animation library registration failed: %s" % err)
@@ -76,6 +77,36 @@ func _build_talking() -> void:
 	_add_swing(anim, ["Spine2"], Vector3(0.0, 0.0, 0.06), 0.045)
 	_add_swing(anim, ["L UpperArm"], Vector3(0.12, 0.0, 0.0), -0.12)
 	_library.add_animation("Talking", anim)
+
+func _build_action_poses() -> void:
+	_add_pose("Alert", 0.7, [["Spine2", Vector3(0.12, 0.0, 0.0)], ["Neck", Vector3(-0.08, 0.0, 0.0)], ["L UpperArm", Vector3(-0.25, 0.0, 0.0)], ["R UpperArm", Vector3(-0.25, 0.0, 0.0)]])
+	_add_pose("DodgeLeft", 0.55, [["Spine", Vector3(0.0, 0.0, 0.28)], ["L Thigh", Vector3(0.0, 0.0, -0.2)], ["R Thigh", Vector3(0.0, 0.0, -0.12)]])
+	_add_pose("DodgeRight", 0.55, [["Spine", Vector3(0.0, 0.0, -0.28)], ["L Thigh", Vector3(0.0, 0.0, 0.12)], ["R Thigh", Vector3(0.0, 0.0, 0.2)]])
+	_add_pose("HitReact", 0.65, [["Spine2", Vector3(-0.22, 0.0, 0.0)], ["Neck", Vector3(0.12, 0.0, 0.0)], ["L UpperArm", Vector3(-0.3, 0.0, 0.0)], ["R UpperArm", Vector3(-0.3, 0.0, 0.0)]])
+	_add_pose("Fall", 0.9, [["Spine", Vector3(-0.55, 0.0, 0.0)], ["L Thigh", Vector3(0.45, 0.0, 0.0)], ["R Thigh", Vector3(0.45, 0.0, 0.0)]])
+	_add_pose("Recover", 0.85, [["Spine", Vector3(0.35, 0.0, 0.0)], ["L Thigh", Vector3(-0.25, 0.0, 0.0)], ["R Thigh", Vector3(-0.25, 0.0, 0.0)]])
+	_add_pose("ArrestPose", 0.7, [["L UpperArm", Vector3(-0.65, 0.0, 0.0)], ["R UpperArm", Vector3(-0.65, 0.0, 0.0)], ["L Forearm", Vector3(-0.45, 0.0, 0.0)], ["R Forearm", Vector3(-0.45, 0.0, 0.0)]])
+
+func _add_pose(label: String, duration: float, poses: Array) -> void:
+	var anim := Animation.new()
+	anim.resource_name = label
+	anim.length = duration
+	anim.loop_mode = Animation.LOOP_NONE
+	for pose in poses:
+		var index := _find_bone(str(pose[0]))
+		if index < 0:
+			continue
+		var bone_name := _skeleton.get_bone_name(index)
+		var rest_rotation := _skeleton.get_bone_rest(index).basis.get_rotation_quaternion()
+		var track := anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(track, NodePath(str(_root.get_path_to(_skeleton)) + ":" + bone_name))
+		var axis_angles: Vector3 = pose[1]
+		var angle := axis_angles.length()
+		var target := rest_rotation * (Quaternion(axis_angles.normalized(), angle) if angle > 0.0001 else Quaternion.IDENTITY)
+		anim.track_insert_key(track, 0.0, rest_rotation)
+		anim.track_insert_key(track, duration * 0.35, target)
+		anim.track_insert_key(track, duration, rest_rotation)
+	_library.add_animation(label, anim)
 
 func _new_loop(label: String, duration: float) -> Animation:
 	var anim := Animation.new()
