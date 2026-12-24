@@ -16,6 +16,12 @@ const WEAPON_SLOT_NAMES := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
 ## UI inventory catalogue. Model paths are enabled only after import validation.
 const WEAPON_HUD_SLOTS := ["FIST", "PISTOL", "AK47", "GLOCK17", "GRENADE"]
 const NAVY_SHIP_EQUIPMENT := ["RPG-7"]
+const WEAPON_SCENE_PATHS := {
+	1: ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"],
+	2: ["res://AK47.blend", "res://AK47.glb", "res://weapons/AK47.glb"],
+	3: ["res://Glock17.glb", "res://glock17.glb", "res://weapons/Glock17.glb"],
+	4: ["res://Grenade.glb", "res://grenade.glb", "res://weapons/Grenade.glb"]
+}
 
 var _joy_id := -1
 var _camera_id := -1
@@ -47,10 +53,21 @@ const IMPORTED_CARS := [
 const JOY_RADIUS := 76.0
 
 func _ready() -> void:
+	_refresh_weapon_availability()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 	_build_phone_ui()
+
+func _refresh_weapon_availability() -> void:
+	_weapon_slot_available = [true, false, false, false, false]
+	for slot in WEAPON_SCENE_PATHS.keys():
+		for path in WEAPON_SCENE_PATHS[slot]:
+			if not ResourceLoader.exists(path):
+				continue
+			if load(path) is PackedScene:
+				_weapon_slot_available[int(slot)] = true
+				break
 
 func _run_rect() -> Rect2:
 	return Rect2(size.x - 190.0, size.y - 185.0, 150.0, 150.0)
