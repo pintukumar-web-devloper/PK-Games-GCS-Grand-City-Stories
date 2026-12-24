@@ -32,6 +32,7 @@ func build_city() -> void:
 	_build_citywide_road_connections()
 	_build_citywide_road_markings_and_collisions()
 	_build_arterial_lane_details()
+	_build_citywide_street_lighting()
 	_build_river_and_bridges()
 	_build_downtown()
 	_build_residential_districts()
@@ -327,6 +328,71 @@ func _append_road_mark_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vec
 	surface.add_vertex(a)
 	surface.add_vertex(d)
 	surface.add_vertex(c)
+
+
+func _build_citywide_street_lighting() -> void:
+	# Batched streetlights extend the night-time city look across the full arterial grid.
+	# MultiMesh keeps hundreds of fixtures to three draw calls for mobile rendering.
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.075
+	pole_mesh.bottom_radius = 0.14
+	pole_mesh.height = 7.2
+	pole_mesh.radial_segments = 7
+	var arm_mesh := CylinderMesh.new()
+	arm_mesh.top_radius = 0.055
+	arm_mesh.bottom_radius = 0.055
+	arm_mesh.height = 1.45
+	arm_mesh.radial_segments = 6
+	var lamp_mesh := SphereMesh.new()
+	lamp_mesh.radius = 0.27
+	lamp_mesh.height = 0.34
+	lamp_mesh.radial_segments = 8
+	lamp_mesh.rings = 4
+	var poles := MultiMesh.new()
+	var arms := MultiMesh.new()
+	var lamps := MultiMesh.new()
+	poles.transform_format = MultiMesh.TRANSFORM_3D
+	arms.transform_format = MultiMesh.TRANSFORM_3D
+	lamps.transform_format = MultiMesh.TRANSFORM_3D
+	poles.mesh = pole_mesh
+	arms.mesh = arm_mesh
+	lamps.mesh = lamp_mesh
+	var positions: Array[Vector3] = []
+	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
+		for side in [-1.0,1.0]:
+			for z in range(-1740,1741,180):
+				positions.append(Vector3(road_x+side*13.4,0.0,float(z)))
+	for road_z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
+		for side in [-1.0,1.0]:
+			for x in range(-1740,1741,180):
+				positions.append(Vector3(float(x),0.0,road_z+side*13.4))
+	for road_z in [-900.0,820.0]:
+		for x in range(-1710,1711,180):
+			positions.append(Vector3(float(x),0.0,road_z+14.8))
+	poles.instance_count = positions.size()
+	arms.instance_count = positions.size()
+	lamps.instance_count = positions.size()
+	var arm_basis := Basis(Vector3.FORWARD,PI*0.5)
+	for i in range(positions.size()):
+		var p := positions[i]
+		poles.set_instance_transform(i,Transform3D(Basis.IDENTITY,p+Vector3(0,3.6,0)))
+		arms.set_instance_transform(i,Transform3D(arm_basis,p+Vector3(0.62,6.85,0)))
+		lamps.set_instance_transform(i,Transform3D(Basis.IDENTITY,p+Vector3(1.28,6.72,0)))
+	var pole_node := MultiMeshInstance3D.new()
+	pole_node.name = "Citywide_Batched_Streetlight_Poles"
+	pole_node.multimesh = poles
+	pole_node.material_override = roof_mat
+	add_child(pole_node)
+	var arm_node := MultiMeshInstance3D.new()
+	arm_node.name = "Citywide_Batched_Streetlight_Arms"
+	arm_node.multimesh = arms
+	arm_node.material_override = roof_mat
+	add_child(arm_node)
+	var lamp_node := MultiMeshInstance3D.new()
+	lamp_node.name = "Citywide_Batched_LED_Lamp_Heads"
+	lamp_node.multimesh = lamps
+	lamp_node.material_override = lamp_glow
+	add_child(lamp_node)
 
 func _build_road_ramp(label: String, x: float, z_start: float, y_start: float, z_end: float, y_end: float) -> void:
 	var half_width := 9.5
