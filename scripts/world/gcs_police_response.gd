@@ -29,6 +29,17 @@ func request_inspector_response() -> void:
 	_clear_previous_response()
 	_spawn_team(true)
 
+func play_officer_animation(animation_name: String) -> int:
+	var played_count := 0
+	for unit in _active_units:
+		if not is_instance_valid(unit):
+			continue
+		var rig := unit.get_node_or_null("GCSPoliceAnimationRig")
+		if rig != null and rig.has_method("play"):
+			if bool(rig.call("play", animation_name)):
+				played_count += 1
+	return played_count
+
 func clear_response() -> void:
 	_clear_previous_response()
 
