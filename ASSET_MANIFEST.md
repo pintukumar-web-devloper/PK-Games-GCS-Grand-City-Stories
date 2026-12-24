@@ -142,3 +142,13 @@ Do not mark an asset as release-ready until its source/license and import checks
 - The repository also contains `privage+military+contractor.fbx`, a candidate military-character source. It has not yet been imported/rig-checked/exported as a Godot `PackedScene`, and is not assigned to the director. No verified army soldier scene is currently assigned, so soldiers will not visibly spawn yet. The script is an AI integration foundation, not a completed army.
 - Patrol movement is simple waypoint movement. Navigation avoidance, combat animation, squad command behavior, vehicle boarding, base security props and army character visuals remain pending.
 - Full Godot scene import, path validation, runtime testing and Android performance checks are deferred to the agreed full-game test pass.
+
+
+## Angel Valley city rebuild (2026-12-24)
+
+| Component | Repository path | Status | Notes |
+|---|---|---|---|
+| Replacement city generator | `scripts/world/angel_valley_rebuild.gd` | Added and connected to WorldRoot | Procedural terrain, road grid, waterway, bridge forms, round/tapered building masses, layered trees, distant hills and street furniture. Uses PlaneMesh, CylinderMesh and SphereMesh rather than BoxMesh. |
+| Replacement city scene | `scenes/world/angel_valley_rebuilt_city.tscn` | Added and instanced | New city scene is now the active city environment in `scenes/world/world_root.tscn`. |
+| Legacy city scenes/scripts | `city_roads`, `city_downtown`, `city_suburbs`, `city_outer_world`, `city_river_bridge`, `city_mountains_waterfall`, `city_signature_district`, `city_boutique_district` | Disconnected from WorldRoot; retained temporarily | Keep until the replacement is validated in Godot and all cross-references are checked. Do not delete before that validation. |
+| Visual quality validation | Godot 4.3 runtime/device test | Pending | No runtime render, mobile performance test, water shader validation, or final GTA V-level quality claim has been made. Procedural geometry is a new foundation, not a substitute for detailed authored city assets. |
