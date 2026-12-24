@@ -19,12 +19,12 @@ GCS is an original Android open-world game project built with Godot 4.3. The tar
 The world scene currently assembles:
 - Hero character scene and mobile third-person controller.
 - Imported Hero Idle, Walk, Run and Punch animation GLBs (Punch is stored but not yet wired to a gameplay action).
-- Existing villa exterior/interior assets and procedural courtyard.
+- Villa exterior and interior GLBs at repository root, plus a procedural courtyard. The interior spawn and model alignment still require visual validation.
 - Procedural road network, river corridor, bridges, mountain range and waterfall.
 - Downtown exterior buildings and a new outer residential/commercial district.
-- Collision for major downtown building shells, suburban building shells and bridge decks/approaches.
+- Procedural ambient traffic and pedestrians.
 
-The procedural city buildings are a **visual blockout foundation**, not GTA V-level photorealistic assets. Higher-quality building meshes, PBR textures, terrain materials, traffic, NPCs, enterable interiors and gameplay systems remain future work. Existing car GLBs are preserved in `assets/vehicles/cars/`; they are not yet integrated into a vehicle driving system.
+The procedural city buildings and vehicles are a **visual foundation/blockout**, not GTA V-level photorealistic assets. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models. Enterable building interiors, missions and full gameplay systems remain future work.
 
 ## Open in Godot
 
@@ -37,7 +37,7 @@ The procedural city buildings are a **visual blockout foundation**, not GTA V-le
 
 - `assets/characters/hero/` — current Hero model.
 - `assets/animations/hero/` — Hero animation GLBs.
-- `assets/vehicles/cars/` — existing car GLBs.
+- `assets/vehicles/cars/` — some imported car GLBs; additional vehicle GLBs are at repository root.
 - `assets/ui/` — opening-flow backgrounds and PK Games logo.
 - `scenes/` — boot, loading, menu, player and world scenes.
 - `scripts/` — autoloads, UI, player and procedural world systems.
@@ -46,4 +46,4 @@ The procedural city buildings are a **visual blockout foundation**, not GTA V-le
 
 ## Verification status
 
-Repository paths and scene assembly have been reviewed and the malformed Downtown scene text file was corrected. This work has **not** been run through the Godot editor or on an Android device in this session, so runtime/import correctness and performance still need a Godot validation pass.
+Repository paths, key scene assembly and selected scripts have been statically reviewed. The GLB container headers were checked, but this is not the same as importing every asset in Godot. This work has **not** been run through the Godot editor or on an Android device in this session, so scene parsing, animation retargeting, model scale/materials, runtime correctness and performance still need a Godot validation pass.
