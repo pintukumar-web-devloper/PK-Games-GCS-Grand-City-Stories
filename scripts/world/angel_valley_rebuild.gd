@@ -308,6 +308,8 @@ func _build_arterial_lane_details() -> void:
 				_append_road_mark_quad(horizontal,Vector3(float(x),0.031,road_z+lane_offset-0.09),Vector3(float(x)+15.0,0.031,road_z+lane_offset-0.09),Vector3(float(x)+15.0,0.031,road_z+lane_offset+0.09),Vector3(float(x),0.031,road_z+lane_offset+0.09))
 		for edge_offset in [-8.1,8.1]:
 			_append_road_mark_quad(horizontal,Vector3(-1825.0,0.032,road_z+edge_offset-0.07),Vector3(1825.0,0.032,road_z+edge_offset-0.07),Vector3(1825.0,0.032,road_z+edge_offset+0.07),Vector3(-1825.0,0.032,road_z+edge_offset+0.07))
+	vertical.generate_normals()
+	horizontal.generate_normals()
 	var vertical_mesh := vertical.commit()
 	var vertical_marks := MeshInstance3D.new()
 	vertical_marks.name = "City_Grid_Vertical_Lane_Markings"
