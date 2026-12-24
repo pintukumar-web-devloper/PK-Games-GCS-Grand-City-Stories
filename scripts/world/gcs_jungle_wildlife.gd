@@ -5,6 +5,28 @@ extends Node3D
 const WILDLIFE_ARCHIVE := "res://wildlife.zip"
 const SPECIES := ["elephant", "lion", "rhino", "hippo", "fox", "giraffe", "zebra"]
 
+var _living_animals: Array[Dictionary] = []
+var _wildlife_time := 0.0
+
+func _process(delta: float) -> void:
+	_wildlife_time += delta
+	for data in _living_animals:
+		var animal: Node3D = data.animal
+		var phase: float = float(data.phase)
+		var species: String = str(data.species)
+		var base_scale: Vector3 = data.base_scale
+		# Gentle breathing and alert-idle motion while preserving the imported GLB pose.
+		var breath := sin(_wildlife_time * 1.65 + phase) * 0.008
+		animal.scale = Vector3(base_scale.x, base_scale.y * (1.0 + breath), base_scale.z)
+		var alert_turn := sin(_wildlife_time * 0.31 + phase) * 0.055
+		var alert_tilt := sin(_wildlife_time * 0.57 + phase) * 0.012
+		animal.rotation.y = float(data.base_yaw) + alert_turn
+		animal.rotation.z = alert_tilt
+		if species == "elephant" or species == "giraffe":
+			animal.rotation.x = sin(_wildlife_time * 0.43 + phase) * 0.009
+		else:
+			animal.rotation.x = sin(_wildlife_time * 0.68 + phase) * 0.006
+
 func _ready() -> void:
 	_spawn_wildlife()
 
@@ -60,10 +82,18 @@ func _spawn_wildlife() -> void:
 		var animal: Node3D = (templates[species] as Node3D).duplicate()
 		animal.name = "Jungle_Wildlife_%s_%02d" % [species.capitalize(), i + 1]
 		animal.position = entry[1]
-		animal.rotation.y = float(i * 47 % 360) * PI / 180.0
+		var base_yaw := float(i * 47 % 360) * PI / 180.0
+		animal.rotation.y = base_yaw
 		var scale_factor: float = entry[2]
 		animal.scale = Vector3.ONE * scale_factor
 		add_child(animal)
+		_living_animals.append({
+			"animal": animal,
+			"species": species,
+			"phase": float(i) * 1.73,
+			"base_scale": animal.scale,
+			"base_yaw": base_yaw
+		})
 	# Remove the temporary templates after all independent instances are created.
 	for template in templates.values():
 		(template as Node3D).free()
