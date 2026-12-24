@@ -79,3 +79,10 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Defines a city patrol route for the assigned constable vehicle scene, crime-event reporting, a capped wanted level with decay, and staged response thresholds.
 - Stage design: wanted level 1 = one constable patrol car; levels 2–3 = higher constable response stage; levels 4–5 = inspector stage.
 - **Integration is not complete:** the two police vehicle scenes are not yet imported and assigned; route waypoint NodePaths and crime-event connections must be configured in the main world scene. The higher-stage response currently exposes stage changes and assignment warnings; it does not yet spawn additional cars or connect to the existing fleet. No Godot runtime test has been run.
+
+## Bodyguard escort system — 2026-12-24
+
+- `scenes/world/player_bodyguard_escort.tscn` is already instanced by `scenes/world/world_root.tscn` as `PlayerBodyguardEscort`.
+- `scripts/world/player_bodyguard_escort.gd` now exposes six progression tiers (6, 8, 10, 12, 16 and 20 guards), follow enable/disable commands, formation spacing and catch-up handling.
+- Guard visuals are still lightweight procedural block-style placeholders created at runtime. No dedicated high-detail bodyguard GLB models, wardrobe variants, vehicle seating, collision/navigation avoidance or advanced skeletal animation have been integrated.
+- The script locates the scene's `PlayerCharacter` node at runtime and uses lightweight transform following. Godot editor import and on-device runtime testing remain pending; do not treat this as a finished visual bodyguard asset pack.
