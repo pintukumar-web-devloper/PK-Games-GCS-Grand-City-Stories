@@ -212,3 +212,12 @@ Do not mark an asset as release-ready until its source/license and import checks
 - Created a remote northern summit landmark with a rocky crown, stone curtain walls, four round bastions, a layered royal keep, gatehouse, dark empty openings, broken battlements, a collapsed wall breach and scattered masonry.
 - Added an old switchback stair approach and sparse cold-blue window/gate lights intended to create an eerie silhouette after dark.
 - This is a new procedural landmark, not an imported historical fort asset or a photorealistic scanned monument. Its exact mountain/terrain fit, stair traversal, lighting at night, collision and mobile rendering still require Godot validation. Existing villa, boutique and uploaded 3D assets remain untouched.
+
+
+## Angel Bay beach life and coastal pedestrian pass — 2026-12-24
+
+- Added seven small beach-service kiosks, shaded umbrella clusters and sun-lounger areas along the existing sand strip. The additions sit beside the existing Marine Drive promenade, carriageway, sea wall, palms and bay.
+- Re-routed the existing 36 tourist NPCs to the Angel Bay beach and Marine Drive promenade. The lightweight crowd includes an even male/female visual variation, with varied casual warm-weather clothing (shirts/shorts and longer summer tunic/dress silhouettes), plus some daypacks.
+- Reused the existing crowd scene and animation loop; no separate 36-character imported model pack was created. These are procedural low-detail NPC visuals, not the previously uploaded high-detail GLB characters.
+- Kept the existing 42 pedestrian crowd, 36 tourist count, hero villa, boutique GLBs and other uploaded assets intact.
+- Static source changes only. Godot parser, NPC movement/foot placement, kiosk appearance, lighting and 4 GB Android performance have not been runtime-tested. The beach visitors are visual ambient citizens, not full conversational AI agents.
