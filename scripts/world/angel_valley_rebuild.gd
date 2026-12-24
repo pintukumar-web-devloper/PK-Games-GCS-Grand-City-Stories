@@ -9,9 +9,9 @@ extends Node3D
 var asphalt: Material
 var concrete: StandardMaterial3D
 var glass: StandardMaterial3D
-var warm_wall: StandardMaterial3D
-var dark_wall: StandardMaterial3D
-var roof_mat: StandardMaterial3D
+var warm_wall: Material
+var dark_wall: Material
+var roof_mat: Material
 var foliage: Array[StandardMaterial3D] = []
 var bark: StandardMaterial3D
 var water: Material
@@ -88,9 +88,9 @@ void fragment() {
 	asphalt = asphalt_material
 	concrete = _mat(Color(0.43, 0.45, 0.44), 0.0, 0.86)
 	glass = _mat(Color(0.025, 0.13, 0.19), 0.48, 0.18)
-	warm_wall = _mat(Color(0.68, 0.59, 0.46), 0.0, 0.83)
-	dark_wall = _mat(Color(0.27, 0.31, 0.32), 0.08, 0.78)
-	roof_mat = _mat(Color(0.15, 0.17, 0.18), 0.08, 0.8)
+	warm_wall = _procedural_surface_material(Color(0.68, 0.59, 0.46), 0)
+	dark_wall = _procedural_surface_material(Color(0.27, 0.31, 0.32), 0)
+	roof_mat = _procedural_surface_material(Color(0.15, 0.17, 0.18), 1)
 	bark = _mat(Color(0.20, 0.105, 0.055), 0.0, 1.0)
 	var water_shader := Shader.new()
 	water_shader.code = """
@@ -124,6 +124,50 @@ void fragment() {
 	foliage.clear()
 	for c in [Color(0.055, 0.20, 0.075), Color(0.10, 0.29, 0.10), Color(0.19, 0.34, 0.12), Color(0.08, 0.25, 0.17)]:
 		foliage.append(_mat(c, 0.0, 0.98))
+
+func _procedural_surface_material(base_color: Color, surface_kind: int) -> ShaderMaterial:
+	# Procedural micro-texture gives large facades and roofs visible material breakup
+	# without loading image textures or creating per-building texture resources.
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform vec4 base_tint : source_color = vec4(0.6, 0.5, 0.4, 1.0);
+uniform int surface_kind = 0;
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float noise21(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment() {
+	vec2 uv = UV;
+	float broad = noise21(uv * vec2(34.0, 26.0));
+	float fine = noise21(uv * vec2(420.0, 310.0));
+	float streak = noise21(vec2(uv.x * 115.0, uv.y * 8.0));
+	float variation = (broad - 0.5) * 0.105 + (fine - 0.5) * 0.045;
+	if (surface_kind == 0) {
+		float weathering = smoothstep(0.52, 0.92, streak) * (1.0 - uv.y) * 0.11;
+		ALBEDO = base_tint.rgb * (1.0 + variation - weathering);
+	} else {
+		vec2 tile_uv = uv * vec2(18.0, 24.0);
+		float grout = step(0.94, fract(tile_uv.x)) + step(0.94, fract(tile_uv.y));
+		float tile_shade = 0.92 + broad * 0.12 - min(grout, 1.0) * 0.12;
+		ALBEDO = base_tint.rgb * tile_shade * (1.0 + variation);
+	}
+	ROUGHNESS = surface_kind == 0 ? 0.91 : 0.84;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("base_tint", Color(base_color.r, base_color.g, base_color.b, 1.0))
+	material.set_shader_parameter("surface_kind", surface_kind)
+	return material
 
 func _mat(c: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
