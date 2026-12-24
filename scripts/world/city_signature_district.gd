@@ -21,6 +21,10 @@ func _ready() -> void:
 	_build_marine_drive()
 	_build_beach_and_lighthouse()
 	_build_forest()
+	_build_forest_bypass()
+	_build_city_services()
+	_build_extra_skyline()
+	_build_public_places()
 
 func _make_materials() -> void:
 	glass = _mat(Color(0.045,0.19,0.27),0.58,0.2)
@@ -128,7 +132,7 @@ func _build_forest() -> void:
 		for col in range(13):
 			var x := 690.0+float(col)*13.0+float((row%2)*4)
 			var z := -590.0+float(row)*30.0
-			if absf(x-760.0)>10.0:
+			if absf(x-760.0)>22.0:
 				_tree(Vector3(x,0,z),0.85+float((row+col)%4)*0.22)
 	for i in range(24):
 		var x := 680.0+float(i%8)*22.0
@@ -137,6 +141,69 @@ func _build_forest() -> void:
 	# Trail-side rocks and low shrubs add depth without excessive geometry.
 	for i in range(18):
 		_sphere("Forest_Understory_Shrub",1.1,Vector3(700.0+float(i%6)*26.0,0.65,-570.0+float(int(i/6))*85.0),leaves[i%leaves.size()])
+
+
+func _build_forest_bypass() -> void:
+	# Two-way forest bypass with clear tree-free corridor and feeder junctions.
+	_box("Forest_Bypass_Main_Road",Vector3(16,0.24,320),Vector3(760,0.0,-460),road)
+	_box("Forest_Bypass_Centre_Line",Vector3(0.22,0.04,300),Vector3(760,0.15,-460),line)
+	_box("Forest_Bypass_West_Feeder",Vector3(110,0.22,12),Vector3(705,0.0,-520),road)
+	_box("Forest_Bypass_East_Feeder",Vector3(110,0.22,12),Vector3(815,0.0,-520),road)
+	_box("Forest_Bypass_North_Link",Vector3(12,0.22,90),Vector3(760,0.0,-655),road)
+	_box("Forest_Bypass_South_Link",Vector3(12,0.22,90),Vector3(760,0.0,-265),road)
+	for z in range(-600,-299,20):
+		_box("Forest_Bypass_Lane_Dash",Vector3(0.18,0.04,5),Vector3(760,0.15,float(z)),line)
+		_lamp(Vector3(748,0,float(z)))
+		_lamp(Vector3(772,0,float(z)))
+	# Small rest pull-offs and bus bays along the route.
+	for z in [-570.0,-430.0,-330.0]:
+		_box("Forest_Bypass_Pull_Off",Vector3(28,0.18,9),Vector3(785,0.02,z),concrete)
+		_box("Forest_Bypass_Bus_Shelter",Vector3(5,2.8,2.5),Vector3(797,1.4,z),dark_glass)
+
+func _build_city_services() -> void:
+	# Public services at separated points along the city and bypass.
+	_civic_building("North_District_Police_Station",Vector3(390,0,-350),Vector3(25,9,19),Color(0.20,0.30,0.40))
+	_civic_building("Forest_Bypass_Police_Post_North",Vector3(785,0,-565),Vector3(18,7,14),Color(0.20,0.30,0.40))
+	_civic_building("Forest_Bypass_Police_Post_Central",Vector3(785,0,-430),Vector3(18,7,14),Color(0.20,0.30,0.40))
+	_civic_building("Forest_Bypass_Police_Post_South",Vector3(785,0,-315),Vector3(18,7,14),Color(0.20,0.30,0.40))
+	_civic_building("Marina_Fire_Station",Vector3(600,0,-350),Vector3(25,8,18),Color(0.72,0.20,0.12))
+	_civic_building("Marina_Medical_Centre",Vector3(600,0,-385),Vector3(28,10,20),Color(0.82,0.84,0.82))
+	_civic_building("Marina_School",Vector3(400,0,-585),Vector3(28,8,20),Color(0.78,0.62,0.34))
+	_civic_building("Marina_Public_Library",Vector3(450,0,-585),Vector3(25,8,18),Color(0.58,0.42,0.28))
+	_civic_building("Marina_Bus_Terminal",Vector3(600,0,-585),Vector3(32,7,20),Color(0.35,0.42,0.46))
+	_civic_building("Marina_Petrol_Station",Vector3(350,0,-585),Vector3(22,5,16),Color(0.72,0.48,0.16))
+	_civic_building("Marina_Bank",Vector3(400,0,-350),Vector3(24,10,18),Color(0.45,0.58,0.64))
+	_civic_building("Marina_City_Hall",Vector3(450,0,-350),Vector3(32,13,22),Color(0.64,0.66,0.62))
+
+func _build_extra_skyline() -> void:
+	_tower("Angel_Grand_Residences",Vector3(390,0,-445),Vector2(23,25),112.0,false)
+	_tower("Aurora_Business_Tower",Vector3(610,0,-445),Vector2(26,26),132.0,true)
+	_tower("Skyline_International_Hotel",Vector3(390,0,-495),Vector2(24,25),104.0,false)
+	_tower("Crystal_Bay_Tower",Vector3(610,0,-495),Vector2(25,25),146.0,true)
+	_tower("Angel_Tech_Park_Tower",Vector3(390,0,-545),Vector2(22,24),92.0,false)
+	_tower("Crescent_Residential_Tower",Vector3(610,0,-545),Vector2(24,24),118.0,false)
+	_tower("Forest_Edge_Observation_Tower",Vector3(850,0,-450),Vector2(20,20),86.0,false)
+	_tower("Marina_Grand_Tower",Vector3(500,0,-350),Vector2(30,28),154.0,true)
+
+func _build_public_places() -> void:
+	_civic_building("Angel_Valley_Convention_Centre",Vector3(500,0,-585),Vector3(38,12,24),Color(0.42,0.52,0.58))
+	_civic_building("Angel_Valley_Cinema",Vector3(550,0,-585),Vector3(28,9,20),Color(0.32,0.28,0.38))
+	_civic_building("Angel_Valley_Sports_Club",Vector3(850,0,-350),Vector3(32,9,24),Color(0.28,0.46,0.34))
+	_civic_building("Forest_Eco_Visitor_Centre",Vector3(850,0,-520),Vector3(25,7,18),Color(0.35,0.48,0.30))
+	# A landscaped central park and a small plaza.
+	_box("Marina_Central_Park_Lawn",Vector3(55,0.16,38),Vector3(500,0.0,-300),_mat(Color(0.12,0.34,0.16),0.0,1.0))
+	for i in range(12):
+		_tree(Vector3(478.0+float(i%4)*14.0,0,-315.0+float(int(i/4))*12.0),0.9)
+	_box("Marina_Civic_Plaza",Vector3(42,0.18,28),Vector3(550,0.02,-300),concrete)
+	for i in range(6):
+		_lamp(Vector3(535.0+float(i)*6.0,0,-315))
+
+func _civic_building(label: String, p: Vector3, size: Vector3, tint: Color) -> void:
+	var body_material := _mat(tint,0.12,0.78)
+	_box(label+"_Body",size,p+Vector3(0,size.y*0.5,0),body_material)
+	_box(label+"_Roof",Vector3(size.x+1.2,0.65,size.z+1.2),p+Vector3(0,size.y+0.32,0),dark_glass)
+	_box(label+"_Entrance",Vector3(3.0,3.0,0.22),p+Vector3(0,1.5,-size.z*0.5-0.12),glass)
+	_box(label+"_Sign",Vector3(size.x*0.55,0.85,0.25),p+Vector3(0,size.y-1.0,-size.z*0.5-0.16),gold)
 
 func _tree(p: Vector3, s: float) -> void:
 	_cylinder("Forest_Tree_Trunk",0.22*s,3.0*s,p+Vector3(0,1.5*s,0),trunk)
