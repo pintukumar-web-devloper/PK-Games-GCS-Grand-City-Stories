@@ -538,7 +538,7 @@ func _build_cinematic_jungle_biome() -> void:
 	crown_node.material_override = foliage[0]
 	add_child(crown_node)
 	# Thick low vegetation fills the gaps beneath the canopy.
-	for i in range(1180):
+	for i in range(2600):
 		var angle := float(i) * 2.399963
 		var radius := 1040.0 + float((i * 47) % 920)
 		var x := cos(angle) * radius
@@ -549,7 +549,7 @@ func _build_cinematic_jungle_biome() -> void:
 	shrubs.instance_count = shrub_points.size()
 	for i in range(shrub_points.size()):
 		var p := shrub_points[i]
-		var scale_factor := 1.2 + float((i * 11) % 12) * 0.19
+		var scale_factor := 1.05 + float((i * 11) % 15) * 0.17
 		var yaw := float((i * 29) % 360) * PI / 180.0
 		shrubs.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor * 1.45, scale_factor, scale_factor)), p))
 	var shrub_node := MultiMeshInstance3D.new()
