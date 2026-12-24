@@ -636,57 +636,135 @@ func _build_cinematic_jungle_biome() -> void:
 
 
 func _build_jungle_wildlife() -> void:
-	# Load the animal GLBs packed inside wildlife.zip without extracting or duplicating assets.
-	# This pack currently contains elephant and hippo among other non-Amazon species.
-	var archive := ZIPReader.new()
-	if archive.open("res://wildlife.zip") != OK:
-		push_warning("GCS wildlife pack could not be opened: res://wildlife.zip")
+	# Procedural Amazon-region wildlife. All animals are built from low-poly meshes,
+	# so no external animal archive or imported model is required.
+	var habitats := [
+		Vector3(-1450.0, 0.0, 1120.0),
+		Vector3(1450.0, 0.0, 1120.0),
+		Vector3(-1450.0, 0.0, -1120.0),
+		Vector3(1450.0, 0.0, -1120.0),
+		Vector3(-1780.0, 0.0, 250.0),
+		Vector3(1780.0, 0.0, -250.0)
+	]
+	var species := [
+		{"name":"Jaguar","count":4,"kind":0,"body":Color(0.78,0.59,0.27),"accent":Color(0.12,0.075,0.035)},
+		{"name":"Tapir","count":4,"kind":1,"body":Color(0.24,0.22,0.18),"accent":Color(0.82,0.78,0.65)},
+		{"name":"Capybara","count":6,"kind":2,"body":Color(0.48,0.34,0.22),"accent":Color(0.20,0.14,0.09)},
+		{"name":"Howler_Monkey","count":6,"kind":3,"body":Color(0.20,0.13,0.085),"accent":Color(0.48,0.29,0.16)},
+		{"name":"Sloth","count":4,"kind":4,"body":Color(0.48,0.39,0.25),"accent":Color(0.22,0.17,0.12)},
+		{"name":"Toucan","count":6,"kind":5,"body":Color(0.025,0.025,0.025),"accent":Color(0.98,0.48,0.035)},
+		{"name":"Macaw","count":8,"kind":6,"body":Color(0.78,0.075,0.045),"accent":Color(0.05,0.30,0.75)},
+		{"name":"Caiman","count":6,"kind":7,"body":Color(0.18,0.27,0.16),"accent":Color(0.42,0.48,0.25)}
+	]
+	var total := 0
+	for animal_data in species:
+		for instance_index in range(int(animal_data["count"])):
+			var habitat_index := (total + instance_index) % habitats.size()
+			var habitat: Vector3 = habitats[habitat_index]
+			var angle := float(total * 7 + instance_index * 13) * 2.399963
+			var radius := 18.0 + float((total * 11 + instance_index * 17) % 68)
+			var x := habitat.x + cos(angle) * radius
+			var z := habitat.z + sin(angle) * radius
+			var animal_root := Node3D.new()
+			animal_root.name = "Amazon_Wildlife_" + str(animal_data["name"]) + "_%02d" % instance_index
+			animal_root.position = Vector3(x, _terrain_height(x, z), z)
+			animal_root.rotation.y = angle
+			add_child(animal_root)
+			_make_procedural_animal(animal_root, int(animal_data["kind"]), animal_data["body"], animal_data["accent"])
+		total += int(animal_data["count"])
+
+
+func _animal_part_sphere(parent: Node3D, label: String, radius: float, p: Vector3, material: Material, scale: Vector3) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 7
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	node.scale = scale
+	parent.add_child(node)
+	return node
+
+
+func _animal_part_cylinder(parent: Node3D, label: String, radius: float, height: float, p: Vector3, material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * 0.78
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 8
+	var node := MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = material
+	node.position = p
+	node.rotation = rotation
+	parent.add_child(node)
+	return node
+
+
+func _make_procedural_animal(root: Node3D, kind: int, body_color: Color, accent_color: Color) -> void:
+	var body_mat := _mat(body_color, 0.0, 0.92)
+	var accent_mat := _mat(accent_color, 0.0, 0.9)
+	var dark_mat := _mat(Color(0.035,0.03,0.025), 0.0, 0.88)
+	var eye_mat := _mat(Color(0.95,0.72,0.22), 0.0, 0.35)
+	var beak_mat := _mat(Color(0.96,0.36,0.035), 0.0, 0.58)
+	if kind == 5 or kind == 6:
+		_animal_part_sphere(root,"Bird_Body",0.78,Vector3(0,1.25,0),body_mat,Vector3(0.72,1.0,1.0))
+		_animal_part_sphere(root,"Bird_Head",0.42,Vector3(0,2.12,-0.12),body_mat,Vector3.ONE)
+		_animal_part_sphere(root,"Bird_Wing_Left",0.48,Vector3(-0.52,1.45,0.05),accent_mat,Vector3(0.28,1.0,0.72))
+		_animal_part_sphere(root,"Bird_Wing_Right",0.48,Vector3(0.52,1.45,0.05),accent_mat,Vector3(0.28,1.0,0.72))
+		_animal_part_sphere(root,"Bird_Tail",0.48,Vector3(0,0.98,0.78),accent_mat,Vector3(0.22,0.45,1.5))
+		_animal_part_sphere(root,"Bird_Beak",0.24,Vector3(0,2.02,-0.52),beak_mat,Vector3(0.75,0.55,1.5))
+		for side in [-1.0,1.0]:
+			_animal_part_sphere(root,"Bird_Eye",0.075,Vector3(side*0.29,2.22,-0.39),eye_mat,Vector3.ONE)
+			_animal_part_cylinder(root,"Bird_Leg",0.075,0.48,Vector3(side*0.22,0.42,0),dark_mat,Vector3.ZERO)
 		return
-	var elephant := _load_wildlife_glb(archive, "wildlife/elephant.glb")
-	var hippo := _load_wildlife_glb(archive, "wildlife/hippo.glb")
-	archive.close()
-	var elephant_sites := [
-		Vector3(-1510.0, 0.0, -260.0),
-		Vector3(-1740.0, 0.0, 420.0),
-		Vector3(1510.0, 0.0, 460.0),
-		Vector3(1770.0, 0.0, -360.0)
-	]
-	if elephant != null:
-		for i in range(elephant_sites.size()):
-			var animal := elephant.duplicate() as Node3D
-			animal.name = "Jungle_Elephant_%02d" % (i + 1)
-			animal.position = Vector3(elephant_sites[i].x, _terrain_height(elephant_sites[i].x, elephant_sites[i].z), elephant_sites[i].z)
-			animal.rotation.y = float(i) * 1.37
-			animal.scale = Vector3.ONE * 1.35
-			add_child(animal)
-	var hippo_sites := [
-		Vector3(790.0, 0.0, -760.0),
-		Vector3(910.0, 0.0, -820.0),
-		Vector3(-880.0, 0.0, 700.0),
-		Vector3(880.0, 0.0, 700.0)
-	]
-	if hippo != null:
-		for i in range(hippo_sites.size()):
-			var animal := hippo.duplicate() as Node3D
-			animal.name = "Jungle_Hippo_%02d" % (i + 1)
-			animal.position = Vector3(hippo_sites[i].x, _terrain_height(hippo_sites[i].x, hippo_sites[i].z), hippo_sites[i].z)
-			animal.rotation.y = float(i) * 1.71
-			animal.scale = Vector3.ONE * 1.2
-			add_child(animal)
-
-
-func _load_wildlife_glb(archive: ZIPReader, asset_path: String) -> Node3D:
-	var glb_bytes := archive.read_file(asset_path)
-	if glb_bytes.is_empty():
-		push_warning("Wildlife model missing from archive: " + asset_path)
-		return null
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	var error := document.append_from_buffer(glb_bytes, "", state)
-	if error != OK:
-		push_warning("Could not import wildlife model: " + asset_path)
-		return null
-	return document.generate_scene(state)
+	if kind == 7:
+		_animal_part_sphere(root,"Caiman_Long_Body",0.68,Vector3(0,0.72,0),body_mat,Vector3(0.75,0.72,2.0))
+		_animal_part_sphere(root,"Caiman_Head",0.43,Vector3(0,0.72,-1.35),body_mat,Vector3(0.85,0.58,1.35))
+		_animal_part_sphere(root,"Caiman_Snout",0.25,Vector3(0,0.57,-1.9),accent_mat,Vector3(0.8,0.45,1.45))
+		_animal_part_sphere(root,"Caiman_Tail",0.28,Vector3(0,0.65,1.85),body_mat,Vector3(0.7,0.7,2.0))
+		for side in [-1.0,1.0]:
+			_animal_part_sphere(root,"Caiman_Eye",0.10,Vector3(side*0.31,1.04,-1.42),eye_mat,Vector3.ONE)
+			for ridge in range(5):
+				_animal_part_sphere(root,"Caiman_Back_Scale",0.12,Vector3(side*0.25,1.28,-0.75+float(ridge)*0.38),accent_mat,Vector3(0.8,0.55,1.0))
+		return
+	var is_sloth := kind == 4
+	var body_y := 1.15 if is_sloth else 1.0
+	_animal_part_sphere(root,"Animal_Body",0.82,Vector3(0,body_y,0),body_mat,Vector3(0.88,0.9,1.42 if kind == 0 else 1.15))
+	_animal_part_sphere(root,"Animal_Chest",0.48,Vector3(0,body_y+0.05,-0.72),accent_mat,Vector3(0.95,1.0,0.72))
+	_animal_part_sphere(root,"Animal_Head",0.48,Vector3(0,body_y+0.36,-1.12),body_mat,Vector3(0.9,0.95,0.92))
+	for side in [-1.0,1.0]:
+		_animal_part_sphere(root,"Animal_Eye",0.085,Vector3(side*0.29,body_y+0.48,-1.48),eye_mat,Vector3.ONE)
+		if kind == 0 or kind == 3:
+			_animal_part_sphere(root,"Animal_Ear",0.20,Vector3(side*0.38,body_y+0.73,-1.04),accent_mat,Vector3(0.75,1.0,0.5))
+		for leg in range(2):
+			var z_leg := -0.68 if leg == 0 else 0.68
+			var leg_x := side * (0.47 if kind != 2 else 0.38)
+			var leg_length := 0.78 if not is_sloth else 0.96
+			_animal_part_cylinder(root,"Animal_Leg",0.16,leg_length,Vector3(leg_x,0.48,z_leg),body_mat,Vector3(0,0,side*0.10))
+	if kind == 0:
+		_animal_part_sphere(root,"Jaguar_Tail",0.14,Vector3(0,0.95,1.45),body_mat,Vector3(0.8,0.8,2.4))
+		for spot in range(18):
+			var sx := float((spot*7)%7-3)*0.17
+			var sz := -0.78+float(spot%6)*0.30
+			_animal_part_sphere(root,"Jaguar_Rosette",0.075,Vector3(sx,1.55,sz),accent_mat,Vector3(1.0,0.65,1.0))
+	elif kind == 1:
+		_animal_part_sphere(root,"Tapir_Short_Trunk",0.20,Vector3(0,1.18,-1.58),body_mat,Vector3(0.8,0.8,1.55))
+		_animal_part_sphere(root,"Tapir_Saddle",0.68,Vector3(0,1.62,0.22),accent_mat,Vector3(1.0,0.36,0.85))
+	elif kind == 2:
+		_animal_part_sphere(root,"Capybara_Muzzle",0.24,Vector3(0,1.12,-1.50),accent_mat,Vector3(1.1,0.7,1.0))
+	elif kind == 3:
+		_animal_part_sphere(root,"Monkey_Tail",0.12,Vector3(0,1.35,1.25),body_mat,Vector3(0.7,0.7,2.4))
+		_animal_part_sphere(root,"Monkey_Face",0.26,Vector3(0,1.38,-1.48),accent_mat,Vector3(1.0,1.0,0.55))
+	elif kind == 4:
+		_animal_part_sphere(root,"Sloth_Face_Mask",0.27,Vector3(0,1.58,-1.48),accent_mat,Vector3(0.9,0.8,0.55))
+		for side in [-1.0,1.0]:
+			_animal_part_cylinder(root,"Sloth_Long_Claw",0.055,0.42,Vector3(side*0.35,1.0,-1.78),dark_mat,Vector3(0.15,0,side*0.25))
 
 
 func _build_mountain_range() -> void:
