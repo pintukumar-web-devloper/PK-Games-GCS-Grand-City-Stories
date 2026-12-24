@@ -14,7 +14,7 @@ var dark_wall: StandardMaterial3D
 var roof_mat: StandardMaterial3D
 var foliage: Array[StandardMaterial3D] = []
 var bark: StandardMaterial3D
-var water: StandardMaterial3D
+var water: Material
 var road_mark: StandardMaterial3D
 var lamp_glow: StandardMaterial3D
 
@@ -50,13 +50,29 @@ func _make_materials() -> void:
 	dark_wall = _mat(Color(0.27, 0.31, 0.32), 0.08, 0.78)
 	roof_mat = _mat(Color(0.15, 0.17, 0.18), 0.08, 0.8)
 	bark = _mat(Color(0.20, 0.105, 0.055), 0.0, 1.0)
-	water = StandardMaterial3D.new()
-	water.albedo_color = Color(0.018, 0.20, 0.29, 0.88)
-	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water.metallic = 0.22
-	water.roughness = 0.12
-	water.refraction_enabled = true
-	water.refraction_scale = 0.04
+	var water_shader := Shader.new()
+	water_shader.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_disabled;
+uniform vec3 deep_color : source_color = vec3(0.012, 0.105, 0.19);
+uniform vec3 shallow_color : source_color = vec3(0.035, 0.34, 0.39);
+void vertex() {
+	float wave_a = sin(VERTEX.x * 0.075 + TIME * 1.25);
+	float wave_b = cos(VERTEX.z * 0.11 - TIME * 0.9);
+	VERTEX.y += (wave_a + wave_b) * 0.075;
+}
+void fragment() {
+	float ripple = sin(UV.x * 180.0 + TIME * 1.4) * cos(UV.y * 135.0 - TIME) * 0.035;
+	float fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.2);
+	ALBEDO = mix(deep_color, shallow_color, clamp(fresnel + ripple + 0.12, 0.0, 0.7));
+	METALLIC = 0.28;
+	ROUGHNESS = 0.16;
+	ALPHA = 0.94;
+}
+"""
+	var water_shader_material := ShaderMaterial.new()
+	water_shader_material.shader = water_shader
+	water = water_shader_material
 	road_mark = _mat(Color(0.91, 0.84, 0.63), 0.0, 0.7)
 	lamp_glow = StandardMaterial3D.new()
 	lamp_glow.albedo_color = Color(1.0, 0.78, 0.42)
@@ -115,13 +131,62 @@ func _sphere(label: String, radius: float, p: Vector3, material: Material, scale
 	add_child(node)
 	return node
 
+func _terrain_height(x: float, z: float) -> float:
+	var radius := Vector2(x, z).length()
+	var fade := clamp((radius - 610.0) / 650.0, 0.0, 1.0)
+	fade = fade * fade * (3.0 - 2.0 * fade)
+	var broad := sin(x * 0.0042 + z * 0.0021) * 2.1
+	var detail := sin(x * 0.017) * cos(z * 0.014) * 0.85
+	return (broad + detail) * fade
+
 func _build_terrain() -> void:
-	var earth := _mat(Color(0.17, 0.25, 0.13), 0.0, 1.0)
-	_plane("Valley_Terrain_Surface", Vector2(2600, 2600), Vector3(0, -0.18, 0), earth)
-	for i in range(24):
-		var x := -1120.0 + float((i * 173) % 2240)
-		var z := -1080.0 + float((i * 281) % 2160)
-		_sphere("Rolling_Terrain_Hill", 1.0, Vector3(x, -2.0, z), earth, Vector3(95.0 + float(i % 4) * 18.0, 9.0 + float(i % 3) * 3.0, 72.0 + float(i % 5) * 12.0))
+	# A tessellated valley floor replaces the old flat green disc and distant hill blobs.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var divisions := 72
+	var extent := 1300.0
+	for z in range(divisions):
+		for x in range(divisions):
+			var x0 := -extent + extent * 2.0 * float(x) / float(divisions)
+			var x1 := -extent + extent * 2.0 * float(x + 1) / float(divisions)
+			var z0 := -extent + extent * 2.0 * float(z) / float(divisions)
+			var z1 := -extent + extent * 2.0 * float(z + 1) / float(divisions)
+			var a := Vector3(x0, _terrain_height(x0, z0) - 0.22, z0)
+			var b := Vector3(x1, _terrain_height(x1, z0) - 0.22, z0)
+			var c := Vector3(x1, _terrain_height(x1, z1) - 0.22, z1)
+			var d := Vector3(x0, _terrain_height(x0, z1) - 0.22, z1)
+			surface.set_uv(Vector2(float(x) / divisions, float(z) / divisions))
+			surface.add_vertex(a)
+			surface.set_uv(Vector2(float(x + 1) / divisions, float(z) / divisions))
+			surface.add_vertex(b)
+			surface.set_uv(Vector2(float(x + 1) / divisions, float(z + 1) / divisions))
+			surface.add_vertex(c)
+			surface.set_uv(Vector2(float(x) / divisions, float(z) / divisions))
+			surface.add_vertex(a)
+			surface.set_uv(Vector2(float(x + 1) / divisions, float(z + 1) / divisions))
+			surface.add_vertex(c)
+			surface.set_uv(Vector2(float(x) / divisions, float(z + 1) / divisions))
+			surface.add_vertex(d)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+	var terrain := MeshInstance3D.new()
+	terrain.name = "Angel_Valley_Tessellated_Terrain"
+	terrain.mesh = terrain_mesh
+	var earth_shader := Shader.new()
+	earth_shader.code = """
+shader_type spatial;
+uniform vec3 grass_dark : source_color = vec3(0.10, 0.17, 0.075);
+uniform vec3 grass_light : source_color = vec3(0.23, 0.29, 0.12);
+void fragment() {
+	float grain = fract(sin(dot(floor(UV * 900.0), vec2(127.1, 311.7))) * 43758.5453);
+	ALBEDO = mix(grass_dark, grass_light, grain * 0.28 + 0.12);
+	ROUGHNESS = 0.98;
+}
+"""
+	var terrain_material := ShaderMaterial.new()
+	terrain_material.shader = earth_shader
+	terrain.material_override = terrain_material
+	add_child(terrain)
 
 func _build_road_network() -> void:
 	for z in [-420.0, -280.0, -140.0, 0.0, 140.0, 280.0, 420.0]:
@@ -282,7 +347,11 @@ func _build_mountain_range() -> void:
 			_sphere("Mountain_Pale_Ridge", 1.0, Vector3(x, h * 0.92, -1125), snow, Vector3(30.0, 12.0, 42.0))
 	for i in range(8):
 		_sphere("Waterfall_Cliff", 1.0, Vector3(850.0, 70.0 + float(i % 3) * 18.0, -650.0 - float(i) * 60.0), rock, Vector3(42.0, 90.0, 48.0))
-	_plane("Mountain_Waterfall_Pool", Vector2(160, 120), Vector3(820, 1.0, -700), water)
+	# Vertical animated water ribbon at the cliff face, plus a wide plunge pool.
+	var fall := _plane("Angel_Falls_Cascade", Vector2(42, 96), Vector3(820, 42, -690), water)
+	fall.rotation.x = PI * 0.5
+	_plane("Mountain_Waterfall_Pool", Vector2(190, 140), Vector3(820, 1.0, -760), water)
+	_plane("Waterfall_Mist_Basin", Vector2(220, 90), Vector3(820, 0.15, -820), water)
 
 
 func _build_street_furniture() -> void:
