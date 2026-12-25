@@ -48,7 +48,6 @@ func _process(delta: float) -> void:
 		_update_activation()
 	if not _active:
 		return
-	_update_squad(delta)
 
 func _update_activation() -> void:
 	var distance := global_position.distance_to(_player.global_position)
@@ -72,25 +71,24 @@ func _activate_squad() -> void:
 		soldier.set_meta("gcs_military_alert", int(_alert_state))
 		soldier.set_meta("gcs_unit_number", index + 1)
 		soldier.set_meta("gcs_unit_role", _get_unit_role(index))
-		_add_unit_nameplate(soldier, index)
+		_add_uniform_star(soldier)
 		_soldiers.append(soldier)
 
 func _get_unit_role(index: int) -> String:
 	var roles := ["BASE GUARD", "PATROL", "RADIO OPERATOR", "GATE SECURITY"]
 	return roles[index % roles.size()]
 
-func _add_unit_nameplate(soldier: Node3D, index: int) -> void:
-	var plate := Label3D.new()
-	plate.name = "UnitNameplate"
-	plate.text = "%s  %02d" % [_get_unit_role(index), index + 1]
-	plate.position = Vector3(0.0, 2.25, 0.0)
-	plate.font_size = 28
-	plate.outline_size = 6
-	plate.pixel_size = 0.004
-	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	plate.no_depth_test = true
-	plate.modulate = Color(0.88, 0.94, 0.82, 1.0)
-	soldier.add_child(plate)
+func _add_uniform_star(soldier: Node3D) -> void:
+	var insignia := Label3D.new()
+	insignia.name = "UniformStarInsignia"
+	insignia.text = "★"
+	insignia.position = Vector3(0.0, 1.42, -0.20)
+	insignia.font_size = 34
+	insignia.outline_size = 5
+	insignia.pixel_size = 0.0025
+	insignia.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	insignia.modulate = Color(1.0, 0.78, 0.18, 1.0)
+	soldier.add_child(insignia)
 
 func _deactivate_squad() -> void:
 	_active = false
