@@ -244,3 +244,15 @@ Do not mark an asset as release-ready until its source/license and import checks
 - The generated valley floor now uses a 192 × 192 tessellated grid (up from 112 × 112) and an additional low-amplitude terrain variation layer to reduce broad faceting.
 - This is a procedural terrain-detail improvement, not a replacement for authored rock/cliff meshes or imported landscape assets.
 - Godot editor parsing, visual inspection, collision alignment, and Android performance still require runtime validation.
+
+## New Angel Valley vehicle and visual asset batch — 2026-12-25
+
+| Asset | Repository path | Status | Integration |
+|---|---|---|---|
+| ORCA fighter jet | `ORCA_4.5GEN_JET.fbx` | FBX source present (11.8 MB); conversion requested to `converted_assets/ORCA_fighter_jet.glb` | Added to phone Aircraft app after conversion; visual aircraft only |
+| RPG-7 visual prop | `RPG-7_fbx.rar` | RAR archive present (3.4 MB); conversion requested to `converted_assets/RPG7_visual.glb` | Visual-only prop; no firing, aiming or projectile behaviour |
+| V-07 armored utility vehicle | `V-07_Armored_Vehicle_obj.zip` | ZIP archive present (1.4 MB); conversion requested to `converted_assets/V07_Armored_Vehicle.glb` | Added to phone Aircraft/Special Vehicles list after conversion; display/spawn only until vehicle controls are implemented |
+| Range Rover Sport 2018 | `Range+Rover+Sports+2018+(.FBX).zip` | ZIP archive present (23.9 MB); conversion requested to `converted_assets/Range_Rover_Sport_2018.glb` | Added to phone Cars list and ambient traffic rotation after conversion |
+| M4 model | No matching M4 file found in the current GitHub tree | Missing / not verified | Do not substitute the existing `82-ar_15.rar`; that archive is named AR-15, not M4 |
+
+The conversion workflow was extended to extract and convert the three archives and the ORCA FBX. Conversion, Godot import, visual appearance, vehicle physics, NPC occupancy and Android performance remain pending verification. Phone delivery currently instantiates a vehicle model; it does not by itself make the player vehicle drivable. Ambient traffic follows its existing scripted route system, but visible NPC driver seating is not yet confirmed.
