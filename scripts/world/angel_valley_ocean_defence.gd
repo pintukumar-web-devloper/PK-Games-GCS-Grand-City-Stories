@@ -218,7 +218,8 @@ func _get_visual_bounds(root: Node) -> AABB:
 			var mesh_instance := current as MeshInstance3D
 			if mesh_instance.mesh != null:
 				var local_bounds := mesh_instance.mesh.get_aabb()
-				var transformed := mesh_instance.global_transform * local_bounds
+				var local_transform := root.global_transform.affine_inverse() * mesh_instance.global_transform
+				var transformed := local_transform * local_bounds
 				if not found:
 					combined = transformed
 					found = true
