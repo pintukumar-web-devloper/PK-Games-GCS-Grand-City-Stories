@@ -14,7 +14,7 @@ TMP = os.path.join(ROOT, "_asset_conversion_tmp")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(TMP, exist_ok=True)
 
-MODEL_EXTS = {".blend", ".fbx", ".obj", ".dae", ".stl", ".ply", ".gltf", ".glb"}
+MODEL_EXTS = {".blend", ".fbx", ".obj", ".dae", ".stl", ".ply", ".gltf"}
 ARCHIVE_EXTS = {".zip", ".rar", ".7z"}
 results = []
 used_names = set()
@@ -135,17 +135,22 @@ def extract_archive(archive):
         relative = os.path.relpath(source, extract_dir)
         convert_one(source, archive_key + "__" + relative)
 
-# Convert every supported loose 3D source in the repository root.
-for name in sorted(os.listdir(ROOT)):
-    source = os.path.join(ROOT, name)
-    if os.path.isfile(source) and os.path.splitext(name)[1].lower() in MODEL_EXTS:
-        convert_one(source, name)
-
-# Convert every supported model found inside every uploaded archive.
-for name in sorted(os.listdir(ROOT)):
-    archive = os.path.join(ROOT, name)
-    if os.path.isfile(archive) and os.path.splitext(name)[1].lower() in ARCHIVE_EXTS:
-        extract_archive(archive)
+# Scan all repository folders for loose 3D sources and archives, excluding
+# generated output, temporary extraction data, and Git internals.
+for current, dirs, names in os.walk(ROOT):
+    dirs[:] = sorted(d for d in dirs if d not in {
+        ".git", ".godot", "converted_assets", "_asset_conversion_tmp"
+    })
+    for name in sorted(names):
+        source = os.path.join(current, name)
+        ext = os.path.splitext(name)[1].lower()
+        relative = os.path.relpath(source, ROOT)
+        if ext == ".glb":
+            results.append({"source": relative, "status": "already_glb"})
+        elif ext in MODEL_EXTS:
+            convert_one(source, relative)
+        elif ext in ARCHIVE_EXTS:
+            extract_archive(source)
 
 # Include a complete inventory, including failures and unsupported archive contents.
 inventory_path = os.path.join(OUT, "conversion_inventory.json")
