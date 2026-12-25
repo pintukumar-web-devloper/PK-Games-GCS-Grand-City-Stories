@@ -20,6 +20,7 @@ func build_outer_defence_world() -> void:
 	_build_surrounding_ocean()
 	_build_naval_base()
 	_build_naval_fleet()
+	_build_missouri_flight_deck()
 	_build_air_force_station()
 	_build_aircraft()
 
@@ -142,6 +143,90 @@ func _build_ship(parent: Node3D) -> void:
 	_cylinder(parent, "Radar_Dome", 1.0, 1.0, 1.1, Vector3(0, 17.2, 1), navy_trim)
 	_box(parent, "Lifeboat_Port", Vector3(-6.3, 3.3, 10), Vector3(2.1, 1.1, 5), navy_trim)
 	_box(parent, "Lifeboat_Starboard", Vector3(6.3, 3.3, 10), Vector3(2.1, 1.1, 5), navy_trim)
+
+func _build_missouri_flight_deck() -> void:
+	# Fictional gameplay conversion: a walkable aircraft parking deck is fitted
+	# above the imported USS Missouri model. Its bounds determine deck size/height.
+	var ship_scene := load("res://Missouri2.fbx") as PackedScene
+	if ship_scene == null:
+		push_warning("USS Missouri model could not be loaded; flight deck was not created.")
+		return
+	var ship := Node3D.new()
+	ship.name = "USS_Missouri_FlightDeck_Ship"
+	ship.position = Vector3(1330, 0, 1110)
+	add_child(ship)
+	var ship_model := ship_scene.instantiate()
+	ship_model.name = "USS_Missouri_Imported_Model"
+	ship.add_child(ship_model)
+	var ship_bounds := _get_visual_bounds(ship_model)
+	if ship_bounds.size.length() < 1.0:
+		push_warning("USS Missouri model bounds are unavailable; flight deck was not created.")
+		return
+	var deck_width := maxf(ship_bounds.size.x * 0.78, 24.0)
+	var deck_length := maxf(ship_bounds.size.z * 0.78, 72.0)
+	var deck_y := ship_bounds.position.y + ship_bounds.size.y + 1.2
+	var deck_center := Vector3(ship_bounds.position.x + ship_bounds.size.x * 0.5, deck_y, ship_bounds.position.z + ship_bounds.size.z * 0.5)
+	var deck_body := StaticBody3D.new()
+	deck_body.name = "Walkable_Aircraft_Parking_Deck"
+	deck_body.position = deck_center
+	ship.add_child(deck_body)
+	var deck_mesh := BoxMesh.new()
+	deck_mesh.size = Vector3(deck_width, 1.0, deck_length)
+	var deck_visual := MeshInstance3D.new()
+	deck_visual.name = "3D_Flight_Deck_Surface"
+	deck_visual.mesh = deck_mesh
+	deck_visual.material_override = runway_material
+	deck_body.add_child(deck_visual)
+	var deck_collision := CollisionShape3D.new()
+	deck_collision.name = "Flight_Deck_Walkable_Collision"
+	var deck_shape := BoxShape3D.new()
+	deck_shape.size = deck_mesh.size
+	deck_collision.shape = deck_shape
+	deck_body.add_child(deck_collision)
+	# Centerline and parking bays are visual markings on the same 3D deck.
+	var stripe := _box(deck_body, "Deck_Centerline", Vector3(0, 0.53, 0), Vector3(0.35, 0.04, deck_length * 0.86), navy_trim)
+	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for side in [-1.0, 1.0]:
+		for bay in range(3):
+			var z := (float(bay) - 1.0) * deck_length * 0.25
+			var mark := _box(deck_body, "Aircraft_Parking_Bay", Vector3(side * deck_width * 0.29, 0.53, z), Vector3(deck_width * 0.24, 0.04, 0.22), navy_trim)
+			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Imported aircraft are static display/parking props on the deck.
+	_add_parked_aircraft(ship, "res://ORCA_4.5GEN_JET.fbx", "ORCA_Fighter_Jet", deck_center, deck_width, deck_length, -1)
+	_add_parked_aircraft(ship, "res://f104starfighterexport.fbx", "F104_Starfighter", deck_center, deck_width, deck_length, 1)
+
+func _add_parked_aircraft(ship: Node3D, model_path: String, label: String, deck_center: Vector3, deck_width: float, deck_length: float, slot: int) -> void:
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("Aircraft model missing or not imported: " + model_path)
+		return
+	var aircraft := packed.instantiate()
+	aircraft.name = label
+	var x := float(slot) * deck_width * 0.22
+	var z := -deck_length * 0.22
+	aircraft.position = deck_center + Vector3(x, 0.65, z)
+	aircraft.scale = Vector3.ONE * 0.55
+	ship.add_child(aircraft)
+
+func _get_visual_bounds(root: Node) -> AABB:
+	var found := false
+	var combined := AABB()
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is MeshInstance3D:
+			var mesh_instance := current as MeshInstance3D
+			if mesh_instance.mesh != null:
+				var local_bounds := mesh_instance.mesh.get_aabb()
+				var transformed := mesh_instance.global_transform * local_bounds
+				if not found:
+					combined = transformed
+					found = true
+				else:
+					combined = combined.merge(transformed)
+		for child in current.get_children():
+			pending.append(child)
+	return combined if found else AABB()
 
 func _build_air_force_station() -> void:
 	var base := Node3D.new()
