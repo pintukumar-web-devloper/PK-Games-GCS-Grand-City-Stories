@@ -49,7 +49,12 @@ def import_source(source):
         return
     reset_scene()
     if ext == ".fbx":
-        bpy.ops.import_scene.fbx(filepath=source)
+        # Blender 5.x exposes the FBX importer under bpy.ops.wm;
+        # older Blender releases use bpy.ops.import_scene.
+        if hasattr(bpy.ops.wm, "fbx_import"):
+            bpy.ops.wm.fbx_import(filepath=source)
+        else:
+            bpy.ops.import_scene.fbx(filepath=source)
     elif ext == ".obj":
         if hasattr(bpy.ops.wm, "obj_import"):
             bpy.ops.wm.obj_import(filepath=source)
