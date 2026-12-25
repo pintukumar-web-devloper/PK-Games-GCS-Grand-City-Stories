@@ -43,11 +43,18 @@ var _phone_content: VBoxContainer
 var _last_spawned_vehicle: Node3D
 var _dial_input: LineEdit
 const IMPORTED_CARS := [
+	{"name":"Range Rover Sport 2018", "path":"res://converted_assets/Range_Rover_Sport_2018.glb"},
 	{"name":"Mercedes-Benz GLS 580", "path":"res://Mercedes_Benz_GLS_580.glb"},
 	{"name":"Black Car", "path":"res://assets/vehicles/cars/black-car.glb"},
 	{"name":"Luxury Limousine", "path":"res://assets/vehicles/cars/luxury-limousine.glb"},
 	{"name":"GT Race Car", "path":"res://gt-race-car.glb"},
 	{"name":"Supercar", "path":"res://supercar.glb"}
+]
+const IMPORTED_AIRCRAFT := [
+	{"name":"ORCA Fighter Jet", "path":"res://converted_assets/ORCA_fighter_jet.glb"}
+]
+const SPECIAL_VEHICLES := [
+	{"name":"V-07 Armored Utility Vehicle", "path":"res://converted_assets/V07_Armored_Vehicle.glb"}
 ]
 const JOY_RADIUS := 76.0
 
@@ -349,6 +356,7 @@ func _show_phone_home() -> void:
 	_phone_content.add_child(grid)
 	_phone_app_button(grid, "☎  Dialer", _show_dialer)
 	_phone_app_button(grid, "🚘  Cars", _show_cars)
+	_phone_app_button(grid, "✈  Aircraft", _show_aircraft)
 	_phone_app_button(grid, "⚙  Settings", _show_settings)
 	_phone_app_button(grid, "▣  Gallery", _show_gallery)
 	_phone_app_button(grid, "♟  Bodyguards", _show_bodyguards)
@@ -406,6 +414,10 @@ func _call_dial_code() -> void:
 			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_helicopter", 0), "Helicopter")
 		"3001":
 			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_aircraft", 0), "Private Jet")
+		"3002":
+			_spawn_imported_car("res://converted_assets/ORCA_fighter_jet.glb", "ORCA Fighter Jet")
+		"4000":
+			_spawn_imported_car("res://converted_assets/V07_Armored_Vehicle.glb", "V-07 Armored Utility Vehicle")
 		_:
 			_phone_status.text = "Invalid Number"
 
@@ -423,6 +435,28 @@ func _show_cars() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phone_content.add_child(title)
 	for item in IMPORTED_CARS:
+		var button := Button.new()
+		button.text = str(item.name)
+		button.custom_minimum_size = Vector2(0, 35)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_spawn_imported_car.bind(str(item.path), str(item.name)))
+		_phone_content.add_child(button)
+	_add_back_button()
+
+func _show_aircraft() -> void:
+	_clear_phone_content()
+	var title := Label.new()
+	title.text = "AIRCRAFT  •  TAP TO DELIVER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_phone_content.add_child(title)
+	for item in IMPORTED_AIRCRAFT:
+		var button := Button.new()
+		button.text = str(item.name)
+		button.custom_minimum_size = Vector2(0, 35)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_spawn_imported_car.bind(str(item.path), str(item.name)))
+		_phone_content.add_child(button)
+	for item in SPECIAL_VEHICLES:
 		var button := Button.new()
 		button.text = str(item.name)
 		button.custom_minimum_size = Vector2(0, 35)
