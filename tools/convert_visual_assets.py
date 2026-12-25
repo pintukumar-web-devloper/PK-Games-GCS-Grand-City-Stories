@@ -62,7 +62,7 @@ def import_source(source):
     elif ext == ".dae":
         bpy.ops.wm.collada_import(filepath=source)
     elif ext == ".stl":
-        if hasattr(bpy.ops.wm, " stl_import"):
+        if hasattr(bpy.ops.wm, "stl_import"):
             bpy.ops.wm.stl_import(filepath=source)
         else:
             bpy.ops.import_mesh.stl(filepath=source)
