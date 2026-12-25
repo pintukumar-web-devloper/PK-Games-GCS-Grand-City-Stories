@@ -3,25 +3,91 @@
 [ext_resource type="Script" path="res://scripts/world/gcs_military_presence_director.gd" id="1_military_ai"]
 
 [node name="AngelValleyMilitaryBase" type="Node3D"]
-metadata/description = "Military base layout anchors; authored building and soldier assets are pending."
+metadata/description = "Military base spawn and patrol anchors. Character scene assignment and final runtime validation are pending."
 
 [node name="SquadSpawn01" type="Marker3D" parent="."]
-position = Vector3(0, 0, 0)
+position = Vector3(-7.2, 0, 0.0)
 
 [node name="SquadSpawn02" type="Marker3D" parent="."]
-position = Vector3(3, 0, 2)
+position = Vector3(-4.8, 0, 0.0)
 
 [node name="SquadSpawn03" type="Marker3D" parent="."]
-position = Vector3(-3, 0, 2)
+position = Vector3(-2.4, 0, 0.0)
 
 [node name="SquadSpawn04" type="Marker3D" parent="."]
-position = Vector3(6, 0, 4)
+position = Vector3(0.0, 0, 0.0)
 
 [node name="SquadSpawn05" type="Marker3D" parent="."]
-position = Vector3(-6, 0, 4)
+position = Vector3(2.4, 0, 0.0)
 
 [node name="SquadSpawn06" type="Marker3D" parent="."]
-position = Vector3(0, 0, 6)
+position = Vector3(4.8, 0, 0.0)
+
+[node name="SquadSpawn07" type="Marker3D" parent="."]
+position = Vector3(7.2, 0, 0.0)
+
+[node name="SquadSpawn08" type="Marker3D" parent="."]
+position = Vector3(-7.2, 0, 2.8)
+
+[node name="SquadSpawn09" type="Marker3D" parent="."]
+position = Vector3(-4.8, 0, 2.8)
+
+[node name="SquadSpawn10" type="Marker3D" parent="."]
+position = Vector3(-2.4, 0, 2.8)
+
+[node name="SquadSpawn11" type="Marker3D" parent="."]
+position = Vector3(0.0, 0, 2.8)
+
+[node name="SquadSpawn12" type="Marker3D" parent="."]
+position = Vector3(2.4, 0, 2.8)
+
+[node name="SquadSpawn13" type="Marker3D" parent="."]
+position = Vector3(4.8, 0, 2.8)
+
+[node name="SquadSpawn14" type="Marker3D" parent="."]
+position = Vector3(7.2, 0, 2.8)
+
+[node name="SquadSpawn15" type="Marker3D" parent="."]
+position = Vector3(-7.2, 0, 5.6)
+
+[node name="SquadSpawn16" type="Marker3D" parent="."]
+position = Vector3(-4.8, 0, 5.6)
+
+[node name="SquadSpawn17" type="Marker3D" parent="."]
+position = Vector3(-2.4, 0, 5.6)
+
+[node name="SquadSpawn18" type="Marker3D" parent="."]
+position = Vector3(0.0, 0, 5.6)
+
+[node name="SquadSpawn19" type="Marker3D" parent="."]
+position = Vector3(2.4, 0, 5.6)
+
+[node name="SquadSpawn20" type="Marker3D" parent="."]
+position = Vector3(4.8, 0, 5.6)
+
+[node name="SquadSpawn21" type="Marker3D" parent="."]
+position = Vector3(7.2, 0, 5.6)
+
+[node name="SquadSpawn22" type="Marker3D" parent="."]
+position = Vector3(-7.2, 0, 8.4)
+
+[node name="SquadSpawn23" type="Marker3D" parent="."]
+position = Vector3(-4.8, 0, 8.4)
+
+[node name="SquadSpawn24" type="Marker3D" parent="."]
+position = Vector3(-2.4, 0, 8.4)
+
+[node name="SquadSpawn25" type="Marker3D" parent="."]
+position = Vector3(0.0, 0, 8.4)
+
+[node name="SquadSpawn26" type="Marker3D" parent="."]
+position = Vector3(2.4, 0, 8.4)
+
+[node name="SquadSpawn27" type="Marker3D" parent="."]
+position = Vector3(4.8, 0, 8.4)
+
+[node name="SquadSpawn28" type="Marker3D" parent="."]
+position = Vector3(7.2, 0, 8.4)
 
 [node name="PatrolPoint01" type="Marker3D" parent="."]
 position = Vector3(24, 0, 0)
@@ -41,5 +107,6 @@ position = Vector3(-24, 0, 0)
 [node name="MilitaryPresenceDirector" type="Node3D" parent="."]
 script = ExtResource("1_military_ai")
 player_path = NodePath("../../PlayerCharacter")
-spawn_marker_paths = Array[NodePath]([NodePath("../SquadSpawn01"), NodePath("../SquadSpawn02"), NodePath("../SquadSpawn03"), NodePath("../SquadSpawn04"), NodePath("../SquadSpawn05"), NodePath("../SquadSpawn06")])
+squad_size = 28
+spawn_marker_paths = Array[NodePath]([NodePath("../SquadSpawn01"), NodePath("../SquadSpawn02"), NodePath("../SquadSpawn03"), NodePath("../SquadSpawn04"), NodePath("../SquadSpawn05"), NodePath("../SquadSpawn06"), NodePath("../SquadSpawn07"), NodePath("../SquadSpawn08"), NodePath("../SquadSpawn09"), NodePath("../SquadSpawn10"), NodePath("../SquadSpawn11"), NodePath("../SquadSpawn12"), NodePath("../SquadSpawn13"), NodePath("../SquadSpawn14"), NodePath("../SquadSpawn15"), NodePath("../SquadSpawn16"), NodePath("../SquadSpawn17"), NodePath("../SquadSpawn18"), NodePath("../SquadSpawn19"), NodePath("../SquadSpawn20"), NodePath("../SquadSpawn21"), NodePath("../SquadSpawn22"), NodePath("../SquadSpawn23"), NodePath("../SquadSpawn24"), NodePath("../SquadSpawn25"), NodePath("../SquadSpawn26"), NodePath("../SquadSpawn27"), NodePath("../SquadSpawn28")])
 patrol_marker_paths = Array[NodePath]([NodePath("../PatrolPoint01"), NodePath("../PatrolPoint02"), NodePath("../PatrolPoint03"), NodePath("../PatrolPoint04"), NodePath("../PatrolPoint05")])
