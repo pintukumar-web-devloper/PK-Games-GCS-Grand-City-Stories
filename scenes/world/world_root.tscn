@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_military_base.tscn" id="21_military_base"]
 [ext_resource type="Script" path="res://scripts/world/gcs_jungle_wildlife.gd" id="23_wildlife"]
 [ext_resource type="Script" path="res://scripts/world/angel_valley_ocean_defence.gd" id="24_ocean_defence"]
+[ext_resource type="Script" path="res://scripts/world/gcs_department_dispatch.gd" id="25_dispatch"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -89,3 +90,6 @@ script = ExtResource("23_wildlife")
 
 [node name="AngelValleyOceanNavyAirForce" type="Node3D" parent="."]
 script = ExtResource("24_ocean_defence")
+
+[node name="GCSDepartmentDispatch" type="Node" parent="."]
+script = ExtResource("25_dispatch")
