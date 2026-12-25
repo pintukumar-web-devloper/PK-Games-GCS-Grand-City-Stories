@@ -473,7 +473,7 @@
     "source": "Police_Car_8.zip__Police_Car_8/Police Car 8/Police Car 8.FBX",
     "file": "Police_Car_8.zip__Police_Car_8__Police_Car_8__Police_Car_8.glb",
     "status": "converted",
-    "bytes": 11403612,
+    "bytes": 11403584,
     "mesh_objects": 10
   },
   {
@@ -502,7 +502,7 @@
     "source": "Range+Rover+Sports+2018+(.FBX).zip__Range Rover Sports 2018 (.FBX).fbx",
     "file": "Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb",
     "status": "converted",
-    "bytes": 24440324,
+    "bytes": 24440516,
     "mesh_objects": 7
   },
   {
@@ -536,7 +536,7 @@
     "source": "f104starfighterexport.fbx",
     "file": "f104starfighterexport.glb",
     "status": "converted",
-    "bytes": 19540868,
+    "bytes": 19540648,
     "mesh_objects": 55
   },
   {
@@ -634,6 +634,26 @@
   },
   {
     "source": "assets/vehicles/cars/luxury-limousine.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/weapons/ak47.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/weapons/glock17.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/weapons/grenade.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/weapons/m4.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/weapons/rpg7.glb",
     "status": "already_glb"
   }
 ]
