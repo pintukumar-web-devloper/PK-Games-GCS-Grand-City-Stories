@@ -44,7 +44,7 @@ func _spawn_crew() -> void:
 			return
 		person.name = "Navy_Deck_Crew_%02d" % (i + 1)
 		var columns := 8
-		var row := i / columns
+		var row := int(i / columns)
 		var column := i % columns
 		var x_step := minf(deck_width * 0.13, 4.0)
 		var z_step := minf(deck_length * 0.105, 7.0)
