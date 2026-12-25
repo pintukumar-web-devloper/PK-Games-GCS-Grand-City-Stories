@@ -1,9 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/gcs_military_presence_director.gd" id="1_military_ai"]
+[ext_resource type="PackedScene" path="res://privage+military+contractor.fbx" id="2_commando"]
 
 [node name="AngelValleyMilitaryBase" type="Node3D"]
-metadata/description = "Military base spawn and patrol anchors. Character scene assignment and final runtime validation are pending."
+metadata/description = "One shared Private Military Contractor character scene is instanced 28 times. Godot import and runtime validation remain pending."
 
 [node name="SquadSpawn01" type="Marker3D" parent="."]
 position = Vector3(-7.2, 0, 0.0)
@@ -106,6 +107,7 @@ position = Vector3(-24, 0, 0)
 
 [node name="MilitaryPresenceDirector" type="Node3D" parent="."]
 script = ExtResource("1_military_ai")
+soldier_scene = ExtResource("2_commando")
 player_path = NodePath("../../PlayerCharacter")
 squad_size = 28
 spawn_marker_paths = Array[NodePath]([NodePath("../SquadSpawn01"), NodePath("../SquadSpawn02"), NodePath("../SquadSpawn03"), NodePath("../SquadSpawn04"), NodePath("../SquadSpawn05"), NodePath("../SquadSpawn06"), NodePath("../SquadSpawn07"), NodePath("../SquadSpawn08"), NodePath("../SquadSpawn09"), NodePath("../SquadSpawn10"), NodePath("../SquadSpawn11"), NodePath("../SquadSpawn12"), NodePath("../SquadSpawn13"), NodePath("../SquadSpawn14"), NodePath("../SquadSpawn15"), NodePath("../SquadSpawn16"), NodePath("../SquadSpawn17"), NodePath("../SquadSpawn18"), NodePath("../SquadSpawn19"), NodePath("../SquadSpawn20"), NodePath("../SquadSpawn21"), NodePath("../SquadSpawn22"), NodePath("../SquadSpawn23"), NodePath("../SquadSpawn24"), NodePath("../SquadSpawn25"), NodePath("../SquadSpawn26"), NodePath("../SquadSpawn27"), NodePath("../SquadSpawn28")])
