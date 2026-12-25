@@ -6,7 +6,7 @@ extends Node3D
 enum AlertState { ROUTINE, ALERTED, RETURNING }
 
 @export var soldier_scene: PackedScene
-@export_range(1, 12, 1) var squad_size: int = 6
+@export_range(1, 30, 1) var squad_size: int = 28
 @export_range(20.0, 500.0, 10.0) var activation_radius: float = 180.0
 @export_range(30.0, 700.0, 10.0) var sleep_radius: float = 240.0
 @export_range(0.5, 8.0, 0.5) var patrol_speed: float = 2.2
