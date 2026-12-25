@@ -116,7 +116,7 @@ func _build_naval_base() -> void:
 func _build_naval_fleet() -> void:
 	# Five varied fictional service vessels use shared materials and simple collision-free visuals.
 	var ships := [
-		{"name":"Coastal_Patrol_Vessel_01", "pos":Vector3(1330,-0.2,1110), "scale":1.0},
+		{"name":"Coastal_Patrol_Vessel_01", "pos":Vector3(1880,-0.2,650), "scale":1.0},
 		{"name":"Offshore_Support_Ship", "pos":Vector3(1590,-0.2,1190), "scale":1.25},
 		{"name":"Harbour_Rescue_Craft", "pos":Vector3(1780,-0.2,1020), "scale":0.72},
 		{"name":"Patrol_Vessel_02", "pos":Vector3(1120,-0.2,1300), "scale":0.9},
