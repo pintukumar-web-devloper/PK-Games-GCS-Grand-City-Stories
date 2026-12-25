@@ -18,9 +18,10 @@ jobs:
       - name: Install Blender and archive extractor
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender p7zip-full
+          sudo apt-get install -y blender p7zip-full python3-numpy
       - name: Convert uploaded Blender, FBX and RAR models
         run: |
+          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
           blender --background --python tools/convert_visual_assets.py
       - name: Commit converted GLB assets
         run: |
