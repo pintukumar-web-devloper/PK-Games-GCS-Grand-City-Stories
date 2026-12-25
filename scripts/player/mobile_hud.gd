@@ -53,9 +53,6 @@ const IMPORTED_CARS := [
 const IMPORTED_AIRCRAFT := [
 	{"name":"ORCA Fighter Jet", "path":"res://converted_assets/ORCA_fighter_jet.glb"}
 ]
-const SPECIAL_VEHICLES := [
-	{"name":"V-07 Armored Utility Vehicle", "path":"res://converted_assets/V07_Armored_Vehicle.glb"}
-]
 const JOY_RADIUS := 76.0
 
 func _ready() -> void:
@@ -416,8 +413,6 @@ func _call_dial_code() -> void:
 			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_aircraft", 0), "Private Jet")
 		"3002":
 			_spawn_imported_car("res://converted_assets/ORCA_fighter_jet.glb", "ORCA Fighter Jet")
-		"4000":
-			_spawn_imported_car("res://converted_assets/V07_Armored_Vehicle.glb", "V-07 Armored Utility Vehicle")
 		_:
 			_phone_status.text = "Invalid Number"
 
@@ -450,13 +445,6 @@ func _show_aircraft() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phone_content.add_child(title)
 	for item in IMPORTED_AIRCRAFT:
-		var button := Button.new()
-		button.text = str(item.name)
-		button.custom_minimum_size = Vector2(0, 35)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_spawn_imported_car.bind(str(item.path), str(item.name)))
-		_phone_content.add_child(button)
-	for item in SPECIAL_VEHICLES:
 		var button := Button.new()
 		button.text = str(item.name)
 		button.custom_minimum_size = Vector2(0, 35)
