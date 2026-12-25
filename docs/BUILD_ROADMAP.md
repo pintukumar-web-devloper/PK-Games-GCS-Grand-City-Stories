@@ -47,10 +47,12 @@ Acceptance: player can move, turn, jump/interact as designed, and camera remains
 ## Milestone 4 — Vehicles
 - Vehicle controller and enter/exit flow.
 - Two vehicle camera views.
+- Live rear-facing camera views rendered in car and motorcycle side mirrors.
+- Moving vehicles (cars, bikes, trucks, tractors, and military vehicles) leave a visible trail behind their wheels; tune the effect to the vehicle speed and driving surface.
 - Vehicle HUD, speedometer, garage, spawn/restore.
 - Add vehicles in tested batches; prioritize the initial Fortuner and one bike before expanding the fleet.
 
-Acceptance: stable driving, collision, camera, and touch controls on target Android hardware.
+Acceptance: stable driving, collision, camera, live side-mirror views, and touch controls on target Android hardware; wheel trails respond to motion and driving surface without excessive mobile rendering cost.
 
 ## Milestone 5 — Gameplay systems
 - Missions and story progression.
