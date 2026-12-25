@@ -26,6 +26,9 @@ var animation_player: AnimationPlayer
 var loaded_clips: PackedStringArray = []
 var _target_visual: Node3D
 var _skeleton: Skeleton3D
+var _recoil_player: AnimationPlayer
+var _recoil_library := AnimationLibrary.new()
+var _recoil_clips: Dictionary = {}
 
 func _ready() -> void:
 	_target_visual = get_node_or_null(target_visual_path) as Node3D
@@ -36,6 +39,7 @@ func _ready() -> void:
 	if _skeleton == null:
 		push_warning("GCSAnimationDirector: target visual has no Skeleton3D.")
 		return
+	_build_recoil_player()
 	_build_library()
 
 func play_animation(clip_name: String, blend: float = -1.0, custom_speed: float = 1.0) -> bool:
@@ -54,6 +58,85 @@ func has_animation(clip_name: String) -> bool:
 
 func get_loaded_clips() -> PackedStringArray:
 	return loaded_clips.duplicate()
+
+func play_weapon_recoil(weapon_type: String) -> bool:
+	if _recoil_player == null:
+		return false
+	var clip_name := "recoil_" + weapon_type.to_lower()
+	if not _recoil_clips.has(clip_name):
+		var clip := _make_recoil_clip(weapon_type.to_lower())
+		if clip == null:
+			return false
+		var error := _recoil_library.add_animation(clip_name, clip)
+		if error != OK:
+			push_warning("GCSAnimationDirector: could not add weapon recoil animation: %s" % error)
+			return false
+		_recoil_clips[clip_name] = true
+	_recoil_player.play("gcs_weapon_action/" + clip_name, 0.025)
+	return true
+
+func _build_recoil_player() -> void:
+	_recoil_player = AnimationPlayer.new()
+	_recoil_player.name = "GCSWeaponRecoilPlayer"
+	_recoil_player.root_node = NodePath("..")
+	_target_visual.add_child(_recoil_player)
+	var error := _recoil_player.add_animation_library("gcs_weapon_action", _recoil_library)
+	if error != OK:
+		push_warning("GCSAnimationDirector: could not register weapon recoil library: %s" % error)
+		_recoil_player.queue_free()
+		_recoil_player = null
+
+func _make_recoil_clip(weapon_type: String) -> Animation:
+	var clip := Animation.new()
+	clip.resource_name = "recoil_" + weapon_type
+	clip.length = 0.18
+	clip.loop_mode = Animation.LOOP_NONE
+	var skeleton_path := _target_visual.get_path_to(_skeleton)
+	for bone_index in range(_skeleton.get_bone_count()):
+		var bone_name := _skeleton.get_bone_name(bone_index)
+		var normalized := bone_name.to_lower().replace("mixamorig:", "").replace("_", "").replace(".", "").replace(" ", "")
+		var is_right_arm := normalized.ends_with("rightarm") or normalized.contains("rightupperarm")
+		var is_right_forearm := normalized.contains("rightforearm")
+		var is_right_hand := normalized.ends_with("righthand")
+		if not is_right_arm and not is_right_forearm and not is_right_hand:
+			continue
+		var pose := _weapon_pose_offset(normalized, weapon_type)
+		var rest := _skeleton.get_bone_rest(bone_index).basis.get_rotation_quaternion()
+		var held_rotation := rest * Quaternion(pose.normalized(), pose.length()) if pose.length_squared() > 0.0001 else rest
+		var kick_strength := 0.12 if is_right_forearm else (0.075 if is_right_arm else 0.035)
+		var kick_rotation := held_rotation * Quaternion(Vector3.RIGHT, -kick_strength)
+		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, NodePath(str(skeleton_path) + ":" + bone_name))
+		clip.track_insert_key(track, 0.0, held_rotation)
+		clip.track_insert_key(track, 0.045, kick_rotation)
+		clip.track_insert_key(track, clip.length, held_rotation)
+	if clip.get_track_count() == 0:
+		return null
+	return clip
+
+func _weapon_pose_offset(normalized_bone: String, weapon_type: String) -> Vector3:
+	match weapon_type:
+		"glock17":
+			if normalized_bone.contains("forearm"):
+				return Vector3(-0.62, 0.0, 0.0)
+			if normalized_bone.ends_with("rightarm") or normalized_bone.contains("upperarm"):
+				return Vector3(-0.56, 0.0, 0.0)
+		"ak47", "m4":
+			if normalized_bone.contains("forearm"):
+				return Vector3(-0.68, 0.0, 0.0)
+			if normalized_bone.ends_with("rightarm") or normalized_bone.contains("upperarm"):
+				return Vector3(-0.64, 0.0, 0.08)
+		"rpg7":
+			if normalized_bone.contains("forearm"):
+				return Vector3(-0.78, 0.0, 0.0)
+			if normalized_bone.ends_with("rightarm") or normalized_bone.contains("upperarm"):
+				return Vector3(-0.80, 0.0, 0.10)
+		"grenade":
+			if normalized_bone.contains("forearm"):
+				return Vector3(-0.48, 0.0, 0.0)
+			if normalized_bone.ends_with("rightarm") or normalized_bone.contains("upperarm"):
+				return Vector3(-0.42, 0.0, 0.0)
+	return Vector3.ZERO
 
 func _build_library() -> void:
 	if not ResourceLoader.exists(source_glb_path):

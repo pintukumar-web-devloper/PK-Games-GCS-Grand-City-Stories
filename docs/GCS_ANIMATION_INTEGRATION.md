@@ -28,6 +28,15 @@ Only safe general-purpose clips are allow-listed by the GCS director. Combat-spe
 - The response scene exposes these methods but the existing wanted/mission trigger has not yet been connected to call them. Seat placement is provisional and must be checked against the final vehicle interior.
 - Officer GLB animation names and visual fit have not yet been verified in Godot. If a model has an imported idle clip, the script tries common idle names; otherwise it remains in its bind pose.
 
+## Weapon poses and visual loadouts (2026-12-25)
+
+- Added organized GLB props at `assets/weapons/glock17.glb`, `ak47.glb`, `m4.glb`, `rpg7.glb` and `grenade.glb`; the grenade is a compact low-poly fallback mesh.
+- The player HUD exposes six radial slots. A selection attaches the model to the right-hand bone, and locomotion animation variants preserve idle/walk/run while posing the upper body for the selected type.
+- The animation director generates a brief, visual-only arm recoil; the player weapon mesh receives a matching smooth kickback and return. No bullets, projectiles or damage are implemented.
+- NPC role tags select AK-47 base guards, M4 special commandos, RPG-7 units tagged at watchtower spawn points, alternating Navy M4/AK-47 props and Glock 17 police. City pedestrians are selected randomly for a Glock visual at an approximately 20% rate.
+- The military scene currently has no watchtower markers or watchtower geometry. Add/label a spawn marker with `Watchtower` or `Tower` in its name to assign that guard the RPG-7 loadout.
+- The animation tracks and attachment transforms are generated at runtime. Godot 4.3 import, in-engine visual alignment and Android performance checks remain necessary.
+
 ### Police character animation set (2026-12-24)
 
 - Both uploaded police GLBs were inspected: each contains an 80-joint skin but **zero embedded animation clips**.

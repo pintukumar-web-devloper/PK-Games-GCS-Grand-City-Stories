@@ -97,13 +97,22 @@ func _attach_animation_rig(character: Node3D) -> void:
 	var rig_script := load("res://scripts/animation/gcs_police_animation_rig.gd") as Script
 	if rig_script == null:
 		push_warning("GCSPoliceResponse: procedural police animation script missing.")
+	else:
+		var rig := Node.new()
+		rig.name = "GCSPoliceAnimationRig"
+		rig.set_script(rig_script)
+		rig.set("character_root_path", NodePath(".."))
+		rig.set("initial_animation", "Idle")
+		character.add_child(rig)
+	var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
+	if bridge_script == null:
+		push_warning("GCSPoliceResponse: NPC weapon pose bridge script missing.")
 		return
-	var rig := Node.new()
-	rig.name = "GCSPoliceAnimationRig"
-	rig.set_script(rig_script)
-	rig.set("character_root_path", NodePath(".."))
-	rig.set("initial_animation", "Idle")
-	character.add_child(rig)
+	var bridge := Node.new()
+	bridge.name = "GCSNPCAnimationBridge"
+	bridge.set_script(bridge_script)
+	bridge.set("visual_path", NodePath(".."))
+	character.add_child(bridge)
 
 func _clear_previous_response() -> void:
 	for unit in _active_units:

@@ -43,6 +43,7 @@ func _spawn_crew() -> void:
 			push_warning("Navy crew asset root must be Node3D.")
 			return
 		person.name = "Navy_Deck_Crew_%02d" % (i + 1)
+		person.set_meta("gcs_weapon_type", "m4" if i % 2 == 0 else "ak47")
 		var columns := 8
 		var row := int(i / columns)
 		var column := i % columns
@@ -54,7 +55,19 @@ func _spawn_crew() -> void:
 		person.rotation.y = float((i * 47) % 360) * PI / 180.0
 		person.scale = Vector3.ONE * 0.8
 		add_child(person)
+		_add_animation_bridge(person)
 		_crew.append(person)
+
+func _add_animation_bridge(person: Node3D) -> void:
+	var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
+	if bridge_script == null:
+		push_warning("Navy ship crew animation bridge script could not be loaded.")
+		return
+	var bridge := Node.new()
+	bridge.name = "GCSNPCAnimationBridge"
+	bridge.set_script(bridge_script)
+	bridge.set("visual_path", NodePath(".."))
+	person.add_child(bridge)
 
 func _clear_crew() -> void:
 	for person in _crew:

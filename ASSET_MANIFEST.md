@@ -256,3 +256,15 @@ Do not mark an asset as release-ready until its source/license and import checks
 | M4 model | No matching M4 file found in the current GitHub tree | Missing / not verified | Do not substitute the existing `82-ar_15.rar`; that archive is named AR-15, not M4 |
 
 The conversion workflow was extended to extract and convert the three archives and the ORCA FBX. Conversion, Godot import, visual appearance, vehicle physics, NPC occupancy and Android performance remain pending verification. Phone delivery currently instantiates a vehicle model; it does not by itself make the player vehicle drivable. Ambient traffic follows its existing scripted route system, but visible NPC driver seating is not yet confirmed.
+
+## Weapon assets and presentation — 2026-12-25
+
+| Asset | Repository path | Source / status | Integration |
+|---|---|---|---|
+| Glock 17 | `assets/weapons/glock17.glb` | Converted from `Glock17.rar`'s FBX payload; source/license and Godot visual import still need verification | Player, police and selected city-citizen visual prop |
+| AK-47 | `assets/weapons/ak47.glb` | Converted GLB already present under `converted_assets/`; original `AK47.blend` retained | Army base guards and alternating Navy crew |
+| M4 slot model | `assets/weapons/m4.glb` | Converted from `82-ar_15.rar`; source is an AR-15 model, used as the game's M4-slot visual | Special commandos and alternating Navy crew |
+| RPG-7 | `assets/weapons/rpg7.glb` | Converted GLB already present under `converted_assets/` from `RPG-7_fbx.rar` | Player slot and army units tagged at watchtower spawn markers |
+| Grenade fallback | `assets/weapons/grenade.glb` | Generated compact low-poly placeholder; replace with a verified sourced model if desired | Player slot, visual only |
+
+The mobile radial selector now has six slots and connects to the player hand attachment and arm-pose system. Firing triggers a short visual-only arm/weapon recoil; no bullets, projectiles or damage are implemented. The force-attachment manager reads role metadata and falls back to simple meshes if an imported prop cannot load. City crowd weapon assignment is randomized at approximately 20%. The current military base scene has no watchtower geometry or named watchtower spawn markers, so the RPG-7 assignment is available to appropriately tagged future tower guards rather than a currently modeled tower post. Validate the GLBs, bone poses and weapon transforms in Godot 4.3 and on Android before release.

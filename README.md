@@ -26,6 +26,10 @@ The world scene currently assembles:
 
 The procedural city buildings and vehicles are a **visual foundation/blockout**, not GTA V-level photorealistic assets. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models moving along limited route loops; they do not yet have visible seated NPC drivers or full driving AI. Enterable building interiors, missions and full gameplay systems remain future work.
 
+## Weapon presentation
+
+The five visual-only weapon models are organized under `assets/weapons/`. The mobile HUD has a six-slot radial selector for Fist, Glock 17, AK-47, M4, RPG-7 and Grenade; selecting a slot equips its visual at the hero's right hand and requests the corresponding upper-body pose. Fire input only animates visual recoil and does not create bullets or damage. Police, military, Navy and a randomized share of city-citizen rigs receive role-based visual props. GLB import, rig alignment, animation quality and Android performance still require Godot 4.3/device validation.
+
 ## Open in Godot
 
 1. Download the repository ZIP from GitHub.

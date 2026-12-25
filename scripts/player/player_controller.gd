@@ -11,6 +11,14 @@ extends CharacterBody3D
 const IDLE_CLIP := "res://assets/animations/hero/Hero_Idle.glb"
 const WALK_CLIP := "res://assets/animations/hero/Hero_Walk.glb"
 const RUN_CLIP := "res://assets/animations/hero/Hero_Run.glb"
+const WEAPON_MODEL_PATHS := {
+	1: "res://assets/weapons/glock17.glb",
+	2: "res://assets/weapons/ak47.glb",
+	3: "res://assets/weapons/m4.glb",
+	4: "res://assets/weapons/rpg7.glb",
+	5: "res://assets/weapons/grenade.glb"
+}
+const WEAPON_TYPES := ["", "glock17", "ak47", "m4", "rpg7", "grenade"]
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var visual: Node3D = $HeroVisual
@@ -23,6 +31,11 @@ var animation_player: AnimationPlayer
 var current_animation := ""
 var extra_animation_director: Node
 var action_animation_rig: Node
+var _weapon_animation_bridge: Node
+var _weapon_attachment: BoneAttachment3D
+var _equipped_weapon: Node3D
+var _selected_weapon_slot := 0
+var _recoil_tween: Tween
 var _was_airborne := false
 var _landing_animation_lock := 0.0
 var _swimming := false
@@ -34,7 +47,9 @@ func _ready() -> void:
 	_setup_hero_animations()
 	_setup_extra_animations()
 	_setup_action_animation_rig()
+	_setup_weapon_animation_bridge()
 	_setup_mobile_hud()
+	_equip_weapon(0)
 
 func _setup_extra_animations() -> void:
 	var director_script := load("res://scripts/animation/gcs_animation_director.gd") as Script
@@ -59,6 +74,17 @@ func _setup_action_animation_rig() -> void:
 	action_animation_rig.set("character_root_path", NodePath(".."))
 	action_animation_rig.set("initial_animation", "Idle")
 	visual.add_child(action_animation_rig)
+
+func _setup_weapon_animation_bridge() -> void:
+	var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
+	if bridge_script == null:
+		push_warning("GCS weapon animation bridge could not be loaded.")
+		return
+	_weapon_animation_bridge = Node.new()
+	_weapon_animation_bridge.name = "GCSWeaponAnimationBridge"
+	_weapon_animation_bridge.set_script(bridge_script)
+	_weapon_animation_bridge.set("visual_path", NodePath(".."))
+	visual.add_child(_weapon_animation_bridge)
 
 func play_gameplay_action(action_name: String, blend: float = 0.12) -> bool:
 	if action_animation_rig == null:
@@ -109,6 +135,110 @@ func _setup_mobile_hud() -> void:
 	hud.run_changed.connect(func(value: bool): mobile_run = value)
 	hud.jump_pressed.connect(func(): _jump_requested = true)
 	hud.camera_dragged.connect(_on_mobile_camera_drag)
+	hud.weapon_selected.connect(_equip_weapon)
+	hud.weapon_fire_pressed.connect(_play_visual_recoil)
+
+func _equip_weapon(slot: int) -> void:
+	if slot < 0 or slot >= WEAPON_TYPES.size():
+		return
+	_selected_weapon_slot = slot
+	if is_instance_valid(_weapon_attachment):
+		_weapon_attachment.queue_free()
+		_weapon_attachment = null
+		_equipped_weapon = null
+	if _weapon_animation_bridge != null:
+		_weapon_animation_bridge.call("set_weapon_type", WEAPON_TYPES[slot])
+	if slot == 0:
+		return
+	var skeleton := _find_skeleton(visual)
+	if skeleton == null:
+		push_warning("GCS weapon equip: player has no Skeleton3D; weapon remains hidden.")
+		return
+	var hand_index := _find_weapon_hand(skeleton)
+	if hand_index < 0:
+		push_warning("GCS weapon equip: player skeleton has no right-hand bone; weapon remains hidden.")
+		return
+	_weapon_attachment = BoneAttachment3D.new()
+	_weapon_attachment.name = "GCSPlayerWeaponAttachment"
+	_weapon_attachment.bone_name = skeleton.get_bone_name(hand_index)
+	skeleton.add_child(_weapon_attachment)
+	var weapon_path := str(WEAPON_MODEL_PATHS[slot])
+	var packed: PackedScene = null
+	if ResourceLoader.exists(weapon_path):
+		packed = load(weapon_path) as PackedScene
+	if packed != null:
+		var instance := packed.instantiate()
+		if instance is Node3D:
+			_equipped_weapon = instance as Node3D
+			_equipped_weapon.name = "GCSPlayerWeapon_" + WEAPON_TYPES[slot]
+			_weapon_attachment.add_child(_equipped_weapon)
+			_configure_weapon_transform(_equipped_weapon, slot)
+		elif is_instance_valid(instance):
+			instance.queue_free()
+	if _equipped_weapon == null:
+		_equipped_weapon = _make_weapon_placeholder(slot)
+		_weapon_attachment.add_child(_equipped_weapon)
+
+func _configure_weapon_transform(weapon: Node3D, slot: int) -> void:
+	match slot:
+		1:
+			weapon.scale = Vector3.ONE * 2.5
+			weapon.position = Vector3(0.0, -0.015, -0.045)
+			weapon.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+		2:
+			weapon.scale = Vector3.ONE * 0.85
+			weapon.position = Vector3(0.0, -0.01, -0.24)
+			weapon.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+		3:
+			weapon.scale = Vector3.ONE * 0.015
+			weapon.position = Vector3(0.0, -0.01, -0.24)
+			weapon.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+		4:
+			weapon.scale = Vector3.ONE * 0.2
+			weapon.position = Vector3(0.0, 0.0, -0.30)
+			weapon.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+		5:
+			weapon.scale = Vector3.ONE * 0.25
+			weapon.position = Vector3(0.0, -0.025, -0.035)
+			weapon.rotation_degrees = Vector3.ZERO
+
+func _make_weapon_placeholder(slot: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "GCSWeaponFallback"
+	var body := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.055, 0.035, 0.16) if slot != 5 else Vector3(0.11, 0.12, 0.11)
+	body.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.13, 0.15, 0.16) if slot != 5 else Color(0.22, 0.29, 0.13)
+	material.metallic = 0.2
+	body.material_override = material
+	root.add_child(body)
+	return root
+
+func _find_weapon_hand(skeleton: Skeleton3D) -> int:
+	for index in range(skeleton.get_bone_count()):
+		var bone := skeleton.get_bone_name(index).to_lower().replace("_", "").replace(".", "").replace(" ", "")
+		if bone == "mixamorig:righthand" or bone == "righthand" or bone.ends_with("righthand") or bone == "handr":
+			return index
+	return -1
+
+func _play_visual_recoil() -> void:
+	if _selected_weapon_slot == 0 or _selected_weapon_slot == 5:
+		return
+	if extra_animation_director != null:
+		extra_animation_director.call("play_weapon_recoil", WEAPON_TYPES[_selected_weapon_slot])
+	if is_instance_valid(_recoil_tween):
+		_recoil_tween.kill()
+	if _equipped_weapon == null:
+		return
+	var origin := _equipped_weapon.position
+	var original_rotation := _equipped_weapon.rotation
+	_recoil_tween = create_tween()
+	_recoil_tween.tween_property(_equipped_weapon, "position", origin + Vector3(0.0, 0.0, 0.045), 0.055)
+	_recoil_tween.parallel().tween_property(_equipped_weapon, "rotation", original_rotation + Vector3(-0.09, 0.0, 0.0), 0.055)
+	_recoil_tween.tween_property(_equipped_weapon, "position", origin, 0.12)
+	_recoil_tween.parallel().tween_property(_equipped_weapon, "rotation", original_rotation, 0.12)
 
 func _on_mobile_camera_drag(delta: Vector2) -> void:
 	camera_yaw -= delta.x * camera_sensitivity
@@ -229,6 +359,14 @@ func _play_animation(animation_name: String) -> void:
 	current_animation = animation_name
 	if extra_animation_director != null:
 		extra_animation_director.call("stop_animation")
+	if _selected_weapon_slot > 0 and _weapon_animation_bridge != null:
+		var movement_speed := 0.0
+		if animation_name == "walk":
+			movement_speed = 1.0
+		elif animation_name == "run":
+			movement_speed = 5.0
+		_weapon_animation_bridge.call("set_locomotion", movement_speed)
+		return
 	animation_player.play("gcs/" + animation_name, 0.18)
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -66,17 +66,41 @@ func _activate_squad() -> void:
 		if soldier == null:
 			push_warning("GCS Military: soldier scene root must inherit Node3D.")
 			return
+		soldier.name = "Army_Soldier_%02d" % (index + 1)
 		add_child(soldier)
 		soldier.global_position = _spawn_points[index % _spawn_points.size()].global_position
 		soldier.set_meta("gcs_military_alert", int(_alert_state))
 		soldier.set_meta("gcs_unit_number", index + 1)
-		soldier.set_meta("gcs_unit_role", _get_unit_role(index))
+		var unit_role := _get_unit_role(index)
+		soldier.set_meta("gcs_unit_role", unit_role)
+		soldier.set_meta("gcs_weapon_type", _get_weapon_type(index, unit_role))
 		_add_uniform_star(soldier)
+		_add_animation_bridge(soldier)
 		_soldiers.append(soldier)
 
 func _get_unit_role(index: int) -> String:
-	var roles := ["BASE GUARD", "PATROL", "RADIO OPERATOR", "GATE SECURITY"]
+	var roles := ["BASE GUARD", "PATROL", "RADIO OPERATOR", "GATE SECURITY", "SPECIAL COMMANDO"]
 	return roles[index % roles.size()]
+
+func _get_weapon_type(index: int, unit_role: String) -> String:
+	var marker := _spawn_points[index % _spawn_points.size()]
+	var marker_name := marker.name.to_lower()
+	if marker_name.contains("watchtower") or marker_name.contains("tower"):
+		return "rpg7"
+	if marker_name.contains("commando") or marker_name.contains("special") or unit_role.contains("COMMANDO"):
+		return "m4"
+	return "ak47"
+
+func _add_animation_bridge(soldier: Node3D) -> void:
+	var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
+	if bridge_script == null:
+		push_warning("GCS Military: NPC animation bridge script could not be loaded.")
+		return
+	var bridge := Node.new()
+	bridge.name = "GCSNPCAnimationBridge"
+	bridge.set_script(bridge_script)
+	bridge.set("visual_path", NodePath(".."))
+	soldier.add_child(bridge)
 
 func _add_uniform_star(soldier: Node3D) -> void:
 	var insignia := Label3D.new()

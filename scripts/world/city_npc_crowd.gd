@@ -15,6 +15,7 @@ var _shoe_material: StandardMaterial3D
 var _hair_material: StandardMaterial3D
 var _time := 0.0
 var _model_walkers: Array[Dictionary] = []
+var _weapon_rng := RandomNumberGenerator.new()
 const NPC_MODEL_PATHS := [
 	"res://blonde-man.glb",
 	"res://businessman-with-briefcase.glb",
@@ -24,6 +25,7 @@ const NPC_MODEL_PATHS := [
 ]
 
 func _ready() -> void:
+	_weapon_rng.randomize()
 	_make_materials()
 	_make_routes()
 	_spawn_crowd()
@@ -182,6 +184,8 @@ func _spawn_crowd() -> void:
 		_box_part(right_leg, "Shoe", Vector3(0.16,0.10,0.27), Vector3(0,-0.31,-0.045), _shoe_material)
 		var left_arm := _limb(rig, "Left_Arm", Vector3(-0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
 		var right_arm := _limb(rig, "Right_Arm", Vector3(0.29,1.39,0), Vector3(0.13,0.58,0.14), shirt)
+		if _weapon_rng.randf() < 0.2:
+			_add_crowd_glock(right_arm)
 		_walkers.append({"root":root, "route":route, "target":(start_index+1)%route.size(), "left_leg":left_leg, "right_leg":right_leg, "left_arm":left_arm, "right_arm":right_arm, "body":rig, "speed_scale":0.82 + float(i%5)*0.09, "phase":float(i)*0.9})
 
 func _add_face_and_outfit_details(rig: Node3D, skin: Material, shirt: Material, pants: Material) -> void:
@@ -233,6 +237,16 @@ func _limb(parent: Node3D, label: String, pivot: Vector3, size: Vector3, materia
 	_box_part(limb, "Segment", size, Vector3(0,-size.y*0.5,0), material)
 	return limb
 
+func _add_crowd_glock(parent: Node3D) -> void:
+	var prop := Node3D.new()
+	prop.name = "Visual_Glock17"
+	prop.position = Vector3(0.0, -0.50, -0.08)
+	prop.rotation.x = -0.15
+	prop.scale = Vector3.ONE * 0.55
+	parent.add_child(prop)
+	var pistol_material := _mat(Color(0.10, 0.12, 0.13))
+	_box_part(prop, "Pistol_Slide", Vector3(0.045, 0.035, 0.13), Vector3(0.0, 0.0, -0.035), pistol_material)
+	_box_part(prop, "Pistol_Grip", Vector3(0.035, 0.075, 0.045), Vector3(0.0, -0.045, 0.015), pistol_material)
 
 func _spawn_model_citizens() -> void:
 	# Reuse the five uploaded character models as distinct everyday citizens.
@@ -248,6 +262,8 @@ func _spawn_model_citizens() -> void:
 			var start_index := (model_index + copy_index * 2) % route.size()
 			var root := Node3D.new()
 			root.name = "City_Citizen_%02d_%02d" % [model_index + 1, copy_index + 1]
+			if _weapon_rng.randf() < 0.2:
+				root.set_meta("gcs_weapon_type", "glock17")
 			root.position = route[start_index] + Vector3(0.0, 0.0, float(copy_index % 2) * 1.4)
 			var model := packed.instantiate()
 			model.name = "Character_Model"
