@@ -1,6 +1,6 @@
 import bpy, os, sys, glob, json, shutil, subprocess
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "converted_assets")
 TMP = os.path.join(ROOT, "_weapon_import_tmp")
 os.makedirs(OUT, exist_ok=True)
@@ -73,13 +73,6 @@ for source, name in sources:
 convert_archive("Range+Rover+Sports+2018+(.FBX).zip", "Range_Rover_Sport_2018.glb", [".fbx", ".obj"])
 convert_archive("V-07_Armored_Vehicle_obj.zip", "V07_Armored_Vehicle.glb", [".obj", ".fbx"])
 convert_archive("RPG-7_fbx.rar", "RPG7_visual.glb", [".fbx", ".obj"])
-for source, name in sources:
-    if os.path.isfile(source):
-        try:
-            export_glb(source, os.path.join(OUT, name))
-        except Exception as exc:
-            print("FAILED", source, repr(exc))
-
 rar = os.path.join(ROOT, "Glock17.rar")
 if os.path.isfile(rar):
     extract_dir = os.path.join(TMP, "glock")
