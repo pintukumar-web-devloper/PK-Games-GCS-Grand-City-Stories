@@ -145,22 +145,33 @@ func _build_ship(parent: Node3D) -> void:
 	_box(parent, "Lifeboat_Starboard", Vector3(6.3, 3.3, 10), Vector3(2.1, 1.1, 5), navy_trim)
 
 func _build_missouri_flight_deck() -> void:
-	# Fictional gameplay conversion: a walkable aircraft parking deck is fitted
-	# above the imported USS Missouri model. Its bounds determine deck size/height.
+	# Repeated fictional Missouri display ships around Angel Valley's outer sea.
+	var ship_positions := [
+		Vector3(1330, 0, 1110),
+		Vector3(-1330, 0, 1110),
+		Vector3(1330, 0, -1110),
+		Vector3(-1330, 0, -1110),
+		Vector3(0, 0, 1770),
+		Vector3(0, 0, -1770)
+	]
+	for i in range(ship_positions.size()):
+		_build_missouri_flight_deck_ship(i + 1, ship_positions[i])
+
+func _build_missouri_flight_deck_ship(ship_number: int, world_position: Vector3) -> void:
 	var ship_scene := load("res://Missouri2.fbx") as PackedScene
 	if ship_scene == null:
-		push_warning("USS Missouri model could not be loaded; flight deck was not created.")
+		push_warning("USS Missouri model could not be loaded; fleet copy skipped.")
 		return
 	var ship := Node3D.new()
-	ship.name = "USS_Missouri_FlightDeck_Ship"
-	ship.position = Vector3(1330, 0, 1110)
+	ship.name = "USS_Missouri_FlightDeck_Ship_%02d" % ship_number
+	ship.position = world_position
 	add_child(ship)
 	var ship_model := ship_scene.instantiate()
 	ship_model.name = "USS_Missouri_Imported_Model"
 	ship.add_child(ship_model)
 	var ship_bounds := _get_visual_bounds(ship_model)
 	if ship_bounds.size.length() < 1.0:
-		push_warning("USS Missouri model bounds are unavailable; flight deck was not created.")
+		push_warning("USS Missouri model bounds unavailable for fleet copy %02d." % ship_number)
 		return
 	var deck_width := maxf(ship_bounds.size.x * 0.78, 24.0)
 	var deck_length := maxf(ship_bounds.size.z * 0.78, 72.0)
@@ -183,7 +194,6 @@ func _build_missouri_flight_deck() -> void:
 	deck_shape.size = deck_mesh.size
 	deck_collision.shape = deck_shape
 	deck_body.add_child(deck_collision)
-	# Centerline and parking bays are visual markings on the same 3D deck.
 	var stripe := _box(deck_body, "Deck_Centerline", Vector3(0, 0.53, 0), Vector3(0.35, 0.04, deck_length * 0.86), navy_trim)
 	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for side in [-1.0, 1.0]:
@@ -191,9 +201,18 @@ func _build_missouri_flight_deck() -> void:
 			var z := (float(bay) - 1.0) * deck_length * 0.25
 			var mark := _box(deck_body, "Aircraft_Parking_Bay", Vector3(side * deck_width * 0.29, 0.53, z), Vector3(deck_width * 0.24, 0.04, 0.22), navy_trim)
 			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Imported aircraft are static display/parking props on the deck.
+	# Aircraft are parked as static visual props; no weapon or combat behaviour is added.
 	_add_parked_aircraft(ship, "res://ORCA_4.5GEN_JET.fbx", "ORCA_Fighter_Jet", deck_center, deck_width, deck_length, -1)
 	_add_parked_aircraft(ship, "res://f104starfighterexport.fbx", "F104_Starfighter", deck_center, deck_width, deck_length, 1)
+	var crew_director := Node3D.new()
+	crew_director.name = "Navy_Crew_Spawner"
+	crew_director.set_script(load("res://scripts/world/gcs_navy_ship_crew.gd"))
+	crew_director.set("crew_scene", load("res://privage+military+contractor.fbx"))
+	crew_director.set("crew_count", 32)
+	crew_director.set("deck_width", deck_width)
+	crew_director.set("deck_length", deck_length)
+	crew_director.set("deck_local_center", deck_center)
+	ship.add_child(crew_director)
 
 func _add_parked_aircraft(ship: Node3D, model_path: String, label: String, deck_center: Vector3, deck_width: float, deck_length: float, slot: int) -> void:
 	var packed := load(model_path) as PackedScene
