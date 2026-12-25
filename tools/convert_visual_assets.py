@@ -39,7 +39,40 @@ sources = [
     (os.path.join(ROOT, "AK47.blend"), "AK47_visual.glb"),
     (os.path.join(ROOT, "Missouri2.fbx"), "Missouri2.glb"),
     (os.path.join(ROOT, "f104starfighterexport.fbx"), "F104_starfighter.glb"),
+    (os.path.join(ROOT, "ORCA_4.5GEN_JET.fbx"), "ORCA_fighter_jet.glb"),
 ]
+
+def convert_archive(archive_name, output_name, preferred_exts):
+    archive = os.path.join(ROOT, archive_name)
+    if not os.path.isfile(archive):
+        return
+    extract_dir = os.path.join(TMP, os.path.splitext(archive_name)[0].replace(" ", "_"))
+    os.makedirs(extract_dir, exist_ok=True)
+    try:
+        subprocess.run(["7z", "x", "-y", "-o" + extract_dir, archive], check=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        candidates = []
+        for ext in preferred_exts:
+            candidates.extend(glob.glob(os.path.join(extract_dir, "**", "*" + ext), recursive=True))
+        if candidates:
+            source = sorted(candidates, key=lambda p: (preferred_exts.index(os.path.splitext(p)[1].lower()), len(p)))[0]
+            export_glb(source, os.path.join(OUT, output_name))
+        else:
+            print("ARCHIVE has no supported model:", archive_name)
+    except Exception as exc:
+        print("ARCHIVE conversion failed:", archive_name, repr(exc))
+
+for source, name in sources:
+    if os.path.isfile(source):
+        try:
+            export_glb(source, os.path.join(OUT, name))
+        except Exception as exc:
+            print("FAILED", source, repr(exc))
+
+# User-uploaded bundles: convert only the visual meshes; no weapon operation or projectile logic.
+convert_archive("Range+Rover+Sports+2018+(.FBX).zip", "Range_Rover_Sport_2018.glb", [".fbx", ".obj"])
+convert_archive("V-07_Armored_Vehicle_obj.zip", "V07_Armored_Vehicle.glb", [".obj", ".fbx"])
+convert_archive("RPG-7_fbx.rar", "RPG7_visual.glb", [".fbx", ".obj"])
 for source, name in sources:
     if os.path.isfile(source):
         try:
