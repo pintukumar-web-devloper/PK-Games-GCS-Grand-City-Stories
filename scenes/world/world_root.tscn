@@ -20,18 +20,18 @@
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
-background_color = Color(0.28, 0.43, 0.62, 1)
+background_color = Color(0.58, 0.42, 0.34, 1)
 ambient_light_source = 3
-ambient_light_color = Color(0.68, 0.75, 0.88, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.88, 0.76, 0.62, 1)
+ambient_light_energy = 0.72
 fog_enabled = true
-fog_light_color = Color(0.48, 0.57, 0.64, 1)
+fog_light_color = Color(0.62, 0.47, 0.38, 1)
 fog_density = 0.00055
 glow_enabled = true
 glow_intensity = 0.32
 
-[sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
-size = Vector2(4200, 4200)
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(4200, 0.2, 4200)
 
 [node name="WorldRoot" type="Node3D"]
 script = ExtResource("1_world")
@@ -40,15 +40,16 @@ script = ExtResource("1_world")
 environment = SubResource("Environment_sky")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -32, 0)
-light_energy = 1.15
+rotation_degrees = Vector3(-18, -32, 0)
+light_color = Color(1, 0.79, 0.61, 1)
+light_energy = 1.25
 shadow_enabled = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
 position = Vector3(0, -0.12, 0)
 
 [node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
-shape = SubResource("PlaneShape_ground")
+shape = SubResource("BoxShape_ground")
 
 [node name="VillaCourtyard" parent="." instance=ExtResource("3_courtyard")]
 position = Vector3(0, 0, 0)

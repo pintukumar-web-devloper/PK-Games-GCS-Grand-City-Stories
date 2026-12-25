@@ -4,3 +4,5 @@
 
 [node name="GCS_Villa_Courtyard" type="Node3D"]
 script = ExtResource("1")
+courtyard_width = 60.0
+courtyard_depth = 38.0

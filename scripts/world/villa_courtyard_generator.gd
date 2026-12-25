@@ -1,11 +1,9 @@
 extends Node3D
-## Procedural GCS villa outdoor courtyard.
-## Creates a pool, tiled deck, sun loungers, parasols, swing, sofa set,
-## planting beds and warm garden lights using native Godot meshes.
-## Attach this scene beside the villa exterior after checking its scale.
+## GCS villa compound with a walkable tiled courtyard and imported pool/swing GLB.
+## Native meshes provide the boundary walls, gate, planting beds and garden lights.
 
-@export var courtyard_width := 22.0
-@export var courtyard_depth := 18.0
+@export var courtyard_width := 60.0
+@export var courtyard_depth := 38.0
 @export var build_on_ready := true
 
 var _root: Node3D
@@ -24,17 +22,86 @@ func build_courtyard() -> void:
 	_make_materials()
 	_make_deck()
 	_make_compound_boundary()
-	_make_pool()
-	_make_pool_furniture()
-	_make_lounge()
-	_make_swing()
+	_mount_pool_and_swing_asset()
+	_make_garage()
 	_make_garden()
 	_make_lights()
+
+func _mount_pool_and_swing_asset() -> void:
+	var asset_path := "res://pool_and_swing_area.glb"
+	if not ResourceLoader.exists(asset_path):
+		push_warning("GCS villa pool/swing model is missing: " + asset_path)
+		return
+	var packed := load(asset_path) as PackedScene
+	if packed == null:
+		push_error("Could not import villa pool/swing model: " + asset_path)
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		push_error("Villa pool/swing model root is not Node3D: " + asset_path)
+		return
+	instance.name = "VillaPoolAndSwingArea"
+	instance.position = Vector3(20.0, 0.02, -8.0)
+	_root.add_child(instance)
+
+func _make_garage() -> void:
+	var center := Vector3(-20.0, 0.0, -6.0)
+	_solid_box(
+		"Villa_Garage_Left_Wall", Vector3(0.45, 4.0, 12.0),
+		center + Vector3(-7.75, 2.0, 0), "stone"
+	)
+	_solid_box(
+		"Villa_Garage_Right_Wall", Vector3(0.45, 4.0, 12.0),
+		center + Vector3(7.75, 2.0, 0), "stone"
+	)
+	_solid_box(
+		"Villa_Garage_Rear_Wall", Vector3(15.5, 4.0, 0.45),
+		center + Vector3(0, 2.0, -5.75), "stone"
+	)
+	_solid_box(
+		"Villa_Garage_Roof", Vector3(16.2, 0.42, 12.8),
+		center + Vector3(0, 4.2, 0), "dark"
+	)
+	for support_x in [-7.3, 0.0, 7.3]:
+		_solid_box(
+			"Villa_Garage_Entry_Pillar", Vector3(0.55, 4.0, 0.55),
+			center + Vector3(support_x, 2.0, 5.7), "stone"
+		)
+	for bay in range(2):
+		var bay_x := center.x + (-3.65 if bay == 0 else 3.65)
+		_box("Garage_Bay_Header", Vector3(6.7, 0.35, 0.42), Vector3(bay_x, 3.78, center.z + 5.7), "dark")
+		_box("Garage_Roller_Door_Raised", Vector3(6.0, 0.12, 0.16), Vector3(bay_x, 3.25, center.z + 5.43), "metal")
+		for slat in range(6):
+			_box(
+				"Garage_Door_Slat",
+				Vector3(5.8, 0.035, 0.08),
+				Vector3(bay_x, 2.85 + float(slat) * 0.12, center.z + 5.35),
+				"metal"
+			)
+		_box(
+			"Garage_Parking_Bay_Line",
+			Vector3(0.10, 0.035, 7.0),
+			Vector3(bay_x - 3.0, 0.025, center.z + 1.0),
+			"stone"
+		)
+	_box("Garage_Driveway_Approach", Vector3(24.0, 0.08, 4.5), Vector3(-10.0, -0.02, 12.0), "driveway")
+	_box("Garage_Driveway_Bay", Vector3(4.5, 0.08, 15.0), Vector3(-20.0, -0.02, 4.5), "driveway")
+	_box("Garage_Roof_Interior_Light", Vector3(4.0, 0.12, 0.32), center + Vector3(0, 3.72, 0), "warm")
+	var sign := Label3D.new()
+	sign.name = "Villa_Garage_Sign"
+	sign.text = "VILLA GARAGE"
+	sign.font_size = 30
+	sign.outline_size = 5
+	sign.position = center + Vector3(0, 4.0, 6.05)
+	sign.modulate = Color(1.0, 0.87, 0.66)
+	sign.pixel_size = 0.012
+	_root.add_child(sign)
 
 func _make_materials() -> void:
 	_materials = {
 		"deck": _mat(Color(0.72, 0.68, 0.59), 0.0, 0.18),
 		"stone": _mat(Color(0.84, 0.82, 0.75), 0.0, 0.22),
+		"driveway": _mat(Color(0.055, 0.064, 0.07), 0.0, 0.9),
 		"water": _mat(Color(0.025, 0.48, 0.68, 0.78), 0.25, 0.08, true),
 		"dark": _mat(Color(0.075, 0.09, 0.105), 0.0, 0.32),
 		"wood": _mat(Color(0.34, 0.19, 0.105), 0.0, 0.32),
@@ -90,10 +157,19 @@ func _make_compound_boundary() -> void:
 		hinge.position = Vector3(side * 2.4, 0.0, half_d)
 		hinge.set_script(load("res://scripts/world/villa_gate_controller.gd"))
 		_root.add_child(hinge)
-		var leaf_center_x := -side * 1.2
+		var leaf_center_x: float = -float(side) * 1.2
 		_box_at(hinge, "Gate_Leaf", Vector3(2.4, 2.25, 0.12), Vector3(leaf_center_x, 1.15, 0), "metal")
+		var gate_body := StaticBody3D.new()
+		gate_body.name = "Gate_Leaf_Collision"
+		gate_body.position = Vector3(leaf_center_x, 1.15, 0)
+		var gate_shape := BoxShape3D.new()
+		gate_shape.size = Vector3(2.4, 2.25, 0.12)
+		var gate_collision := CollisionShape3D.new()
+		gate_collision.shape = gate_shape
+		gate_body.add_child(gate_collision)
+		hinge.add_child(gate_body)
 		for j in range(9):
-			var bar_x := leaf_center_x - 1.05 + float(j) * 0.26
+			var bar_x: float = leaf_center_x - 1.05 + float(j) * 0.26
 			_box_at(hinge, "Gate_Vertical_Bar", Vector3(0.045, 2.1, 0.08), Vector3(bar_x, 1.15, -0.08), "dark")
 	# Small pedestrian gate on the right boundary, kept as a framed opening.
 	_box("Pedestrian_Gate_Frame_Top", Vector3(1.35, 0.16, 0.18), Vector3(half_w, 2.25, 2.0), "dark")
@@ -191,20 +267,20 @@ func _make_swing() -> void:
 
 func _make_garden() -> void:
 	for i in range(5):
-		var z := -7.0 + i * 3.2
-		_box("Garden_Bed", Vector3(1.15, 0.28, 2.2), Vector3(-10.0, 0.12, z), "wood")
-		_sphere("Shrub", Vector3(0.75, 0.55, 0.75), Vector3(-10.0, 0.55, z), "green")
-	for pos in [Vector3(-9.0, 0.0, 7.0), Vector3(9.4, 0.0, 7.0), Vector3(-9.2, 0.0, -7.0)]:
+		var z := -11.0 + i * 5.5
+		_box("Garden_Bed", Vector3(1.15, 0.28, 2.2), Vector3(-27.0, 0.12, z), "wood")
+		_sphere("Shrub", Vector3(0.75, 0.55, 0.75), Vector3(-27.0, 0.55, z), "green")
+	for pos in [Vector3(-26.0, 0.0, 14.0), Vector3(26.0, 0.0, 14.0), Vector3(-26.0, 0.0, -14.0), Vector3(26.0, 0.0, -14.0)]:
 		_cylinder("Palm_Trunk", 0.22, 3.2, pos + Vector3(0, 1.6, 0), "trunk", 12)
 		for j in range(6):
 			var angle := TAU * float(j) / 6.0
-			var leaf_pos := pos + Vector3(cos(angle) * 1.05, 3.0, sin(angle) * 1.05)
+			var leaf_pos: Vector3 = pos + Vector3(cos(angle) * 1.05, 3.0, sin(angle) * 1.05)
 			var leaf := _box("Palm_Leaf", Vector3(0.22, 0.10, 2.2), leaf_pos, "green")
 			leaf.rotation.y = -angle
 			leaf.rotation.z = -0.35
 
 func _make_lights() -> void:
-	for pos in [Vector3(-8.7, 0.0, 0.0), Vector3(9.0, 0.0, 0.0), Vector3(0.0, 0.0, 7.7)]:
+	for pos in [Vector3(-26.0, 0.0, 0.0), Vector3(26.0, 0.0, 0.0), Vector3(0.0, 0.0, 17.0)]:
 		_cylinder("Garden_Lamp_Post", 0.07, 1.55, pos + Vector3(0, 0.78, 0), "metal")
 		_sphere("Garden_Lamp_Glow", Vector3(0.28, 0.28, 0.28), pos + Vector3(0, 1.65, 0), "warm")
 

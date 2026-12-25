@@ -12,11 +12,17 @@ var glass: StandardMaterial3D
 var warm_wall: Material
 var dark_wall: Material
 var roof_mat: Material
-var foliage: Array[StandardMaterial3D] = []
-var bark: StandardMaterial3D
+var foliage: Array[Material] = []
+var bark: Material
 var water: Material
 var road_mark: StandardMaterial3D
 var lamp_glow: StandardMaterial3D
+var traffic_signal_groups: Array[Dictionary] = []
+var _traffic_signal_elapsed := 0.0
+var _traffic_signal_phase := -1
+var _tree_positions: Array[Vector3] = []
+var _tree_scales: Array[float] = []
+var _static_geometry_staging: Node3D
 
 func _ready() -> void:
 	if build_on_ready:
@@ -25,6 +31,13 @@ func _ready() -> void:
 func build_city() -> void:
 	for child in get_children():
 		child.queue_free()
+	_static_geometry_staging = Node3D.new()
+	_static_geometry_staging.name = "Static_Geometry_Staging"
+	traffic_signal_groups.clear()
+	_tree_positions.clear()
+	_tree_scales.clear()
+	_traffic_signal_elapsed = 0.0
+	_traffic_signal_phase = -1
 	_make_materials()
 	_build_terrain()
 	_build_road_network()
@@ -56,9 +69,30 @@ func build_city() -> void:
 	_build_mega_city_districts()
 	_build_skyline_helipads_and_bypass()
 	_build_named_city_malls()
+	_build_clothing_boutique()
 	_build_city_utility_and_public_details()
 	_build_citywide_night_accents()
 	_build_outer_village_hamlets()
+	_flush_tree_instances()
+	_batch_static_city_meshes()
+
+func _process(delta: float) -> void:
+	if traffic_signal_groups.is_empty():
+		return
+	_traffic_signal_elapsed += delta
+	var phase := int(floor(_traffic_signal_elapsed / 4.0)) % 3
+	if phase == _traffic_signal_phase:
+		return
+	_traffic_signal_phase = phase
+	for signal_lenses in traffic_signal_groups:
+		signal_lenses["red"].visible = phase == 0
+		signal_lenses["amber"].visible = phase == 1
+		signal_lenses["green"].visible = phase == 2
+
+func _register_traffic_signal(red: MeshInstance3D, amber: MeshInstance3D, green: MeshInstance3D) -> void:
+	for lens in [red, amber, green]:
+		lens.remove_from_group("city_static_batchable")
+	traffic_signal_groups.append({"red": red, "amber": amber, "green": green})
 
 func _make_materials() -> void:
 	var asphalt_shader := Shader.new()
@@ -246,7 +280,8 @@ func _plane(label: String, size: Vector2, p: Vector3, material: Material) -> Mes
 	node.mesh = mesh
 	node.material_override = material
 	node.position = p
-	add_child(node)
+	node.add_to_group("city_static_batchable")
+	_add_generated_mesh_node(node)
 	return node
 
 func _cylinder(label: String, bottom: float, top: float, height: float, p: Vector3, material: Material, sides: int = 12) -> MeshInstance3D:
@@ -261,7 +296,8 @@ func _cylinder(label: String, bottom: float, top: float, height: float, p: Vecto
 	node.mesh = mesh
 	node.material_override = material
 	node.position = p
-	add_child(node)
+	node.add_to_group("city_static_batchable")
+	_add_generated_mesh_node(node)
 	return node
 
 func _sphere(label: String, radius: float, p: Vector3, material: Material, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -276,12 +312,19 @@ func _sphere(label: String, radius: float, p: Vector3, material: Material, scale
 	node.material_override = material
 	node.position = p
 	node.scale = scale
-	add_child(node)
+	node.add_to_group("city_static_batchable")
+	_add_generated_mesh_node(node)
 	return node
+
+func _add_generated_mesh_node(node: MeshInstance3D) -> void:
+	if _static_geometry_staging == null:
+		add_child(node)
+	else:
+		_static_geometry_staging.add_child(node)
 
 func _terrain_height(x: float, z: float) -> float:
 	var radius := Vector2(x, z).length()
-	var fade := clamp((radius - 610.0) / 1450.0, 0.0, 1.0)
+	var fade: float = clampf((radius - 610.0) / 1450.0, 0.0, 1.0)
 	fade = fade * fade * (3.0 - 2.0 * fade)
 	var broad := sin(x * 0.0042 + z * 0.0021) * 2.1
 	var detail := sin(x * 0.017) * cos(z * 0.014) * 0.85
@@ -376,7 +419,7 @@ func _build_tunnel_network() -> void:
 		var tunnel_length := 360.0
 		_road_strip("Mountain_Tunnel_Approach", Vector3(p.x, -0.025, p.z), tunnel_length + 180.0, 16.0, true)
 		for end_sign in [-1.0, 1.0]:
-			var portal_z := p.z + end_sign * tunnel_length * 0.5
+			var portal_z: float = p.z + end_sign * tunnel_length * 0.5
 			_cylinder("Tunnel_Portal_Left_Pier", 1.15, 0.9, 12.0, Vector3(p.x - 8.0, 6.0, portal_z), stone, 12)
 			_cylinder("Tunnel_Portal_Right_Pier", 1.15, 0.9, 12.0, Vector3(p.x + 8.0, 6.0, portal_z), stone, 12)
 			_cylinder("Tunnel_Portal_Crown", 1.0, 1.0, 17.0, Vector3(p.x, 11.5, portal_z), stone, 12)
@@ -409,13 +452,23 @@ func _build_citywide_road_markings_and_collisions() -> void:
 	var signal_green := _mat(Color(0.025,0.56,0.13),0.0,0.35)
 	for x in [-1100.0,-550.0,550.0,1100.0]:
 		for z in [-1050.0,-550.0,550.0,1050.0]:
-			var sx := x + 12.0
-			var sz := z + 12.0
+			var sx: float = x + 12.0
+			var sz: float = z + 12.0
 			_cylinder("Outer_Arterial_Signal_Pole",0.13,0.10,5.8,Vector3(sx,2.9,sz),signal_pole,8)
 			_architectural_shell("Outer_Arterial_Signal_Housing",Vector3(sx,4.9,sz),0.72,0.48,1.8,roof_mat)
-			_sphere("Outer_Signal_Red_Lens",0.16,Vector3(sx,5.52,sz-0.27),signal_red,Vector3(1.0,1.0,0.45))
-			_sphere("Outer_Signal_Amber_Lens",0.16,Vector3(sx,5.02,sz-0.27),signal_amber,Vector3(1.0,1.0,0.45))
-			_sphere("Outer_Signal_Green_Lens",0.16,Vector3(sx,4.52,sz-0.27),signal_green,Vector3(1.0,1.0,0.45))
+			var red := _sphere(
+				"Outer_Signal_Red_Lens", 0.16, Vector3(sx, 5.52, sz - 0.27),
+				signal_red, Vector3(1.0, 1.0, 0.45)
+			)
+			var amber := _sphere(
+				"Outer_Signal_Amber_Lens", 0.16, Vector3(sx, 5.02, sz - 0.27),
+				signal_amber, Vector3(1.0, 1.0, 0.45)
+			)
+			var green := _sphere(
+				"Outer_Signal_Green_Lens", 0.16, Vector3(sx, 4.52, sz - 0.27),
+				signal_green, Vector3(1.0, 1.0, 0.45)
+			)
+			_register_traffic_signal(red, amber, green)
 
 
 func _build_arterial_lane_details() -> void:
@@ -534,7 +587,7 @@ func _build_road_ramp(label: String, x: float, z_start: float, y_start: float, z
 	var slope := -atan2(y_end-y_start,z_end-z_start)
 	var ramp_length := Vector2(z_end-z_start,y_end-y_start).length()
 	for side in [-1.0,1.0]:
-		var sx := x + side*(half_width+side_width*0.5)
+		var sx: float = x + side*(half_width+side_width*0.5)
 		_quad_mesh(label+"_Footpath",Vector3(sx-side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_start+0.035,z_start),Vector3(sx+side_width*0.5,y_end+0.035,z_end),Vector3(sx-side_width*0.5,y_end+0.035,z_end),concrete)
 		_add_road_box_collision(label+"_Footpath_Collision",Vector3(sx,midpoint.y+0.035,midpoint.z),Vector3(side_width,0.6,ramp_length+1.0),Vector3(slope,0.0,0.0))
 	var collision_size := Vector3(19.0,0.6,ramp_length+1.0)
@@ -618,7 +671,8 @@ func _quad_mesh(label: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, m
 	node.name = label
 	node.mesh = st.commit()
 	node.material_override = material
-	add_child(node)
+	node.add_to_group("city_static_batchable")
+	_add_generated_mesh_node(node)
 	return node
 
 func _architectural_shell(label: String, p: Vector3, width: float, depth: float, height: float, material: Material) -> void:
@@ -639,7 +693,8 @@ func _architectural_shell(label: String, p: Vector3, width: float, depth: float,
 	node.name = label
 	node.mesh = st.commit()
 	node.material_override = material
-	add_child(node)
+	node.add_to_group("city_static_batchable")
+	_add_generated_mesh_node(node)
 
 func _add_shell_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	st.add_vertex(a)
@@ -661,6 +716,83 @@ func _facade_window(label: String, center: Vector3, right: Vector3, up: Vector3,
 	_quad_mesh(label + "_Frame_Left", center-half_w-right*t*0.5-up*height*0.5, center-half_w+right*t*0.5-up*height*0.5, center-half_w+right*t*0.5+up*height*0.5, center-half_w-right*t*0.5+up*height*0.5, frame_material)
 	_quad_mesh(label + "_Frame_Right", center+half_w-right*t*0.5-up*height*0.5, center+half_w+right*t*0.5-up*height*0.5, center+half_w+right*t*0.5+up*height*0.5, center+half_w-right*t*0.5+up*height*0.5, frame_material)
 
+func _append_quad_surface(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	surface.set_uv(Vector2(0, 1))
+	surface.add_vertex(a)
+	surface.set_uv(Vector2(1, 1))
+	surface.add_vertex(b)
+	surface.set_uv(Vector2(1, 0))
+	surface.add_vertex(c)
+	surface.set_uv(Vector2(0, 1))
+	surface.add_vertex(a)
+	surface.set_uv(Vector2(1, 0))
+	surface.add_vertex(c)
+	surface.set_uv(Vector2(0, 0))
+	surface.add_vertex(d)
+
+func _append_facade_window_surfaces(
+	glass_surface: SurfaceTool,
+	frame_surface: SurfaceTool,
+	center: Vector3,
+	right: Vector3,
+	up: Vector3,
+	width: float,
+	height: float
+) -> void:
+	var half_w := right * width * 0.5
+	var half_h := up * height * 0.5
+	var pane_center := center + up * 0.02
+	_append_quad_surface(
+		glass_surface,
+		pane_center - half_w - half_h,
+		pane_center + half_w - half_h,
+		pane_center + half_w + half_h,
+		pane_center - half_w + half_h
+	)
+	var thickness := 0.12
+	_append_quad_surface(
+		frame_surface,
+		center + up * (height * 0.5 + thickness * 0.5) - half_w - right * thickness * 0.5,
+		center + up * (height * 0.5 + thickness * 0.5) + half_w + right * thickness * 0.5,
+		center + up * (height * 0.5 - thickness * 0.5) + half_w + right * thickness * 0.5,
+		center + up * (height * 0.5 - thickness * 0.5) - half_w - right * thickness * 0.5
+	)
+	_append_quad_surface(
+		frame_surface,
+		center - up * (height * 0.5 - thickness * 0.5) - half_w - right * thickness * 0.5,
+		center - up * (height * 0.5 - thickness * 0.5) + half_w + right * thickness * 0.5,
+		center - up * (height * 0.5 + thickness * 0.5) + half_w + right * thickness * 0.5,
+		center - up * (height * 0.5 + thickness * 0.5) - half_w - right * thickness * 0.5
+	)
+	_append_quad_surface(
+		frame_surface,
+		center - half_w - right * thickness * 0.5 - up * height * 0.5,
+		center - half_w + right * thickness * 0.5 - up * height * 0.5,
+		center - half_w + right * thickness * 0.5 + up * height * 0.5,
+		center - half_w - right * thickness * 0.5 + up * height * 0.5
+	)
+	_append_quad_surface(
+		frame_surface,
+		center + half_w - right * thickness * 0.5 - up * height * 0.5,
+		center + half_w + right * thickness * 0.5 - up * height * 0.5,
+		center + half_w + right * thickness * 0.5 + up * height * 0.5,
+		center + half_w - right * thickness * 0.5 + up * height * 0.5
+	)
+
+func _add_batched_surfaces(label: String, surfaces: Array, materials: Array) -> void:
+	var mesh := ArrayMesh.new()
+	for index in range(surfaces.size()):
+		var surface: SurfaceTool = surfaces[index]
+		surface.generate_normals()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface.commit_to_arrays())
+		mesh.surface_set_material(mesh.get_surface_count() - 1, materials[index])
+	if mesh.get_surface_count() == 0:
+		return
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	instance.mesh = mesh
+	add_child(instance)
+
 func _build_tower(label: String, p: Vector3, radius: float, height: float, style: int) -> void:
 	var width := radius * (1.65 if style % 2 == 0 else 1.85)
 	var depth := radius * (1.5 if style % 3 == 0 else 1.72)
@@ -668,6 +800,15 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 	var podium_height := 4.5
 	_architectural_shell(label + "_Podium_Architecture", p + Vector3(0,0.05,0), width*1.22, depth*1.22, podium_height, concrete)
 	_architectural_shell(label + "_Detailed_Facade", p + Vector3(0,podium_height,0), width, depth, height, material)
+	var window_glass := SurfaceTool.new()
+	var window_frame := SurfaceTool.new()
+	var spandrels := SurfaceTool.new()
+	var corner_details := SurfaceTool.new()
+	var facade_fins := SurfaceTool.new()
+	var balcony_details := SurfaceTool.new()
+	var rooftop_details := SurfaceTool.new()
+	for surface in [window_glass, window_frame, spandrels, corner_details, facade_fins, balcony_details, rooftop_details]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var floors := int(height / 3.6)
 	for floor in range(floors):
 		var y := p.y + podium_height + 1.9 + float(floor) * 3.6
@@ -689,21 +830,39 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 			for bay in range(3):
 				var offset := (float(bay)-1.0) * (width*0.27 if side < 2 else depth*0.27)
 				var window_center := center + right*offset
-				_facade_window(label+"_Floor_%02d_Side_%d_Bay_%d" % [floor,side,bay],window_center,right,Vector3.UP,2.0,2.45,glass)
+				_append_facade_window_surfaces(
+					window_glass, window_frame, window_center, right, Vector3.UP, 2.0, 2.45
+				)
 	# Fine horizontal spandrel bands make each floor read as a layered facade.
 	var spandrel_mat := _mat(Color(0.36,0.41,0.43),0.48,0.38)
 	for floor_band in range(1, floors):
 		var band_y := p.y + podium_height + float(floor_band) * 3.6
 		for side_sign in [-1.0, 1.0]:
-			var front_z := p.z + side_sign * (depth * 0.5 + 0.075)
-			_quad_mesh(label+"_Front_Floor_Spandrel",Vector3(p.x-width*0.5,band_y-0.07,front_z),Vector3(p.x+width*0.5,band_y-0.07,front_z),Vector3(p.x+width*0.5,band_y+0.07,front_z),Vector3(p.x-width*0.5,band_y+0.07,front_z),spandrel_mat)
-			var side_x := p.x + side_sign * (width * 0.5 + 0.075)
-			_quad_mesh(label+"_Side_Floor_Spandrel",Vector3(side_x,band_y-0.07,p.z-depth*0.5),Vector3(side_x,band_y-0.07,p.z+depth*0.5),Vector3(side_x,band_y+0.07,p.z+depth*0.5),Vector3(side_x,band_y+0.07,p.z-depth*0.5),spandrel_mat)
+			var front_z: float = p.z + side_sign * (depth * 0.5 + 0.075)
+			_append_quad_surface(
+				spandrels,
+				Vector3(p.x-width*0.5,band_y-0.07,front_z),
+				Vector3(p.x+width*0.5,band_y-0.07,front_z),
+				Vector3(p.x+width*0.5,band_y+0.07,front_z),
+				Vector3(p.x-width*0.5,band_y+0.07,front_z)
+			)
+			var side_x: float = p.x + side_sign * (width * 0.5 + 0.075)
+			_append_quad_surface(
+				spandrels,
+				Vector3(side_x,band_y-0.07,p.z-depth*0.5),
+				Vector3(side_x,band_y-0.07,p.z+depth*0.5),
+				Vector3(side_x,band_y+0.07,p.z+depth*0.5),
+				Vector3(side_x,band_y+0.07,p.z-depth*0.5)
+			)
 	# Slim corner piers add depth to the tower's four vertical edges.
 	var corner_mat := _mat(Color(0.48,0.52,0.52),0.38,0.42)
 	for sx in [-1.0,1.0]:
 		for sz in [-1.0,1.0]:
-			_architectural_shell(label+"_Facade_Corner_Pier",p+Vector3(sx*(width*0.5-0.32),podium_height+height*0.5,sz*(depth*0.5+0.10)),0.48,0.30,height,corner_mat)
+			_append_district_box(
+				corner_details,
+				p + Vector3(sx*(width*0.5-0.32),podium_height+height*0.5,sz*(depth*0.5+0.10)),
+				Vector3(0.48, height, 0.30)
+			)
 	# Recessed crown, mechanical penthouse and a roof parapet.
 	_architectural_shell(label+"_Crown_Setback",p+Vector3(0,podium_height+height,0),width*0.76,depth*0.76,3.0,roof_mat)
 	_architectural_shell(label+"_Mechanical_Penthouse",p+Vector3(0,podium_height+height+3.0,0),width*0.38,depth*0.38,4.5,concrete)
@@ -712,17 +871,45 @@ func _build_tower(label: String, p: Vector3, radius: float, height: float, style
 	for side_sign in [-1.0,1.0]:
 		for fin_index in range(3):
 			var fx := p.x + (float(fin_index)-1.0)*width*0.31
-			_quad_mesh(label+"_Facade_Vertical_Fin",Vector3(fx-0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx+0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx+0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12)),Vector3(fx-0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12)),fin_mat)
+			_append_quad_surface(
+				facade_fins,
+				Vector3(fx-0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),
+				Vector3(fx+0.12,p.y+podium_height,p.z+side_sign*(depth*0.5+0.12)),
+				Vector3(fx+0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12)),
+				Vector3(fx-0.12,p.y+podium_height+height,p.z+side_sign*(depth*0.5+0.12))
+			)
 	for balcony_floor in [2, max(2, floors-2)]:
 		var balcony_y := p.y + podium_height + float(balcony_floor)*3.6
-		_plane(label+"_Sky_Lobby_Balcony_Slab",Vector2(width*0.72,1.25),Vector3(p.x,balcony_y,p.z-depth*0.5-0.72),concrete)
-		_quad_mesh(label+"_Sky_Lobby_Glass_Railing",Vector3(p.x-width*0.36,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+width*0.36,balcony_y,p.z-depth*0.5-1.30),Vector3(p.x+width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30),Vector3(p.x-width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30),glass)
+		_append_district_box(
+			balcony_details,
+			Vector3(p.x,balcony_y,p.z-depth*0.5-0.72),
+			Vector3(width*0.72,1.25,0.12)
+		)
+		_append_quad_surface(
+			window_glass,
+			Vector3(p.x-width*0.36,balcony_y,p.z-depth*0.5-1.30),
+			Vector3(p.x+width*0.36,balcony_y,p.z-depth*0.5-1.30),
+			Vector3(p.x+width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30),
+			Vector3(p.x-width*0.36,balcony_y+1.05,p.z-depth*0.5-1.30)
+		)
 	# Rooftop service equipment is grouped tightly behind the parapet.
 	for unit in range(2):
-		_architectural_shell(label+"_Rooftop_HVAC_Unit",p+Vector3((float(unit)-0.5)*width*0.22,podium_height+height+3.15,0),width*0.14,depth*0.16,1.15,fin_mat)
+		_append_district_box(
+			rooftop_details,
+			p + Vector3((float(unit)-0.5)*width*0.22,podium_height+height+3.15,0),
+			Vector3(width*0.14,1.15,depth*0.16)
+		)
 	for side in [-1.0,1.0]:
-		var parapet := _plane(label+"_Roof_Parapet",Vector2(width*0.8,0.35),p+Vector3(0,podium_height+height+0.2,side*depth*0.38),roof_mat)
-		parapet.rotation.x = PI*0.5
+		_append_district_box(
+			rooftop_details,
+			p + Vector3(0,podium_height+height+0.2,side*depth*0.38),
+			Vector3(width*0.8,0.35,0.12)
+		)
+	_add_batched_surfaces(
+		label + "_Batched_Facade_Details",
+		[window_glass, window_frame, spandrels, corner_details, facade_fins, balcony_details, rooftop_details],
+		[glass, roof_mat, spandrel_mat, corner_mat, fin_mat, concrete, fin_mat]
+	)
 	_add_cylinder_collision(label+"_Collision",p+Vector3(0,(podium_height+height)*0.5,0),maxf(width,depth)*0.48,podium_height+height)
 
 func _build_residential_districts() -> void:
@@ -741,6 +928,13 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	var wall: Material = warm_wall if variant % 2 == 0 else dark_wall
 	var trim := _mat(Color(0.82,0.76,0.63),0.0,0.72)
 	var frame_mat := roof_mat
+	var window_glass := SurfaceTool.new()
+	var window_frames := SurfaceTool.new()
+	var window_trim := SurfaceTool.new()
+	var stone_details := SurfaceTool.new()
+	var door_details := SurfaceTool.new()
+	for surface in [window_glass, window_frames, window_trim, stone_details, door_details]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_architectural_shell(label+"_Masonry_Facade",p,width,depth,height,wall)
 	# Distinct sloped roof planes form a real pitched roof silhouette.
 	var ridge_y := p.y + height + 3.2
@@ -754,28 +948,37 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 	_architectural_shell(label+"_Stone_Plinth",p,width+0.55,depth+0.55,0.55,concrete)
 	for floor_y in [2.6,4.9]:
 		for bay in [-1.0,0.0,1.0]:
-			var wx := p.x+bay*width*0.27
-			var wy := p.y+floor_y
+			var wx: float = p.x+bay*width*0.27
+			var wy: float = p.y+floor_y
 			var wz := p.z-depth*0.5-0.04
 			var center := Vector3(wx,wy,wz)
-			_facade_window(label+"_Front_Window",center,Vector3.RIGHT,Vector3.UP,1.65,1.45,glass)
+			_append_facade_window_surfaces(
+				window_glass, window_frames, center, Vector3.RIGHT, Vector3.UP, 1.65, 1.45
+			)
 			# Deep stone reveals, projecting sills and four-sided window surrounds.
-			var frame := trim
 			var left := wx-0.96
 			var right := wx+0.96
 			var bottom := wy-0.88
 			var top := wy+0.88
-			_house_detail_quad(label+"_Window_Left_Reveal",Vector3(left,bottom,wz-0.035),Vector3(left+0.13,bottom,wz-0.035),Vector3(left+0.13,top,wz-0.035),Vector3(left,top,wz-0.035),frame)
-			_house_detail_quad(label+"_Window_Right_Reveal",Vector3(right-0.13,bottom,wz-0.035),Vector3(right,bottom,wz-0.035),Vector3(right,top,wz-0.035),Vector3(right-0.13,top,wz-0.035),frame)
-			_house_detail_quad(label+"_Window_Head",Vector3(left,top-0.13,wz-0.045),Vector3(right,top-0.13,wz-0.045),Vector3(right,top,wz-0.045),Vector3(left,top,wz-0.045),frame)
-			_house_detail_quad(label+"_Window_Sill",Vector3(left-0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom,wz-0.22),Vector3(left-0.12,bottom,wz-0.22),concrete)
+			_append_quad_surface(window_trim,Vector3(left,bottom,wz-0.035),Vector3(left+0.13,bottom,wz-0.035),Vector3(left+0.13,top,wz-0.035),Vector3(left,top,wz-0.035))
+			_append_quad_surface(window_trim,Vector3(right-0.13,bottom,wz-0.035),Vector3(right,bottom,wz-0.035),Vector3(right,top,wz-0.035),Vector3(right-0.13,top,wz-0.035))
+			_append_quad_surface(window_trim,Vector3(left,top-0.13,wz-0.045),Vector3(right,top-0.13,wz-0.045),Vector3(right,top,wz-0.045),Vector3(left,top,wz-0.045))
+			_append_quad_surface(stone_details,Vector3(left-0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom-0.12,wz-0.22),Vector3(right+0.12,bottom,wz-0.22),Vector3(left-0.12,bottom,wz-0.22))
 	for side in [-1.0,1.0]:
 		for bay in [-1.0,1.0]:
 			var side_center := Vector3(p.x+side*(width*0.5+0.04),p.y+3.5,p.z+bay*depth*0.24)
-			_facade_window(label+"_Side_Window",side_center,Vector3.FORWARD,Vector3.UP,1.5,1.6,glass)
+			_append_facade_window_surfaces(
+				window_glass, window_frames, side_center, Vector3.FORWARD, Vector3.UP, 1.5, 1.6
+			)
 	# Continuous masonry string courses and corner pilasters break up broad wall surfaces.
 	for course_y in [0.72,6.05]:
-		_house_detail_quad(label+"_Front_String_Course",Vector3(p.x-width*0.5, p.y+course_y, p.z-depth*0.5-0.065),Vector3(p.x+width*0.5, p.y+course_y, p.z-depth*0.5-0.065),Vector3(p.x+width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065),Vector3(p.x-width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065),trim)
+		_append_quad_surface(
+			window_trim,
+			Vector3(p.x-width*0.5, p.y+course_y, p.z-depth*0.5-0.065),
+			Vector3(p.x+width*0.5, p.y+course_y, p.z-depth*0.5-0.065),
+			Vector3(p.x+width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065),
+			Vector3(p.x-width*0.5, p.y+course_y+0.16, p.z-depth*0.5-0.065)
+		)
 	for corner_x in [-1.0,1.0]:
 		for corner_z in [-1.0,1.0]:
 			_architectural_shell(label+"_Corner_Stone_Pilaster",p+Vector3(corner_x*(width*0.5-0.16),height*0.5,corner_z*(depth*0.5-0.12)),0.32,0.28,height,trim)
@@ -785,16 +988,16 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 		var tile_y := eave_y+(ridge_y-eave_y)*t
 		var front_z := p.z-depth*0.58+(depth*0.58-depth*0.05)*t
 		var back_z := p.z+depth*0.58-(depth*0.58-depth*0.05)*t
-		_house_detail_quad(label+"_Front_Roof_Tile_Batten",Vector3(p.x-width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y+0.07,front_z),Vector3(p.x-width*0.56,tile_y+0.07,front_z),frame_mat)
-		_house_detail_quad(label+"_Back_Roof_Tile_Batten",Vector3(p.x-width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y+0.07,back_z),Vector3(p.x-width*0.56,tile_y+0.07,back_z),frame_mat)
-	_house_detail_quad(label+"_Front_Eave_Fascia",Vector3(p.x-width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y+0.12,p.z-depth*0.60),Vector3(p.x-width*0.60,eave_y+0.12,p.z-depth*0.60),trim)
+		_append_quad_surface(door_details,Vector3(p.x-width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y,front_z),Vector3(p.x+width*0.56,tile_y+0.07,front_z),Vector3(p.x-width*0.56,tile_y+0.07,front_z))
+		_append_quad_surface(door_details,Vector3(p.x-width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y,back_z),Vector3(p.x+width*0.56,tile_y+0.07,back_z),Vector3(p.x-width*0.56,tile_y+0.07,back_z))
+	_append_quad_surface(window_trim,Vector3(p.x-width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y-0.12,p.z-depth*0.60),Vector3(p.x+width*0.60,eave_y+0.12,p.z-depth*0.60),Vector3(p.x-width*0.60,eave_y+0.12,p.z-depth*0.60))
 	# A recessed side bay and dormer create a non-identical residential silhouette.
 	_architectural_shell(label+"_Side_Bay_Window_Base",p+Vector3(width*0.5+0.42,3.0,0.0),0.9,3.8,2.5,trim)
-	_house_detail_quad(label+"_Side_Bay_Glazing",Vector3(p.x+width*0.5+0.90,2.25,p.z-1.55),Vector3(p.x+width*0.5+0.90,2.25,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z-1.55),glass)
-	_quad_mesh(label+"_Front_Door",Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07),frame_mat)
+	_append_quad_surface(window_glass,Vector3(p.x+width*0.5+0.90,2.25,p.z-1.55),Vector3(p.x+width*0.5+0.90,2.25,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z+1.55),Vector3(p.x+width*0.5+0.90,4.0,p.z-1.55))
+	_append_quad_surface(door_details,Vector3(p.x-0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y,p.z-depth*0.5-0.07),Vector3(p.x+0.62,p.y+2.5,p.z-depth*0.5-0.07),Vector3(p.x-0.62,p.y+2.5,p.z-depth*0.5-0.07))
 	# Recessed door panels, a stone surround and a small metal handle give the entrance depth.
-	_house_detail_quad(label+"_Door_Upper_Inset",Vector3(p.x-0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+2.25,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+2.25,p.z-depth*0.5-0.095),trim)
-	_house_detail_quad(label+"_Door_Lower_Inset",Vector3(p.x-0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.08,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+1.08,p.z-depth*0.5-0.095),trim)
+	_append_quad_surface(door_details,Vector3(p.x-0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.28,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+2.25,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+2.25,p.z-depth*0.5-0.095))
+	_append_quad_surface(door_details,Vector3(p.x-0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+0.18,p.z-depth*0.5-0.095),Vector3(p.x+0.43,p.y+1.08,p.z-depth*0.5-0.095),Vector3(p.x-0.43,p.y+1.08,p.z-depth*0.5-0.095))
 	_cylinder(label+"_Door_Handle",0.055,0.055,0.12,Vector3(p.x+0.43,p.y+1.22,p.z-depth*0.5-0.14),frame_mat,10)
 	for side in [-1.0,1.0]:
 		_cylinder(label+"_Porch_Column",0.16,0.14,3.0,Vector3(p.x+side*1.6,p.y+1.5,p.z-depth*0.5-1.0),trim,12)
@@ -819,6 +1022,11 @@ func _build_house(label: String, p: Vector3, variant: int) -> void:
 		_plane(label+"_Balcony_Handrail",Vector2(4.9,0.16),Vector3(p.x,balcony_y+0.96,p.z-depth*0.5-1.34),trim)
 	if variant % 7 == 0:
 		_cylinder(label+"_Roof_Water_Tank",0.78,0.78,1.55,Vector3(p.x+width*0.27,ridge_y+0.9,p.z+depth*0.18),concrete,16)
+	_add_batched_surfaces(
+		label + "_Batched_Facade_Details",
+		[window_glass, window_frames, window_trim, stone_details, door_details],
+		[glass, frame_mat, trim, concrete, frame_mat]
+	)
 	_add_cylinder_collision(label+"_Collision",p+Vector3(0,height*0.5,0),maxf(width,depth)*0.46,height+0.5)
 
 func _house_detail_quad(label: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, material: Material) -> void:
@@ -843,15 +1051,147 @@ func _build_forest_and_parks() -> void:
 		_tree(Vector3(x, 0, z), 1.0 + float(i % 3) * 0.12)
 
 func _tree(p: Vector3, scale_factor: float) -> void:
-	_cylinder("Tree_Trunk", 0.32 * scale_factor, 0.22 * scale_factor, 4.8 * scale_factor, p + Vector3(0, 2.4 * scale_factor, 0), bark, 10)
-	var seed := int(absf(p.x * 13.0 + p.z * 7.0))
-	for tier in range(3):
-		var r := (2.0 - float(tier) * 0.32) * scale_factor
-		var y := (4.0 + float(tier) * 1.05) * scale_factor
-		var angle := float((seed + tier * 127) % 360) * PI / 180.0
-		var offset := Vector3(cos(angle) * 0.34, 0.0, sin(angle) * 0.34) * scale_factor
-		var crown_scale := Vector3(1.0 + float((seed + tier) % 4) * 0.07, 0.82 + float((seed + tier * 3) % 3) * 0.08, 0.92 + float((seed + tier * 5) % 4) * 0.06)
-		_sphere("Layered_Tree_Canopy", r, p + Vector3(0, y, 0) + offset, foliage[(tier + seed) % foliage.size()], crown_scale)
+	_tree_positions.append(p)
+	_tree_scales.append(scale_factor)
+
+func _flush_tree_instances() -> void:
+	if _tree_positions.is_empty():
+		return
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.bottom_radius = 0.32
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.height = 4.8
+	trunk_mesh.radial_segments = 10
+	var trunk_transforms: Array[Transform3D] = []
+	var foliage_transforms: Array = [[], [], [], []]
+	for tree_index in range(_tree_positions.size()):
+		var p := _tree_positions[tree_index]
+		var scale_factor := _tree_scales[tree_index]
+		trunk_transforms.append(
+			Transform3D(
+				Basis().scaled(Vector3.ONE * scale_factor),
+				p + Vector3(0, 2.4 * scale_factor, 0)
+			)
+		)
+		var seed := int(absf(p.x * 13.0 + p.z * 7.0))
+		for tier in range(3):
+			var radius := (2.0 - float(tier) * 0.32) * scale_factor
+			var y := (4.0 + float(tier) * 1.05) * scale_factor
+			var angle := float((seed + tier * 127) % 360) * PI / 180.0
+			var offset := Vector3(cos(angle) * 0.34, 0.0, sin(angle) * 0.34) * scale_factor
+			var crown_scale := Vector3(
+				1.0 + float((seed + tier) % 4) * 0.07,
+				0.82 + float((seed + tier * 3) % 3) * 0.08,
+				0.92 + float((seed + tier * 5) % 4) * 0.06
+			)
+			var material_index := (tier + seed) % foliage.size()
+			var transform_scale := crown_scale * radius
+			foliage_transforms[material_index].append(
+				Transform3D(
+					Basis().scaled(transform_scale),
+					p + Vector3(0, y, 0) + offset
+				)
+			)
+	var canopy_mesh := SphereMesh.new()
+	canopy_mesh.radius = 1.0
+	canopy_mesh.height = 2.0
+	canopy_mesh.radial_segments = 16 if detail_tier == 1 else 24
+	canopy_mesh.rings = 8 if detail_tier == 1 else 12
+	_add_multimesh_instances("Tree_Trunks", trunk_mesh, bark, trunk_transforms)
+	for material_index in range(foliage.size()):
+		var transforms: Array[Transform3D] = []
+		for transform_variant in foliage_transforms[material_index]:
+			var transform: Transform3D = transform_variant
+			transforms.append(transform)
+		_add_multimesh_instances(
+			"Tree_Canopies_%d" % material_index,
+			canopy_mesh,
+			foliage[material_index],
+			transforms
+		)
+	_tree_positions.clear()
+	_tree_scales.clear()
+
+func _add_multimesh_instances(
+	label: String, mesh: Mesh, material: Material, transforms: Array[Transform3D]
+) -> void:
+	if transforms.is_empty():
+		return
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		multimesh.set_instance_transform(index, transforms[index])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = label
+	instance.multimesh = multimesh
+	instance.material_override = material
+	instance.visibility_range_end = 1700.0
+	instance.visibility_range_end_margin = 100.0
+	instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	add_child(instance)
+
+func _batch_static_city_meshes() -> void:
+	var batches: Dictionary = {}
+	var batch_materials: Dictionary = {}
+	var batch_positions: Dictionary = {}
+	var batch_root: Node3D = self if _static_geometry_staging == null else _static_geometry_staging
+	var source_instances := batch_root.find_children("*", "MeshInstance3D", true, false)
+	for source_node in source_instances:
+		var source := source_node as MeshInstance3D
+		if not source.is_in_group("city_static_batchable") or source.mesh == null:
+			continue
+		var material := source.material_override
+		if material == null:
+			continue
+		var bounds := source.mesh.get_aabb()
+		var center := source.transform * bounds.get_center()
+		var cell_x := floori(center.x / 500.0)
+		var cell_z := floori(center.z / 500.0)
+		var batch_key := "%d:%d:%d" % [cell_x, cell_z, material.get_instance_id()]
+		if not batches.has(batch_key):
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			surface.set_material(material)
+			batches[batch_key] = surface
+			batch_materials[batch_key] = material
+			batch_positions[batch_key] = Vector3(
+				float(cell_x) * 500.0 + 250.0,
+				0.0,
+				float(cell_z) * 500.0 + 250.0
+			)
+		var batch_surface: SurfaceTool = batches[batch_key]
+		var batch_origin: Vector3 = batch_positions[batch_key]
+		var batch_transform := Transform3D(Basis.IDENTITY, batch_origin).affine_inverse() * source.transform
+		for surface_index in range(source.mesh.get_surface_count()):
+			batch_surface.append_from(source.mesh, surface_index, batch_transform)
+		batch_root.remove_child(source)
+		source.free()
+
+	var batch_index := 0
+	for batch_key in batches:
+		var surface: SurfaceTool = batches[batch_key]
+		surface.generate_normals()
+		var mesh := surface.commit()
+		if mesh.get_surface_count() == 0:
+			continue
+		var instance := MeshInstance3D.new()
+		instance.name = "City_Static_Batch_%03d" % batch_index
+		instance.mesh = mesh
+		instance.material_override = batch_materials[batch_key]
+		instance.position = batch_positions[batch_key]
+		instance.visibility_range_end = 2100.0
+		instance.visibility_range_end_margin = 160.0
+		instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(instance)
+		batch_index += 1
+	if _static_geometry_staging != null:
+		for child in _static_geometry_staging.get_children():
+			_static_geometry_staging.remove_child(child)
+			add_child(child)
+		_static_geometry_staging.free()
+		_static_geometry_staging = null
 
 func _build_dense_forest_belts() -> void:
 	# Dense forest is batched with MultiMesh so the expanded world stays practical on mobile.
@@ -1005,7 +1345,7 @@ func _build_cinematic_jungle_biome() -> void:
 			var root_end := p + Vector3(cos(a) * 5.2 * scale_factor, 0.65, sin(a) * 5.2 * scale_factor)
 			var root_mid := (root_start + root_end) * 0.5
 			var root := _cylinder("Giant_Buttress_Root", 0.62 * scale_factor, 0.18 * scale_factor, root_start.distance_to(root_end), root_mid, giant_bark, 7)
-			root.look_at(root_end, Vector3.UP)
+			root.look_at_from_position(root.position, root_end, Vector3.UP)
 		for vine_index in range(3):
 			var vx := x + float(vine_index - 1) * 1.8
 			var vine := _cylinder("Hanging_Jungle_Vine", 0.075, 0.045, 8.0 + float(vine_index % 2) * 3.0, Vector3(vx, 14.0 * scale_factor, z + 2.0), moss, 5)
@@ -1020,7 +1360,13 @@ func _build_cinematic_jungle_biome() -> void:
 		var sheet := _plane("Angel_Falls_Stepped_Cascade_%02d" % i, Vector2(22.0 + float(i % 2) * 8.0, 42.0), Vector3(850.0, y, z), cascade_water)
 		sheet.rotation.x = PI * 0.5
 		_plane("Angel_Falls_Rock_Ledge_%02d" % i, Vector2(74.0, 34.0), Vector3(850.0, y - 2.5, z - 19.0), deep_rock)
-	_plane("Jungle_Waterfall_Foam_Pool_%02d" % i, Vector2(95.0 + float(i) * 12.0, 54.0), Vector3(850.0, 1.0 + float(i) * 0.4, z - 30.0), cascade_water)
+	var final_cascade_index := 4
+	_plane(
+		"Jungle_Waterfall_Foam_Pool_%02d" % final_cascade_index,
+		Vector2(95.0 + float(final_cascade_index) * 12.0, 54.0),
+		Vector3(850.0, 1.0 + float(final_cascade_index) * 0.4, -690.0 - float(final_cascade_index) * 33.0 - 30.0),
+		cascade_water
+	)
 	# A shadowy ravine grove frames the falls with towering cliff-like rock formations.
 	for i in range(16):
 		var side := -1.0 if i % 2 == 0 else 1.0
@@ -1158,7 +1504,7 @@ func _make_procedural_animal(root: Node3D, kind: int, body_color: Color, accent_
 			_animal_part_sphere(root,"Animal_Ear",0.20,Vector3(side*0.38,body_y+0.73,-1.04),accent_mat,Vector3(0.75,1.0,0.5))
 		for leg in range(2):
 			var z_leg := -0.68 if leg == 0 else 0.68
-			var leg_x := side * (0.47 if kind != 2 else 0.38)
+			var leg_x: float = side * (0.47 if kind != 2 else 0.38)
 			var leg_length := 0.78 if not is_sloth else 0.96
 			_animal_part_cylinder(root,"Animal_Leg",0.16,leg_length,Vector3(leg_x,0.48,z_leg),body_mat,Vector3(0,0,side*0.10))
 	if kind == 0:
@@ -1366,9 +1712,9 @@ func _build_rock_peak(label: String,p: Vector3,width: float,height: float,materi
 		for i in range(sides):
 			var angle := TAU*float(i)/float(sides)+phase
 			var wobble := 0.82 + float((i*17 + ring_index*11)%9)*0.045
-			var radius := width * ring_radii[ring_index] * wobble
+			var radius: float = width * ring_radii[ring_index] * wobble
 			var ledge := sin(angle*3.0 + phase) * width * 0.035
-			var y := p.y + height * ring_levels[ring_index] + ledge
+			var y: float = p.y + height * ring_levels[ring_index] + ledge
 			ring.append(Vector3(p.x+cos(angle)*radius,y,p.z+sin(angle)*radius))
 		rings.append(ring)
 	for ring_index in range(rings.size()-1):
@@ -1651,7 +1997,7 @@ func _build_outer_city_expansion() -> void:
 	var civic_stone := _mat(Color(0.48,0.47,0.41),0.0,0.94)
 	var district_index := 0
 	for side in [-1.0,1.0]:
-		var district_x := side*930.0
+		var district_x: float = side*930.0
 		for z in [-470.0,-320.0,-170.0,170.0,320.0,470.0]:
 			var road := _plane("Outer_District_Access_Road",Vector2(13.0,128.0),Vector3(district_x, -0.025,z),town_asphalt)
 			for dash in range(4):
@@ -1659,7 +2005,7 @@ func _build_outer_city_expansion() -> void:
 			for lane_side in [-1.0,1.0]:
 				_plane("Outer_District_Footpath",Vector2(3.0,128.0),Vector3(district_x+lane_side*9.0,0.01,z),concrete)
 			for offset in [-52.0,52.0]:
-				var house_x := district_x+offset
+				var house_x: float = district_x+offset
 				_build_house("Outer_District_Home_%03d" % district_index,Vector3(house_x,0,z),district_index+80)
 				district_index += 1
 	# A distinct old-town market with arcaded shopfronts and a public square.
@@ -1681,43 +2027,246 @@ func _build_outer_city_expansion() -> void:
 
 
 func _build_mega_city_districts() -> void:
-	# 24 planned neighbourhood sectors x 50 individually detailed houses = 1,200 new buildings.
-	# Every house uses the custom facade, pitched roof, gable, windows, doorway and porch builder.
-	var district_count := 0
-	var building_count := 0
-	var district_roads := _mat(Color(0.065,0.073,0.078),0.0,0.94)
-	var district_walk := _mat(Color(0.49,0.50,0.47),0.0,0.9)
-	for row in range(4):
-		for col in range(6):
-			var district_x_positions := [-1650.0,-1100.0,-550.0,550.0,1100.0,1650.0]
-			var district_z_positions := [-1650.0,-1050.0,1050.0,1650.0]
-			var center_x: float = district_x_positions[col]
-			var center_z: float = district_z_positions[row]
-			var sector_name := "Angel_Valley_Mega_District_%02d" % district_count
-			# A connected local street grid gives every neighbourhood a readable layout.
-			for road_row in range(3):
-				var road_z := center_z - 210.0 + float(road_row) * 210.0
-				_plane(sector_name+"_Cross_Street",Vector2(500.0,10.0),Vector3(center_x, -0.035,road_z),district_roads)
-				_plane(sector_name+"_North_Sidewalk",Vector2(500.0,2.4),Vector3(center_x,0.005,road_z-7.0),district_walk)
-				_plane(sector_name+"_South_Sidewalk",Vector2(500.0,2.4),Vector3(center_x,0.005,road_z+7.0),district_walk)
-			for road_col in range(4):
-				var road_x := center_x - 225.0 + float(road_col) * 150.0
-				_plane(sector_name+"_Avenue",Vector2(10.0,500.0),Vector3(road_x,-0.034,center_z),district_roads)
-			# Five rows of ten houses, with a generous frontage gap and varied roof/facade styles.
-			for house_row in range(5):
-				for house_col in range(10):
-					var px := center_x - 185.0 + float(house_col)*41.0
-					var pz := center_z - 170.0 + float(house_row)*82.0
-					var variant := district_count*50 + house_row*10 + house_col
-					var house_pos := Vector3(px,0.0,pz)
-					_build_house(sector_name+"_Detailed_Home_%04d" % building_count,house_pos,variant)
-					building_count += 1
-			district_count += 1
-	# A small set of district landmarks adds a different skyline beyond the housing grid.
+	# Four shared, multi-surface building meshes replace 1,200 node-heavy houses.
+	# Each sector is a separate visibility-range chunk for mobile distance culling.
+	var district_names := [
+		"Downtown", "Marine_Drive", "Luxury_Residential", "Normal_Residential",
+		"Commercial", "Shopping", "Industrial", "Airport",
+		"Beach", "Jungle", "Mountain", "Riverfront",
+		"Entertainment", "Old_City", "Civic_Centre", "Harbour"
+	]
+	var district_centers := [
+		Vector3(0.0, 0.0, -350.0), Vector3(-400.0, 0.0, 820.0),
+		Vector3(650.0, 0.0, -300.0), Vector3(-900.0, 0.0, -450.0),
+		Vector3(180.0, 0.0, 60.0), Vector3(1220.0, 0.0, -760.0),
+		Vector3(1450.0, 0.0, 500.0), Vector3(-1000.0, 0.0, 450.0),
+		Vector3(300.0, 0.0, 1050.0), Vector3(1450.0, 0.0, 900.0),
+		Vector3(0.0, 0.0, -1550.0), Vector3(-1250.0, 0.0, 760.0),
+		Vector3(450.0, 0.0, -450.0), Vector3(420.0, 0.0, 820.0),
+		Vector3(-950.0, 0.0, -1150.0), Vector3(820.0, 0.0, 1135.0)
+	]
+	# These districts already have dedicated skyline, mall, old-town, shoreline,
+	# jungle, mountain, or harbour builds; avoid stacking generic blocks on them.
+	var authored_districts := [0, 4, 5, 8, 9, 10, 13, 15]
+	var archetypes: Array[ArrayMesh] = []
+
+	var placements_per_district := 28 if detail_tier > 1 else 14
+	var apartment_mat := _mat(Color(0.055, 0.13, 0.18), 0.56, 0.2)
+	apartment_mat.emission_enabled = true
+	apartment_mat.emission = Color(0.12, 0.075, 0.035)
+	apartment_mat.emission_energy_multiplier = 0.32
+	for style in range(4):
+		archetypes.append(_make_district_building_mesh(style, apartment_mat))
+	for district_index in range(district_names.size()):
+		if district_index in authored_districts:
+			continue
+		var center: Vector3 = district_centers[district_index]
+		var sector_name := "Angel_Valley_%s_Architecture" % district_names[district_index]
+		for style in range(4):
+			var transforms: Array[Transform3D] = []
+			for building_index in range(placements_per_district):
+				if (building_index + district_index) % 4 != style:
+					continue
+				var column := building_index % 7
+				var row := int(building_index / 7)
+				var x := -135.0 + float(column) * 45.0
+				var z := -60.0 + float(row) * 40.0
+				var yaw := 0.0 if (building_index + district_index) % 2 == 0 else PI
+				transforms.append(Transform3D(Basis(Vector3.UP, yaw), center + Vector3(x, 0.0, z)))
+			if transforms.is_empty():
+				continue
+			var multimesh := MultiMesh.new()
+			multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			multimesh.mesh = archetypes[style]
+			multimesh.instance_count = transforms.size()
+			for instance_index in range(transforms.size()):
+				multimesh.set_instance_transform(instance_index, transforms[instance_index])
+			var chunk := MultiMeshInstance3D.new()
+			chunk.name = "%s_Style_%d" % [sector_name, style]
+			chunk.multimesh = multimesh
+			chunk.visibility_range_end = 1450.0
+			chunk.visibility_range_end_margin = 120.0
+			chunk.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			add_child(chunk)
+		_add_district_collision_chunk(center, district_index, placements_per_district)
+	# A small set of individually detailed landmarks keeps the skyline varied.
 	for i in range(12):
-		var x := -1450.0 + float(i%6)*580.0
-		var z := 1450.0 + float(int(i/6))*190.0
-		_build_tower("Mega_City_District_Landmark_%02d" % i,Vector3(x,0.0,z),15.0+float(i%3)*3.0,34.0+float(i%4)*9.0,i+20)
+		var x := -1450.0 + float(i % 6) * 580.0
+		var z := 1450.0 + float(int(i / 6)) * 190.0
+		_build_tower(
+			"Mega_City_District_Landmark_%02d" % i,
+			Vector3(x, 0.0, z),
+			15.0 + float(i % 3) * 3.0,
+			34.0 + float(i % 4) * 9.0,
+			i + 20
+		)
+
+func _make_district_building_mesh(style: int, night_glass: StandardMaterial3D) -> ArrayMesh:
+	var walls := SurfaceTool.new()
+	var glazing := SurfaceTool.new()
+	var trim := SurfaceTool.new()
+	for surface in [walls, glazing, trim]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var width: float = [26.0, 34.0, 42.0, 22.0][style]
+	var depth: float = [22.0, 26.0, 32.0, 19.0][style]
+	var floors: int = [8, 12, 1, 3][style]
+	var floor_height: float = [3.4, 3.8, 0.0, 3.2][style]
+	var height: float = [27.2, 45.6, 12.0, 9.6][style]
+	_append_district_box(walls, Vector3(0, height * 0.5, 0), Vector3(width, height, depth))
+	_append_district_box(trim, Vector3(0, height + 0.35, 0), Vector3(width + 1.4, 0.7, depth + 1.4))
+
+	if style == 2:
+		# Industrial shed: raised clerestory, loading bays, canopy and roof vents.
+		_append_district_box(walls, Vector3(0, height + 2.0, 0), Vector3(width * 0.55, 4.0, depth * 0.72))
+		_append_district_box(trim, Vector3(0, 3.5, -depth * 0.5 - 1.1), Vector3(width * 0.9, 0.5, 2.2))
+		for bay in range(4):
+			var bay_x: float = -width * 0.34 + float(bay) * width * 0.226
+			_append_district_box(
+				glazing,
+				Vector3(bay_x, 3.1, -depth * 0.5 - 0.035),
+				Vector3(width * 0.13, 4.4, 0.07)
+			)
+		for vent in range(5):
+			var vent_x: float = -width * 0.38 + float(vent) * width * 0.19
+			_append_district_box(
+				trim, Vector3(vent_x, height + 4.2, 0), Vector3(1.3, 1.0, 1.8)
+			)
+	else:
+		var window_width: float = width / 10.0
+		for floor_index in range(floors):
+			var y: float = 1.7 + float(floor_index) * floor_height
+			for bay in range(8):
+				var x: float = -width * 0.39 + float(bay) * width * 0.112
+				var window_dimensions := Vector3(window_width * 0.72, floor_height * 0.58, 0.09)
+				_append_district_box(
+					glazing, Vector3(x, y, -depth * 0.5 - 0.045), window_dimensions
+				)
+				_append_district_box(
+					glazing, Vector3(x, y, depth * 0.5 + 0.045), window_dimensions
+				)
+				if style == 0 and floor_index % 2 == 1:
+					_append_district_box(
+						trim,
+						Vector3(x, y - 0.12, -depth * 0.5 - 0.85),
+						Vector3(window_width * 0.78, 0.16, 1.6)
+					)
+			for side_sign in [-1.0, 1.0]:
+				for bay in range(5):
+					var z: float = -depth * 0.36 + float(bay) * depth * 0.18
+					_append_district_box(
+						glazing,
+						Vector3(side_sign * (width * 0.5 + 0.045), y, z),
+						Vector3(0.09, floor_height * 0.58, depth / 8.0)
+					)
+			if style == 1 and floor_index % 3 == 0:
+				_append_district_box(trim, Vector3(0, y - 1.45, 0), Vector3(width + 1.0, 0.22, depth + 1.0))
+
+	# Recessed mechanical roof, corner fins and a framed shopfront/entrance.
+	_append_district_box(walls, Vector3(0, height + 1.3, 0), Vector3(width * 0.52, 2.6, depth * 0.56))
+	for side in [-1.0, 1.0]:
+		for fin in [-1.0, 1.0]:
+			_append_district_box(
+				trim,
+				Vector3(fin * width * 0.47, height * 0.5, side * (depth * 0.5 + 0.12)),
+				Vector3(0.38, height, 0.28)
+			)
+	_append_district_box(
+		glazing, Vector3(0, 1.65, -depth * 0.5 - 0.055), Vector3(width * 0.42, 2.7, 0.11)
+	)
+	for column in [-1.0, 1.0]:
+		_append_district_box(
+			trim,
+			Vector3(column * width * 0.25, 1.6, -depth * 0.5 - 0.35),
+			Vector3(0.65, 3.2, 0.7)
+		)
+
+	var mesh := ArrayMesh.new()
+	for surface_index in range(3):
+		var source: SurfaceTool = [walls, glazing, trim][surface_index]
+		source.generate_normals()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.commit_to_arrays())
+	var wall_material: Material = warm_wall if style == 0 or style == 3 else dark_wall
+	var glass_material: Material = night_glass if style == 0 else glass
+	var trim_material: Material = concrete if style == 2 or style == 3 else roof_mat
+	mesh.surface_set_material(0, wall_material)
+	mesh.surface_set_material(1, glass_material)
+	mesh.surface_set_material(2, trim_material)
+	return mesh
+
+func _add_district_collision_chunk(center: Vector3, district_index: int, placements: int) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Angel_Valley_District_%02d_Building_Collisions" % district_index
+	for building_index in range(placements):
+		var style := (building_index + district_index) % 4
+		var column := building_index % 7
+		var row := int(building_index / 7)
+		var x := -135.0 + float(column) * 45.0
+		var z := -60.0 + float(row) * 40.0
+		var yaw := 0.0 if (building_index + district_index) % 2 == 0 else PI
+		var dimensions := Vector3(
+			[26.0, 34.0, 42.0, 22.0][style],
+			[31.0, 50.0, 17.0, 13.5][style],
+			[22.0, 26.0, 32.0, 19.0][style]
+		)
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position = center + Vector3(x, dimensions.y * 0.5, z)
+		collision.rotation.y = yaw
+		body.add_child(collision)
+	add_child(body)
+
+func _append_district_box(surface: SurfaceTool, center: Vector3, size: Vector3) -> void:
+	var half := size * 0.5
+	var corners := [
+		center + Vector3(-half.x, -half.y, -half.z),
+		center + Vector3(half.x, -half.y, -half.z),
+		center + Vector3(half.x, half.y, -half.z),
+		center + Vector3(-half.x, half.y, -half.z),
+		center + Vector3(-half.x, -half.y, half.z),
+		center + Vector3(half.x, -half.y, half.z),
+		center + Vector3(half.x, half.y, half.z),
+		center + Vector3(-half.x, half.y, half.z)
+	]
+	var faces := [
+		[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3],
+		[1, 2, 6, 5], [0, 1, 5, 4], [3, 7, 6, 2]
+	]
+	for face in faces:
+		for vertex_index in [face[0], face[1], face[2], face[0], face[2], face[3]]:
+			surface.set_uv(Vector2(corners[vertex_index].x, corners[vertex_index].y))
+			surface.add_vertex(corners[vertex_index])
+
+func _build_clothing_boutique() -> void:
+	var boutique_path := "res://clothing-boutique.glb"
+	if not ResourceLoader.exists(boutique_path):
+		push_warning("Clothing boutique model is missing: " + boutique_path)
+		return
+	var packed := load(boutique_path) as PackedScene
+	if packed == null:
+		push_error("Could not load clothing boutique model: " + boutique_path)
+		return
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		push_error("Clothing boutique model root is not Node3D: " + boutique_path)
+		return
+	var interaction_script := load(
+		"res://scripts/world/clothing_boutique_interaction.gd"
+	) as Script
+	if interaction_script == null:
+		push_error("Could not load clothing boutique interaction script.")
+		return
+	var boutique := Node3D.new()
+	boutique.name = "Angel_Valley_Clothing_Boutique"
+	boutique.position = Vector3(760.0, 0.0, 175.0)
+	boutique.add_child(model)
+	var interaction := Node3D.new()
+	interaction.name = "BoutiqueInteriorAndFittingRoom"
+	interaction.set_script(interaction_script)
+	boutique.add_child(interaction)
+	add_child(boutique)
 
 
 func _build_skyline_helipads_and_bypass() -> void:
@@ -1790,12 +2339,18 @@ func _build_named_city_malls() -> void:
 	var mall_glass := _mat(Color(0.035,0.20,0.27),0.52,0.16)
 	var mall_stone := _mat(Color(0.62,0.61,0.56),0.08,0.72)
 	var mall_trim := _mat(Color(0.78,0.57,0.29),0.35,0.38)
+	var parking_mark := _mat(Color(0.88,0.84,0.68),0.0,0.88)
 	for i in range(mall_sites.size()):
 		var site: Dictionary = mall_sites[i]
 		var label := str(site["name"]).replace(" ","_")
 		var p: Vector3 = site["p"]
 		var w: float = site["w"]
 		var d: float = site["d"]
+		var mall_window_glass := SurfaceTool.new()
+		var mall_window_frames := SurfaceTool.new()
+		var parking_markings := SurfaceTool.new()
+		for surface in [mall_window_glass, mall_window_frames, parking_markings]:
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_architectural_shell(label+"_Three_Level_Mall_Structure",p,w,d,20.0,mall_stone)
 		_architectural_shell(label+"_Glass_Atrium_Crown",p+Vector3(0,20.0,0),w*0.82,d*0.82,8.0,mall_glass)
 		_architectural_shell(label+"_Roof_Pavilion",p+Vector3(0,28.0,0),w*0.48,d*0.48,4.0,roof_mat)
@@ -1804,11 +2359,19 @@ func _build_named_city_malls() -> void:
 			for side in [-1.0,1.0]:
 				for bay in range(7):
 					var x := p.x+(float(bay)-3.0)*w*0.125
-					_facade_window(label+"_Front_Glass_Floor_%d" % floor,Vector3(x,p.y+y,p.z-side*(d*0.5+0.08)),Vector3.RIGHT,Vector3.UP,w*0.105,4.2,mall_glass)
+					_append_facade_window_surfaces(
+						mall_window_glass, mall_window_frames,
+						Vector3(x,p.y+y,p.z-side*(d*0.5+0.08)),
+						Vector3.RIGHT, Vector3.UP, w*0.105, 4.2
+					)
 			for side in [-1.0,1.0]:
 				for bay in range(5):
 					var z := p.z+(float(bay)-2.0)*d*0.15
-					_facade_window(label+"_Side_Glass_Floor_%d" % floor,Vector3(p.x+side*(w*0.5+0.08),p.y+y,z),Vector3.FORWARD,Vector3.UP,5.2,4.2,mall_glass)
+					_append_facade_window_surfaces(
+						mall_window_glass, mall_window_frames,
+						Vector3(p.x+side*(w*0.5+0.08),p.y+y,z),
+						Vector3.FORWARD, Vector3.UP, 5.2, 4.2
+					)
 		# Recessed grand entrance, canopy and paired architectural columns.
 		_architectural_shell(label+"_Entrance_Portal",p+Vector3(0,0.0,-d*0.5-2.5),w*0.34,5.0,11.0,mall_trim)
 		for side in [-1.0,1.0]:
@@ -1819,13 +2382,24 @@ func _build_named_city_malls() -> void:
 		_architectural_shell(label+"_Service_Rooftop_Block",p+Vector3(w*0.28,29.0,d*0.22),w*0.12,d*0.16,2.6,mall_stone)
 		# Landscaped forecourt with pedestrian paving and clearly marked visitor parking.
 		_plane(label+"_Front_Forecourt_Paving",Vector2(w*0.9,25.0),p+Vector3(0,0.025,-d*0.5-17.0),concrete)
-		var parking_mark := _mat(Color(0.88,0.84,0.68),0.0,0.88)
 		for bay in range(8):
 			var bx := p.x+(float(bay)-3.5)*w*0.095
-			_plane(label+"_Parking_Bay_Marking",Vector2(0.22,8.0),Vector3(bx,0.055,p.z-d*0.5-17.0),parking_mark)
+			var parking_z := p.z-d*0.5-17.0
+			_append_quad_surface(
+				parking_markings,
+				Vector3(bx-0.11,0.055,parking_z-4.0),
+				Vector3(bx-0.11,0.055,parking_z+4.0),
+				Vector3(bx+0.11,0.055,parking_z+4.0),
+				Vector3(bx+0.11,0.055,parking_z-4.0)
+			)
 		for side in [-1.0,1.0]:
 			_tree(Vector3(p.x+side*w*0.43,0.0,p.z-d*0.5-18.0),0.72)
 			_cylinder(label+"_Forecourt_Bollard",0.16,0.12,1.05,Vector3(p.x+side*w*0.28,0.52,p.z-d*0.5-8.5),mall_trim,10)
+		_add_batched_surfaces(
+			label + "_Batched_Facade_Details",
+			[mall_window_glass, mall_window_frames, parking_markings],
+			[mall_glass, mall_trim, parking_mark]
+		)
 		var sign := Label3D.new()
 		sign.name = label+"_Visible_Name_Sign"
 		sign.text = str(site["name"])
@@ -1911,27 +2485,80 @@ func _build_city_utility_and_public_details() -> void:
 	var sign_blue := _mat(Color(0.035,0.16,0.28),0.12,0.48)
 	var bench_wood := _mat(Color(0.31,0.18,0.095),0.0,0.84)
 	# Power poles follow selected avenues; cross arms and insulators create a
-	# readable utility silhouette without expensive individual light sources.
+	# readable utility silhouette using a few shared mobile-friendly mesh batches.
+	var pole_transforms: Array[Transform3D] = []
+	var arm_transforms: Array[Transform3D] = []
+	var insulator_transforms: Array[Transform3D] = []
+	var wire_transforms: Array[Transform3D] = []
+	var horizontal_basis := Basis(Vector3.BACK, PI * 0.5)
 	for road_z in [-560.0,-420.0,-280.0,-140.0,0.0,140.0,280.0,420.0,560.0]:
 		for x in range(-980,981,140):
-			_cylinder("City_Electric_Utility_Pole",0.20,0.13,10.5,Vector3(float(x),5.25,road_z+13.0),pole_mat,9)
-			_cylinder("Utility_Cross_Arm",0.12,0.12,3.4,Vector3(float(x),9.1,road_z+13.0),pole_mat,8).rotation.z = PI*0.5
+			pole_transforms.append(
+				Transform3D(Basis.IDENTITY, Vector3(float(x),5.25,road_z+13.0))
+			)
+			arm_transforms.append(
+				Transform3D(horizontal_basis, Vector3(float(x),9.1,road_z+13.0))
+			)
 			for side in [-1.0,0.0,1.0]:
-				_cylinder("Utility_Insulator",0.10,0.08,0.55,Vector3(float(x)+side*1.25,9.45,road_z+13.0),concrete,7)
+				insulator_transforms.append(
+					Transform3D(
+						Basis.IDENTITY,
+						Vector3(float(x)+side*1.25,9.45,road_z+13.0)
+					)
+				)
 		for x in range(-980,841,140):
 			for wire_side in [-1.0,0.0,1.0]:
-				_cylinder("Utility_Overhead_Wire",0.035,0.035,140.0,Vector3(float(x)+70.0,9.5,road_z+13.0+wire_side*1.25),wire_mat,5).rotation.z = PI*0.5
+				wire_transforms.append(
+					Transform3D(
+						horizontal_basis,
+						Vector3(float(x)+70.0,9.5,road_z+13.0+wire_side*1.25)
+					)
+				)
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.bottom_radius = 0.20
+	pole_mesh.top_radius = 0.13
+	pole_mesh.height = 10.5
+	pole_mesh.radial_segments = 9
+	var arm_mesh := CylinderMesh.new()
+	arm_mesh.bottom_radius = 0.12
+	arm_mesh.top_radius = 0.12
+	arm_mesh.height = 3.4
+	arm_mesh.radial_segments = 8
+	var insulator_mesh := CylinderMesh.new()
+	insulator_mesh.bottom_radius = 0.10
+	insulator_mesh.top_radius = 0.08
+	insulator_mesh.height = 0.55
+	insulator_mesh.radial_segments = 7
+	var wire_mesh := CylinderMesh.new()
+	wire_mesh.bottom_radius = 0.035
+	wire_mesh.top_radius = 0.035
+	wire_mesh.height = 140.0
+	wire_mesh.radial_segments = 5
+	_add_multimesh_instances("City_Electric_Utility_Poles",pole_mesh,pole_mat,pole_transforms)
+	_add_multimesh_instances("City_Utility_Cross_Arms",arm_mesh,pole_mat,arm_transforms)
+	_add_multimesh_instances("City_Utility_Insulators",insulator_mesh,concrete,insulator_transforms)
+	_add_multimesh_instances("City_Utility_Overhead_Wires",wire_mesh,wire_mat,wire_transforms)
 	# Traffic signals at key central junctions, with three distinct signal lenses.
 	for x in [-420.0,-140.0,140.0,420.0]:
 		for z in [-420.0,-140.0,140.0,420.0]:
 			for corner in [-1.0,1.0]:
-				var sx := x+corner*8.0
-				var sz := z-8.0
+				var sx: float = x+corner*8.0
+				var sz: float = z-8.0
 				_cylinder("Traffic_Signal_Pole",0.13,0.10,5.8,Vector3(sx,2.9,sz),pole_mat,8)
 				_architectural_shell("Traffic_Signal_Housing",Vector3(sx,4.9,sz),0.72,0.48,1.8,roof_mat)
-				_sphere("Traffic_Light_Red_Lens",0.16,Vector3(sx,5.52,sz-0.27),signal_red,Vector3(1.0,1.0,0.45))
-				_sphere("Traffic_Light_Amber_Lens",0.16,Vector3(sx,5.02,sz-0.27),signal_amber,Vector3(1.0,1.0,0.45))
-				_sphere("Traffic_Light_Green_Lens",0.16,Vector3(sx,4.52,sz-0.27),signal_green,Vector3(1.0,1.0,0.45))
+				var red := _sphere(
+					"Traffic_Light_Red_Lens", 0.16, Vector3(sx, 5.52, sz - 0.27),
+					signal_red, Vector3(1.0, 1.0, 0.45)
+				)
+				var amber := _sphere(
+					"Traffic_Light_Amber_Lens", 0.16, Vector3(sx, 5.02, sz - 0.27),
+					signal_amber, Vector3(1.0, 1.0, 0.45)
+				)
+				var green := _sphere(
+					"Traffic_Light_Green_Lens", 0.16, Vector3(sx, 4.52, sz - 0.27),
+					signal_green, Vector3(1.0, 1.0, 0.45)
+				)
+				_register_traffic_signal(red, amber, green)
 	# Bus shelters and street-name boards make the main avenues feel inhabited.
 	for i in range(12):
 		var x := -770.0+float(i)*140.0

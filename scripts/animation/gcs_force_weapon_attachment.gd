@@ -239,7 +239,7 @@ func _find_hand_bone(skeleton: Skeleton3D, left_hand: bool = false) -> int:
 	for i in range(skeleton.get_bone_count()):
 		var bone := skeleton.get_bone_name(i).to_lower().replace("_", "").replace(" ", "")
 		for hint in hints:
-			var normalized_hint := hint.to_lower().replace("_", "").replace(" ", "")
+			var normalized_hint: String = hint.to_lower().replace("_", "").replace(" ", "")
 			if bone == normalized_hint or bone.ends_with(normalized_hint):
 				return i
 	return -1

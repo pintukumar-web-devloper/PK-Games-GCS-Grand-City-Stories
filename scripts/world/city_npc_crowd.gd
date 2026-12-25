@@ -94,7 +94,7 @@ func _make_routes() -> void:
 	var district_z_positions := [-1650.0,-1050.0,1050.0,1650.0]
 	for center_z in district_z_positions:
 		for center_x in district_x_positions:
-			var sidewalk_z := center_z - 217.0
+			var sidewalk_z: float = center_z - 217.0
 			_routes.append([
 				Vector3(center_x-245.0,0.0,sidewalk_z),
 				Vector3(center_x-120.0,0.0,sidewalk_z),
@@ -124,7 +124,7 @@ func _make_routes() -> void:
 	# on the 3 m footpath strips, not in the vehicle lanes.
 	for road_z in [-1650.0,-1050.0,-550.0,0.0,550.0,1050.0,1650.0]:
 		for side in [-1.0,1.0]:
-			var sidewalk_z := road_z + side * 10.7
+			var sidewalk_z: float = road_z + side * 10.7
 			_routes.append([
 				Vector3(-1700.0,0.0,sidewalk_z),
 				Vector3(-850.0,0.0,sidewalk_z),
@@ -134,7 +134,7 @@ func _make_routes() -> void:
 			])
 	for road_x in [-1650.0,-1100.0,-550.0,0.0,550.0,1100.0,1650.0]:
 		for side in [-1.0,1.0]:
-			var sidewalk_x := road_x + side * 10.7
+			var sidewalk_x: float = road_x + side * 10.7
 			_routes.append([
 				Vector3(sidewalk_x,0.0,-1700.0),
 				Vector3(sidewalk_x,0.0,-850.0),
@@ -144,7 +144,7 @@ func _make_routes() -> void:
 			])
 	# Raised river-bridge sidewalks connect both riverbanks for pedestrians.
 	for bridge_x in [-560.0,-140.0,280.0,560.0]:
-		var walk_x := bridge_x + 11.2
+		var walk_x: float = bridge_x + 11.2
 		_routes.append([
 			Vector3(walk_x,0.0,550.0),
 			Vector3(walk_x,0.0,584.0),
@@ -157,7 +157,7 @@ func _make_routes() -> void:
 	for x in [-930.0,930.0]:
 		_routes.append([Vector3(x+9.0,0.0,-1600.0),Vector3(x+9.0,0.0,-800.0),Vector3(x+9.0,0.0,0.0),Vector3(x+9.0,0.0,800.0),Vector3(x+9.0,0.0,1500.0)])
 	for z in [820.0,1210.0]:
-		var footpath_z := z + (13.7 if z == 820.0 else 8.2)
+		var footpath_z: float = z + (13.7 if z == 820.0 else 8.2)
 		_routes.append([Vector3(-1700.0,0.0,footpath_z),Vector3(-850.0,0.0,footpath_z),Vector3(0.0,0.0,footpath_z),Vector3(850.0,0.0,footpath_z),Vector3(1700.0,0.0,footpath_z)])
 
 func _spawn_crowd() -> void:

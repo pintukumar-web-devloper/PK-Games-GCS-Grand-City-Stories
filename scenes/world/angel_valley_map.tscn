@@ -4,3 +4,4 @@
 
 [node name="AngelValleyMapSystem" type="CanvasLayer"]
 script = ExtResource("1_map")
+world_extent = 2100.0

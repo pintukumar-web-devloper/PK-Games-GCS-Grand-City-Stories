@@ -19,12 +19,13 @@ GCS is an original Android open-world game project built with Godot 4.3. The tar
 The world scene currently assembles:
 - Hero character scene and mobile third-person controller.
 - Imported Hero Idle, Walk, Run and Punch animation GLBs (Punch is stored but not yet wired to a gameplay action).
-- Villa exterior and interior GLBs at repository root, plus a procedural courtyard. The interior spawn and model alignment still require visual validation.
-- Procedural road network, river corridor, bridges, mountain range and waterfall.
-- Downtown exterior buildings and a new outer residential/commercial district.
+- Villa exterior, room-shell interior and pool/swing GLBs at repository root, with room and exterior wall colliders, a hinged collidable compound gate, walkable courtyard, pool terrace and open two-bay garage.
+- A procedural road network, river corridor, bridges, mountain range, waterfall, coastal promenade, airport/rail hub, harbour, parks and street furniture.
+- Sixteen named city-district map markers, architectural mid-rise/office/industrial/old-city mesh archetypes, detailed skyline landmarks, and district-chunk MultiMesh instancing with distance visibility ranges.
+- The imported clothing boutique in the shopping district, with a walkable shop shell, fitting-room prompt and saved outfit-style selection.
 - Procedural ambient traffic and pedestrians. The crowd scene is configured for 36 low-poly procedural pedestrians, 20 reused imported citizen-model instances and 24 lightweight tourist characters distributed across the central streets, coastal beach, riverbanks, lake shore, hill viewpoint and waterfront park. Tourist characters are code-built stylized 3D figures with simple walking motion and backpack/camera props; they are not photorealistic custom human meshes.
 
-The procedural city buildings and vehicles are a **visual foundation/blockout**, not GTA V-level photorealistic assets. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models moving along limited route loops; they do not yet have visible seated NPC drivers or full driving AI. Enterable building interiors, missions and full gameplay systems remain future work.
+The city is a procedural architectural foundation, not a photorealistic or GTA V-quality asset set; it uses generated geometry and shared materials rather than authored photogrammetry/PBR texture sets. The boutique offers three persisted color styles for the hero's existing worksuit mesh; separate skinned wardrobe models are not present. Five uploaded car GLBs are listed in the in-game phone Cars panel for model spawning, but a complete drivable vehicle system, seat interaction, vehicle physics and enter/exit flow are not implemented. Traffic vehicles are procedural visual-only models moving along limited route loops; they do not yet have visible seated NPC drivers or full driving AI. General building interiors, missions and full gameplay systems remain future work.
 
 ## Weapon presentation
 
@@ -50,4 +51,4 @@ The five visual-only weapon models are organized under `assets/weapons/`. The mo
 
 ## Verification status
 
-Repository paths, key scene assembly and selected scripts have been statically reviewed. The GLB container headers were checked, but this is not the same as importing every asset in Godot. This work has **not** been run through the Godot editor or on an Android device in this session, so scene parsing, animation retargeting, model scale/materials, runtime correctness and performance still need a Godot validation pass.
+Changed GDScript was parser-checked with the official Godot 4.3 binary. A headless attempt to run the generated city scene did not complete: the Dummy renderer emitted repeated `mesh_get_surface_count` errors during geometry setup, and the run timed out. The editor import cache was not available, and the city reported the boutique GLB as missing; therefore model-dependent scene loading, villa/world-root runtime behavior, imported-model alignment, collision feel and Android performance remain unverified. Protected 3D source assets were not modified.

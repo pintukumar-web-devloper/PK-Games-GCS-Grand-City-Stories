@@ -4,3 +4,5 @@
 
 [node name="VillaHomeAssembly" type="Node3D"]
 script = ExtResource("1_assembly")
+exterior_scale = Vector3(10, 10, 10)
+hero_spawn_local = Vector3(-5.5, -3.5, 0.2)
