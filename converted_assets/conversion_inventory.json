@@ -1,573 +1,565 @@
 [
   {
+    "source": "68-transportation-001 (1).zip__Models/1.obj",
+    "file": "68-transportation-001_1_.zip__Models__1.glb",
+    "status": "converted",
+    "bytes": 1804024,
+    "mesh_objects": 1
+  },
+  {
+    "source": "82-ar_15.rar__AR_15.blend",
+    "file": "82-ar_15.rar__AR_15.glb",
+    "status": "converted",
+    "bytes": 424952,
+    "mesh_objects": 35
+  },
+  {
     "source": "AK47.blend",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "AK47.glb",
+    "status": "converted",
+    "bytes": 2119612,
+    "mesh_objects": 45
   },
   {
     "source": "Boat.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Ford+Crown+Victoria+Police+Interceptor.blend",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Ford_Crown_Victoria_Police_Interceptor.glb",
+    "status": "converted",
+    "bytes": 2990916,
+    "mesh_objects": 22
   },
   {
     "source": "Free+Brutalist+Automotive+3D+Scene+v01.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "Mercedes_Benz_GLS_580.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "Missouri2.fbx",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "ORCA_4.5GEN_JET.fbx",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "Police_Male_01.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "Police_Male_03.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "a-pose-male-character.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "blonde-man.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "businessman-with-briefcase.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "chinese-man-in-casual-clothes.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "clothing-boutique.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "f104starfighterexport.fbx",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "gt-race-car.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "indian-businessman-in-suit.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "mesh2motion-mannequin-animated.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "pool_and_swing_area.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "privage+military+contractor.fbx",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "r8.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "race-sport-bike.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "salpa+soleil+20.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "supercar.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "untitled7.blend",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "villa_exterior.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "villa_interior_blockout.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "68-transportation-001 (1).zip__Models/1.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
-  },
-  {
-    "source": "82-ar_15.rar__AR_15.blend",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Free_Brutalist_Automotive_3D_Scene_v01.glb",
+    "status": "converted",
+    "bytes": 46432,
+    "mesh_objects": 40
   },
   {
     "source": "Glock17.rar__Glock17/Glock17.blend",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Glock17.rar__Glock17__Glock17.glb",
+    "status": "converted",
+    "bytes": 14753128,
+    "mesh_objects": 4
   },
   {
     "source": "Glock17.rar__Glock17/Glock17.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Glock17.rar__Glock17/Glock17.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Glock17.rar__Glock17__Glock17_bbd5aa4d.glb",
+    "status": "converted",
+    "bytes": 232864,
+    "mesh_objects": 1
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Action_dance.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Action_interact.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Action_pick_up_from_a_table.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Action_sit_down.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Action_stand_up_from_sitting.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Block_with_the_sword.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Death_fall_backwards.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Dodge_roll.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Hit_knockback.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Hit_to_the_chest.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Hit_to_the_head.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_arms_folded_waiting.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_crouching.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_relaxed.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_sitting.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_talking.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_with_a_sword.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Idle_zombie.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Jump_in_the_air.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Jump_landing.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Jump_take_off.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Move_climb_up_1_m.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Move_get_up_from_the_ground.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Punch_cross_right_2.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Punch_hook_right_2.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Punch_jab_left_2.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Run_jog_forwards.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Run_sprint.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Strike_zombie_scratch.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Sword_slash.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Walk_carrying.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Walk_crouched_forwards.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Walk_formal.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Walk_forwards.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__FBX/Walk_zombie_forwards.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "KinemIQ_Free_Animations_CC0_FBX.zip__KinemIQ_Mannequin.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+  },
+  {
+    "source": "Mercedes_Benz_GLS_580.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "Missouri2.fbx",
+    "status": "failed",
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/back_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/block_high.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/block_low.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/block_mid.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/body_punch_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/choke_grab.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/combo_hook_uppercut.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/combo_jab_cross.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/combo_punch_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/cross_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/cross_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/dodge_back.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/dodge_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/dodge_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/elbow_strike_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/front_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/get_up.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/grab_and_throw.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/hit_react_body.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/hit_react_chest.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/hit_react_face.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/hook_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/hook_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/jab_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/jab_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/jump_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/knee_strike.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/knockdown_fall.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/knocked_to_knees.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/parry_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/roll_dodge_forward.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/roundhouse_kick_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/roundhouse_kick_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/side_kick_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/spinning_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/stagger_backward.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/stomp.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/sweep_kick.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/uppercut_left.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Motifect_combat_complete_v1_0.zip__Animations/uppercut_right.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+  },
+  {
+    "source": "ORCA_4.5GEN_JET.fbx",
+    "status": "failed",
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Obj.zip__Obj/Daven.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Obj.zip__Obj__Daven.glb",
+    "status": "converted",
+    "bytes": 4009436,
+    "mesh_objects": 15
   },
   {
     "source": "Police_Car_8.zip__Police_Car_8/Police Car 8/Police Car 8.FBX",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Police_Car_8.zip__Police_Car_8/Police Car 8/Police Car 8.obj",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "file": "Police_Car_8.zip__Police_Car_8__Police_Car_8__Police_Car_8_df701763.glb",
+    "status": "converted",
+    "bytes": 2070856,
+    "mesh_objects": 1
+  },
+  {
+    "source": "Police_Male_01.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "Police_Male_03.glb",
+    "status": "already_glb"
   },
   {
     "source": "RPG-7_fbx.rar__RPG-7.FBX",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "Range+Rover+Sports+2018+(.FBX).zip__Range Rover Sports 2018 (.FBX).fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 225, in execute\\n    from . import import_fbx\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/import_fbx.py\", line 23, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
   },
   {
     "source": "V-07_Armored_Vehicle_obj.zip__V-07_Armored_Vehicle.obj",
+    "file": "V-07_Armored_Vehicle_obj.zip__V-07_Armored_Vehicle.glb",
+    "status": "converted",
+    "bytes": 5224008,
+    "mesh_objects": 634
+  },
+  {
+    "source": "a-pose-male-character.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "blonde-man.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "businessman-with-briefcase.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "chinese-man-in-casual-clothes.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "clothing-boutique.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "f104starfighterexport.fbx",
     "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1090, in execute\\n    from .blender.exp import export as gltf2_blender_export\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 17, in <module>\\n    from . import gather as gltf2_blender_gather\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py\", line 11, in <module>\\n    from . import nodes as gltf2_blender_gather_nodes\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py\", line 15, in <module>\\n    from . import tree as gltf2_blender_gather_tree\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+  },
+  {
+    "source": "gt-race-car.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "indian-businessman-in-suit.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "mesh2motion-mannequin-animated.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "pool_and_swing_area.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "privage+military+contractor.fbx",
+    "status": "failed",
+    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_fbx/__init__.py\", line 228, in execute\\n    if self.files:\\n       ^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/modules/_bpy_types.py\", line 1024, in __getattribute__\\n    return super().__getattribute__(attr)\\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\\nAttributeError: \\'ImportFBX\\' object has no attribute \\'files\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+  },
+  {
+    "source": "r8.obj",
+    "file": "r8.glb",
+    "status": "converted",
+    "bytes": 5890924,
+    "mesh_objects": 1
+  },
+  {
+    "source": "race-sport-bike.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "salpa+soleil+20.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "supercar.glb",
+    "status": "already_glb"
   },
   {
     "source": "textures.rar",
@@ -578,53 +570,50 @@
     "status": "no_supported_3d_source"
   },
   {
-    "source": "wildlife.zip__wildlife/camel.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "untitled7.blend",
+    "file": "untitled7.glb",
+    "status": "converted",
+    "bytes": 275944,
+    "mesh_objects": 2
   },
   {
-    "source": "wildlife.zip__wildlife/cat.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "villa_exterior.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/dog.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "villa_interior_blockout.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/elephant.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "wildlife.zip",
+    "status": "no_supported_3d_source"
   },
   {
-    "source": "wildlife.zip__wildlife/fox.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/animations/hero/Hero_Idle.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/giraffe.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/animations/hero/Hero_Punch.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/hippo.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/animations/hero/Hero_Run.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/lion.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/animations/hero/Hero_Walk.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/rhino.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/characters/hero/HumanForge.glb",
+    "status": "already_glb"
   },
   {
-    "source": "wildlife.zip__wildlife/zebra.glb",
-    "status": "failed",
-    "error": "RuntimeError('Error: Python: Traceback (most recent call last):\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2013, in execute\\n    return self.import_gltf2(context)\\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2045, in import_gltf2\\n    return self.unit_import(self.filepath, import_settings)\\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py\", line 2050, in unit_import\\n    from .blender.imp.blender_gltf import BlenderGlTF\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/blender_gltf.py\", line 8, in <module>\\n    from .scene import BlenderScene\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/scene.py\", line 7, in <module>\\n    from .node import BlenderNode\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/node.py\", line 10, in <module>\\n    from .mesh import BlenderMesh\\n  File \"/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py\", line 7, in <module>\\n    import numpy as np\\nModuleNotFoundError: No module named \\'numpy\\'\\nLocation: /usr/lib/blender/scripts/modules/bpy/ops.py:109\\n')"
+    "source": "assets/vehicles/cars/black-car.glb",
+    "status": "already_glb"
+  },
+  {
+    "source": "assets/vehicles/cars/luxury-limousine.glb",
+    "status": "already_glb"
   }
 ]
