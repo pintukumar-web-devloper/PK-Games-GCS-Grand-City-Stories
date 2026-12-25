@@ -4,91 +4,91 @@
 [ext_resource type="PackedScene" path="res://privage+military+contractor.fbx" id="2_commando"]
 
 [node name="AngelValleyMilitaryBase" type="Node3D"]
-metadata/description = "One shared Private Military Contractor character scene is instanced 28 times. Godot import and runtime validation remain pending."
+metadata/description = "28 shared commando character instances are stationed at separate inner-gate, perimeter, courtyard and rear-base posts. Uniform star insignia is attached to each character. Godot visual/runtime validation remains pending."
 
 [node name="SquadSpawn01" type="Marker3D" parent="."]
-position = Vector3(-7.2, 0, 0.0)
+position = Vector3(-10, 0, -18)
 
 [node name="SquadSpawn02" type="Marker3D" parent="."]
-position = Vector3(-4.8, 0, 0.0)
+position = Vector3(-6, 0, -18)
 
 [node name="SquadSpawn03" type="Marker3D" parent="."]
-position = Vector3(-2.4, 0, 0.0)
+position = Vector3(-2, 0, -18)
 
 [node name="SquadSpawn04" type="Marker3D" parent="."]
-position = Vector3(0.0, 0, 0.0)
+position = Vector3(2, 0, -18)
 
 [node name="SquadSpawn05" type="Marker3D" parent="."]
-position = Vector3(2.4, 0, 0.0)
+position = Vector3(6, 0, -18)
 
 [node name="SquadSpawn06" type="Marker3D" parent="."]
-position = Vector3(4.8, 0, 0.0)
+position = Vector3(10, 0, -18)
 
 [node name="SquadSpawn07" type="Marker3D" parent="."]
-position = Vector3(7.2, 0, 0.0)
+position = Vector3(-24, 0, -8)
 
 [node name="SquadSpawn08" type="Marker3D" parent="."]
-position = Vector3(-7.2, 0, 2.8)
+position = Vector3(-24, 0, 0)
 
 [node name="SquadSpawn09" type="Marker3D" parent="."]
-position = Vector3(-4.8, 0, 2.8)
+position = Vector3(-24, 0, 8)
 
 [node name="SquadSpawn10" type="Marker3D" parent="."]
-position = Vector3(-2.4, 0, 2.8)
+position = Vector3(-24, 0, 16)
 
 [node name="SquadSpawn11" type="Marker3D" parent="."]
-position = Vector3(0.0, 0, 2.8)
+position = Vector3(24, 0, -8)
 
 [node name="SquadSpawn12" type="Marker3D" parent="."]
-position = Vector3(2.4, 0, 2.8)
+position = Vector3(24, 0, 0)
 
 [node name="SquadSpawn13" type="Marker3D" parent="."]
-position = Vector3(4.8, 0, 2.8)
+position = Vector3(24, 0, 8)
 
 [node name="SquadSpawn14" type="Marker3D" parent="."]
-position = Vector3(7.2, 0, 2.8)
+position = Vector3(24, 0, 16)
 
 [node name="SquadSpawn15" type="Marker3D" parent="."]
-position = Vector3(-7.2, 0, 5.6)
+position = Vector3(-10, 0, 2)
 
 [node name="SquadSpawn16" type="Marker3D" parent="."]
-position = Vector3(-4.8, 0, 5.6)
+position = Vector3(-5, 0, 2)
 
 [node name="SquadSpawn17" type="Marker3D" parent="."]
-position = Vector3(-2.4, 0, 5.6)
+position = Vector3(0, 0, 2)
 
 [node name="SquadSpawn18" type="Marker3D" parent="."]
-position = Vector3(0.0, 0, 5.6)
+position = Vector3(5, 0, 2)
 
 [node name="SquadSpawn19" type="Marker3D" parent="."]
-position = Vector3(2.4, 0, 5.6)
+position = Vector3(10, 0, 2)
 
 [node name="SquadSpawn20" type="Marker3D" parent="."]
-position = Vector3(4.8, 0, 5.6)
+position = Vector3(-10, 0, 24)
 
 [node name="SquadSpawn21" type="Marker3D" parent="."]
-position = Vector3(7.2, 0, 5.6)
+position = Vector3(-5, 0, 24)
 
 [node name="SquadSpawn22" type="Marker3D" parent="."]
-position = Vector3(-7.2, 0, 8.4)
+position = Vector3(0, 0, 24)
 
 [node name="SquadSpawn23" type="Marker3D" parent="."]
-position = Vector3(-4.8, 0, 8.4)
+position = Vector3(5, 0, 24)
 
 [node name="SquadSpawn24" type="Marker3D" parent="."]
-position = Vector3(-2.4, 0, 8.4)
+position = Vector3(10, 0, 24)
 
 [node name="SquadSpawn25" type="Marker3D" parent="."]
-position = Vector3(0.0, 0, 8.4)
+position = Vector3(-18, 0, 38)
 
 [node name="SquadSpawn26" type="Marker3D" parent="."]
-position = Vector3(2.4, 0, 8.4)
+position = Vector3(-6, 0, 38)
 
 [node name="SquadSpawn27" type="Marker3D" parent="."]
-position = Vector3(4.8, 0, 8.4)
+position = Vector3(6, 0, 38)
 
 [node name="SquadSpawn28" type="Marker3D" parent="."]
-position = Vector3(7.2, 0, 8.4)
+position = Vector3(18, 0, 38)
 
 [node name="PatrolPoint01" type="Marker3D" parent="."]
 position = Vector3(24, 0, 0)
