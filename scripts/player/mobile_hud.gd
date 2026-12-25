@@ -85,7 +85,9 @@ func _reload_rect() -> Rect2:
 	return Rect2(size.x - 280.0, size.y - 285.0, 82.0, 82.0)
 
 func _weapon_cycle_rect() -> Rect2:
-	return Rect2(size.x - 150.0, size.y - 310.0, 104.0, 104.0)
+	# Keep the inventory selector in the upper-right HUD area so it cannot
+	# overlap FIRE or RELOAD on short landscape phone screens.
+	return Rect2(size.x - 132.0, 12.0, 112.0, 56.0)
 
 func _weapon_wheel_center() -> Vector2:
 	return Vector2(size.x - 245.0, size.y - 180.0)
