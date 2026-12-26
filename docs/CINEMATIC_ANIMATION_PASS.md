@@ -3,6 +3,11 @@
 ## Protection rule
 This pass is additive. Do not delete, replace, rename, or regenerate existing city, building, vehicle, character, environment, or user-provided asset files. Keep the existing main branch unchanged until the feature branch has been reviewed and the full project has passed the agreed final test.
 
+## Integrated cinematic foundation
+- `scripts/ui/gcs_screen.gd` now reveals screen content with staggered opacity/scale easing and gives menu buttons restrained hover/focus motion. It keeps the existing Play / Missions / Settings layout and does not add extra menu entries.
+- `scripts/animation/gcs_cinematic_sequence_director.gd` provides reusable camera-rail shots, eased position/rotation/FOV changes, letterbox bars, a skip request and a completion signal. It is attached to the player scene for later intro/mission callers; a shot sequence still needs to be authored and invoked by the relevant scene flow.
+- The player scene keeps the existing camera-polish component and adds the sequence director as a separate child node.
+
 ## First integrated change
 - scripts/animation/gcs_cinematic_camera_polish.gd adds a lightweight speed-responsive FOV adjustment to the existing third-person player camera.
 - The player scene attaches the component as a child without changing the existing controller, input, camera pivot, spring arm, or character assets.
@@ -55,7 +60,8 @@ This pass is additive. Do not delete, replace, rename, or regenerate existing ci
 - The NPC crowd includes procedural stylized pedestrians and imported citizen instances; the README itself notes the procedural crowd is not photorealistic.
 - Vehicle enter/exit and seated-driving poses exist in code, but their timing, skeleton alignment and imported-model compatibility remain unverified.
 - A previous headless city run did not complete successfully. No Android device test has been performed for this pass.
-- The camera polish script is newly connected but has not yet been parser-checked or runtime-tested in Godot.
+- The camera polish and sequence-director scripts are connected but have not yet been parser-checked or runtime-tested in Godot.
+- UI reveal and hover animations are implemented in the shared screen controller; cinematic 3D shot choreography is exposed as a reusable API but is not yet triggered by the boot/menu/world flow.
 
 ## Acceptance gates
 1. Static resource-path and scene-reference audit.
