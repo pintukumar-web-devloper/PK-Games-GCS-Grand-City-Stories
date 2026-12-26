@@ -16,15 +16,22 @@ signal gear_changed(gear: int)
 @export_range(1.0, 10.0, 0.1) var game_acceleration_mps2 := 4.0
 @export_range(4.0, 12.0, 0.1) var game_brake_deceleration_mps2 := 8.5
 @export_range(0.1, 1.5, 0.05) var game_rolling_drag_mps2 := 0.4
-const STEERING_RATE := 1.15
+const STEERING_RATE := 1.05
 const REVERSE_SPEED_KPH := 24.0
 const AUDIO_SAMPLE_RATE := 22050.0
 
 var _driver: Node3D
 var _brake_pressed := false
-var _engine_player: AudioStreamPlayer3D
-var _engine_playback: AudioStreamGeneratorPlayback
+var _engine_idle_player: AudioStreamPlayer3D
+var _engine_rev_player: AudioStreamPlayer3D
+var _engine_start_player: AudioStreamPlayer3D
 var _audio_phase := 0.0
+var _audio_ready := false
+var _bike_visual: Node3D
+var _visual_rest_rotation := Vector3.ZERO
+const ENGINE_IDLE_AUDIO := "res://freesound_community-car-engine-71198.mp3"
+const ENGINE_REV_AUDIO := "res://freesound_community-car-engine-revving-94831.mp3"
+const ENGINE_START_AUDIO := "res://freesound_community-car-engine-start-idle-and-revving-33510.mp3"
 var _throttle := 0.0
 var _gear := 1
 var _shift_cooldown := 0.0
@@ -45,6 +52,12 @@ func _ready() -> void:
 	_cache_visual_bounds(self, Transform3D.IDENTITY)
 	_setup_engine_audio()
 	_setup_wheel_dust()
+	if sport_bike:
+		_bike_visual = get_node_or_null("VehicleVisual") as Node3D
+		if _bike_visual == null and get_child_count() > 0:
+			_bike_visual = get_child(0) as Node3D
+		if _bike_visual != null:
+			_visual_rest_rotation = _bike_visual.rotation
 
 func set_driver(driver: Node3D) -> void:
 	_driver = driver
@@ -121,11 +134,16 @@ func _physics_process(delta: float) -> void:
 		forward_speed = move_toward(forward_speed, 0.0, game_rolling_drag_mps2 * delta)
 
 	forward_speed = clampf(forward_speed, -REVERSE_SPEED_KPH / 3.6, top_speed)
-	var steer_factor := clampf(absf(forward_speed) / 4.0, 0.0, 1.0)
+	var speed_kph := absf(forward_speed) * 3.6
+	var steer_factor := clampf(absf(forward_speed) / 2.8, 0.0, 1.0)
+	var high_speed_damping := lerpf(1.0, 0.48, clampf(speed_kph / maxf(game_speed_limit_kph, 1.0), 0.0, 1.0))
+	var bike_factor := 1.12 if sport_bike else 1.0
+	var drift_yaw_boost := 1.22 if _drift_active else 1.0
 	if absf(forward_speed) > 0.12:
-		var bike_factor := 1.2 if sport_bike else 1.0
-		var drift_yaw_boost := 1.38 if _drift_active else 1.0
-		rotation.y += steering_input * STEERING_RATE * steer_factor * bike_factor * drift_yaw_boost * signf(forward_speed) * delta
+		rotation.y += steering_input * STEERING_RATE * steer_factor * high_speed_damping * bike_factor * drift_yaw_boost * signf(forward_speed) * delta
+	if _bike_visual != null:
+		var target_lean := -steering_input * clampf(speed_kph / 85.0, 0.0, 1.0) * 0.28
+		_bike_visual.rotation.z = lerpf(_bike_visual.rotation.z, _visual_rest_rotation.z + target_lean, minf(delta * 5.5, 1.0))
 	forward = -global_transform.basis.z
 	right = global_transform.basis.x
 	if _drift_active:
@@ -187,22 +205,34 @@ func _is_on_paved_road() -> bool:
 			return true
 	return false
 
+func _make_engine_player(node_name: String, audio_path: String, looping: bool, volume: float) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.name = node_name
+	var stream := load(audio_path) as AudioStreamMP3
+	if stream != null:
+		stream.loop = looping
+		player.stream = stream
+	else:
+		push_warning("GCS vehicle audio missing: " + audio_path)
+	player.volume_db = volume
+	player.max_distance = 72.0
+	player.unit_size = 12.0
+	add_child(player)
+	return player
+
 func _setup_engine_audio() -> void:
 	if not engine_audio_enabled:
 		return
-	var generator := AudioStreamGenerator.new()
-	generator.mix_rate = int(AUDIO_SAMPLE_RATE)
-	generator.buffer_length = 0.18
-	_engine_player = AudioStreamPlayer3D.new()
-	_engine_player.name = "Synthesized_Engine_Audio"
-	_engine_player.stream = generator
-	_engine_player.volume_db = -16.0
-	_engine_player.max_distance = 55.0
-	add_child(_engine_player)
-	_engine_player.play()
-	_engine_playback = _engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
-	if _engine_playback == null:
-		push_warning("GCS vehicle: engine audio generator playback could not be started.")
+	_engine_start_player = _make_engine_player("Engine_Start_Sound", ENGINE_START_AUDIO, false, -8.0)
+	_engine_idle_player = _make_engine_player("Engine_Idle_Loop", ENGINE_IDLE_AUDIO, true, -12.0)
+	_engine_rev_player = _make_engine_player("Engine_Rev_Loop", ENGINE_REV_AUDIO, true, -18.0)
+	if _engine_idle_player.stream != null:
+		_engine_idle_player.play()
+	if _engine_rev_player.stream != null:
+		_engine_rev_player.play()
+	if _engine_start_player.stream != null:
+		_engine_start_player.play()
+	_audio_ready = _engine_idle_player.stream != null or _engine_rev_player.stream != null
 
 func _setup_wheel_dust() -> void:
 	_dust_material = ParticleProcessMaterial.new()
@@ -239,24 +269,18 @@ func _setup_wheel_dust() -> void:
 		_dust_emitters.append(particles)
 
 func _update_engine_audio(delta: float, speed: float, top_speed: float) -> void:
-	if _engine_playback == null:
+	if not _audio_ready:
 		return
-	var rpm_ratio := clampf(0.22 + speed / maxf(top_speed, 0.01) * 0.54 + absf(_throttle) * 0.24, 0.15, 1.0)
-	var idle_rpm := 1400.0 if sport_bike else engine_idle_rpm
-	var redline_rpm := 11500.0 if sport_bike else engine_redline_rpm
-	var firing_rate := lerpf(55.0, 760.0, rpm_ratio) if electric_drive else float(engine_cylinders) * 0.5 * lerpf(idle_rpm, redline_rpm, rpm_ratio) / 60.0
-	var frames := _engine_playback.get_frames_available()
-	for _frame in range(frames):
-		_audio_phase = fposmod(_audio_phase + TAU * firing_rate / AUDIO_SAMPLE_RATE, TAU)
-		var fundamental := sin(_audio_phase)
-		var harmonics := sin(_audio_phase * 2.0) * 0.34 + sin(_audio_phase * 3.0) * 0.17
-		var pulse := sin(_audio_phase * 0.5) * 0.08
-		if electric_drive:
-			harmonics = sin(_audio_phase * 2.0) * 0.08 + sin(_audio_phase * 3.0) * 0.035
-			pulse = 0.0
-		var amplitude := 0.12 + absf(_throttle) * 0.12
-		var sample := (fundamental + harmonics + pulse) * amplitude
-		_engine_playback.push_frame(Vector2(sample, sample))
+	var speed_ratio := clampf(speed / maxf(top_speed, 0.01), 0.0, 1.0)
+	var throttle_mix := clampf(absf(_throttle) * 0.85 + speed_ratio * 0.35, 0.0, 1.0)
+	var idle_target_db := lerpf(-9.0, -20.0, throttle_mix)
+	var rev_target_db := lerpf(-25.0, -7.0, throttle_mix)
+	if _brake_pressed and speed < 0.5:
+		rev_target_db = -28.0
+	if is_instance_valid(_engine_idle_player):
+		_engine_idle_player.volume_db = lerpf(_engine_idle_player.volume_db, idle_target_db, minf(delta * 4.0, 1.0))
+	if is_instance_valid(_engine_rev_player):
+		_engine_rev_player.volume_db = lerpf(_engine_rev_player.volume_db, rev_target_db, minf(delta * 5.0, 1.0))
 
 
 func get_side_mirror_camera_position(index: int) -> Vector3:
