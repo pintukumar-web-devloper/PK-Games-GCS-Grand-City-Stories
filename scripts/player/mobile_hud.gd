@@ -327,13 +327,36 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), interaction_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.96, 1.0))
 	_draw_action_button(_fire_rect(), "BRAKE / DRIFT" if _vehicle_driving else "FIRE", Color(0.62, 0.16, 0.12, 0.82))
 	if _vehicle_driving:
-		var speed_text := "%03d km/h   GEAR %d" % [int(_vehicle_speed_kph), _vehicle_gear]
-		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 60.0, 42.0), speed_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.83))
+		_draw_vehicle_speedometer()
 	else:
 		_draw_action_button(_reload_rect(), "RELOAD", Color(0.12, 0.30, 0.42, 0.82))
 		_draw_action_button(_weapon_cycle_rect(), "WEAPON", Color(0.20, 0.28, 0.36, 0.88))
 	if _weapon_wheel_open:
 		_draw_weapon_wheel()
+
+
+func _draw_vehicle_speedometer() -> void:
+	var center := Vector2(size.x - 112.0, 112.0)
+	var radius := 76.0
+	draw_circle(center, radius + 8.0, Color(0.015, 0.025, 0.035, 0.82))
+	draw_arc(center, radius, deg_to_rad(135.0), deg_to_rad(405.0), 64, Color(0.86, 0.72, 0.48, 0.96), 5.0)
+	var speed_value := clampf(_vehicle_speed_kph, 0.0, 320.0)
+	for tick in range(9):
+		var angle := deg_to_rad(135.0 + float(tick) / 8.0 * 270.0)
+		var outer := center + Vector2(cos(angle), sin(angle)) * 66.0
+		var inner := center + Vector2(cos(angle), sin(angle)) * 57.0
+		draw_line(inner, outer, Color(0.96, 0.90, 0.76, 0.95), 2.0)
+	var needle_angle := deg_to_rad(135.0 + speed_value / 320.0 * 270.0)
+	var needle_end := center + Vector2(cos(needle_angle), sin(needle_angle)) * 49.0
+	draw_line(center, needle_end, Color(0.96, 0.30, 0.20, 1.0), 3.5)
+	draw_circle(center, 6.0, Color(0.98, 0.88, 0.68, 1.0))
+	var speed_text := str(int(round(_vehicle_speed_kph)))
+	var text_width := ThemeDB.fallback_font.get_string_size(speed_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+	draw_string(ThemeDB.fallback_font, center + Vector2(-text_width * 0.5, 25.0), speed_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1.0, 0.97, 0.88))
+	var unit_width := ThemeDB.fallback_font.get_string_size("km/h", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	draw_string(ThemeDB.fallback_font, center + Vector2(-unit_width * 0.5, 43.0), "km/h", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.78, 0.84, 0.88))
+	var gear_text := "GEAR " + str(_vehicle_gear)
+	draw_string(ThemeDB.fallback_font, center + Vector2(-25.0, 61.0), gear_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.96, 0.78, 0.48))
 
 func set_vehicle_context(can_enter: bool, driving: bool, speed_kph: float = 0.0, gear: int = 1) -> void:
 	_vehicle_nearby = can_enter
