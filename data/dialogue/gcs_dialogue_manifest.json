@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "notes": "Original GCS Hindi/Hinglish dialogue text. Audio paths remain empty until licensed/generated audio files are committed.",
+  "dialogues": {
+    "navy.warning.stop_boat": {
+      "speaker": "Navy Control",
+      "text": "Rukiye! Apni boat ki raftaar kam kijiye aur hamare nirdesh ka intezar kijiye.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_warning_stop_boat.ogg"
+    },
+    "navy.warning.restricted_water": {
+      "speaker": "Navy Patrol",
+      "text": "Aap restricted naval zone ke paas hain. Kripya marked public route par laut jaiye.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_warning_restricted_water.ogg"
+    },
+    "navy.warning.identify": {
+      "speaker": "Navy Patrol",
+      "text": "Yeh naval patrol hai. Kripya apni pehchaan aur yatra ka uddeshya batayein.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_warning_identify.ogg"
+    },
+    "navy.dock.visitor": {
+      "speaker": "Navy Reception",
+      "text": "Namaskar. Naval station ke visitor area mein aapka swagat hai. Kripya reception par report karein.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_dock_visitor.ogg"
+    },
+    "navy.radio.status": {
+      "speaker": "Navy Control",
+      "text": "Sabhi patrol units, apni sthiti control room ko update karein.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_radio_status.ogg"
+    },
+    "navy.transfer.police": {
+      "speaker": "Navy Control",
+      "text": "City Police Control, yahan Navy Control. Kahani mission ke tahat ek vyakti ko handover ke liye taiyar rakha gaya hai.",
+      "audio": "res://assets/audio/dialogue/hi/navy/navy_transfer_police.ogg"
+    },
+    "police.stop.routine": {
+      "speaker": "Police Constable",
+      "text": "Rukiye, kripya yahin thehriye. Yeh routine police checking hai.",
+      "audio": "res://assets/audio/dialogue/hi/police/police_stop_routine.ogg"
+    },
+    "police.traffic.direction": {
+      "speaker": "Traffic Police",
+      "text": "Kripya gaadi side mein lagaiye aur traffic lane khali rakhiye.",
+      "audio": "res://assets/audio/dialogue/hi/police/police_traffic_direction.ogg"
+    },
+    "police.public_guidance": {
+      "speaker": "Police Constable",
+      "text": "Aage bheed hai. Kripya barricade ke is taraf rahiye aur nirdeshon ka palan kijiye.",
+      "audio": "res://assets/audio/dialogue/hi/police/police_public_guidance.ogg"
+    },
+    "police.inspector.intro": {
+      "speaker": "Police Inspector",
+      "text": "Namaskar. Main duty par inspector hoon. Batayiye, main aapki kya madad kar sakta hoon?",
+      "audio": "res://assets/audio/dialogue/hi/police/police_inspector_intro.ogg"
+    },
+    "police.station.reception": {
+      "speaker": "Police Desk",
+      "text": "Police station mein aapka swagat hai. Apni baat reception par darj karwaiye.",
+      "audio": "res://assets/audio/dialogue/hi/police/police_station_reception.ogg"
+    },
+    "police.custody.mission": {
+      "speaker": "Police Officer",
+      "text": "Mission ki prakriya poori hone tak aapko yahan intezar karna hoga.",
+      "audio": "res://assets/audio/dialogue/hi/police/police_custody_mission.ogg"
+    },
+    "army.gate.stop": {
+      "speaker": "Army Gate Guard",
+      "text": "Rukiye. Yeh military base ka restricted entrance hai. Kripya visitor gate par jaiye.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_gate_stop.ogg"
+    },
+    "army.gate.permission": {
+      "speaker": "Army Gate Guard",
+      "text": "Base mein pravesh ke liye valid permission zaroori hai. Kripya reception se sampark karein.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_gate_permission.ogg"
+    },
+    "army.visitor.welcome": {
+      "speaker": "Army Reception",
+      "text": "Namaskar. Military base visitor desk par aapka swagat hai. Kripya apni entry darj karein.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_visitor_welcome.ogg"
+    },
+    "army.patrol.notice": {
+      "speaker": "Army Patrol",
+      "text": "Kripya marked visitor path par hi chalein. Kuchh areas staff ke liye reserved hain.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_patrol_notice.ogg"
+    },
+    "army.parade.announcement": {
+      "speaker": "Base Announcement",
+      "text": "Sabhi personnel dhyan dein. Parade ground par agla scheduled session shuru hone wala hai.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_parade_announcement.ogg"
+    },
+    "army.control.radio": {
+      "speaker": "Base Radio",
+      "text": "Base Control se sabhi posts ko sandesh: routine status update bhejein.",
+      "audio": "res://assets/audio/dialogue/hi/army/army_control_radio.ogg"
+    },
+    "airforce.terminal.welcome": {
+      "speaker": "Airport Announcer",
+      "text": "Angel Valley Airport mein aapka swagat hai. Yatri kripya departure screens check karein.",
+      "audio": "res://assets/audio/dialogue/hi/airforce/airforce_terminal_welcome.ogg"
+    },
+    "airforce.runway.warning": {
+      "speaker": "Ground Control",
+      "text": "Kripya runway boundary se door rahiye. Yeh area authorized staff ke liye hai.",
+      "audio": "res://assets/audio/dialogue/hi/airforce/airforce_runway_warning.ogg"
+    },
+    "airforce.groundcrew": {
+      "speaker": "Ground Crew",
+      "text": "Ground team, agle aircraft ke liye service check taiyar rakhein.",
+      "audio": "res://assets/audio/dialogue/hi/airforce/airforce_groundcrew.ogg"
+    },
+    "civilian.greeting.male": {
+      "speaker": "City Resident",
+      "text": "Namaste! Angel Valley mein naye ho kya?",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_greeting_male.ogg"
+    },
+    "civilian.greeting.female": {
+      "speaker": "City Resident",
+      "text": "Hello! Shehar ghoomne aaye hain? Yahan dekhne ke liye bahut kuchh hai.",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_greeting_female.ogg"
+    },
+    "civilian.direction.market": {
+      "speaker": "Shopkeeper",
+      "text": "Market seedha jaakar right side par hai.",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_direction_market.ogg"
+    },
+    "civilian.tourist.comment": {
+      "speaker": "Tourist",
+      "text": "Angel Valley ka sunset sach mein kamaal ka hai!",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_tourist_comment.ogg"
+    },
+    "civilian.vendor.welcome": {
+      "speaker": "Street Vendor",
+      "text": "Aaiye ji, taaza nashta aur thanda paani mil jayega.",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_vendor_welcome.ogg"
+    },
+    "civilian.traffic.comment": {
+      "speaker": "Pedestrian",
+      "text": "Aaj road par kaafi traffic hai. Aaram se jaiye.",
+      "audio": "res://assets/audio/dialogue/hi/civilian/civilian_traffic_comment.ogg"
+    },
+    "mall.security.welcome": {
+      "speaker": "Mall Security",
+      "text": "Welcome! Mall ke main entrance se andar jaiye. Aapka din shubh ho.",
+      "audio": "res://assets/audio/dialogue/hi/services/mall_security_welcome.ogg"
+    },
+    "garage.service.welcome": {
+      "speaker": "Mechanic",
+      "text": "Namaste! Gaadi mein kya service karwani hai?",
+      "audio": "res://assets/audio/dialogue/hi/services/garage_service_welcome.ogg"
+    },
+    "beach.lifeguard.notice": {
+      "speaker": "Lifeguard",
+      "text": "Kripya safety flags ka dhyan rakhein aur swimming zone ke andar hi rahein.",
+      "audio": "res://assets/audio/dialogue/hi/services/beach_lifeguard_notice.ogg"
+    },
+    "train.station.announcement": {
+      "speaker": "Station Announcer",
+      "text": "Yatri kripya platform par peeli line ke peeche khade rahein.",
+      "audio": "res://assets/audio/dialogue/hi/services/train_station_announcement.ogg"
+    }
+  }
+}
