@@ -28,9 +28,9 @@ var _audio_phase := 0.0
 var _audio_ready := false
 var _bike_visual: Node3D
 var _visual_rest_rotation := Vector3.ZERO
-const ENGINE_CAR_AUDIO := "res://freesound_community-car-engine-71198.mp3"
-const ENGINE_BIKE_AUDIO := "res://freesound_community-car-engine-revving-94831.mp3"
-const ENGINE_IDLE_AUDIO := "res://freesound_community-car-engine-start-idle-and-revving-33510.mp3"
+const ENGINE_CAR_AUDIO := "res://assets/audio/vehicles/freesound_community-car-engine-71198.mp3"
+const ENGINE_BIKE_AUDIO := "res://assets/audio/vehicles/freesound_community-car-engine-revving-94831.mp3"
+const ENGINE_IDLE_AUDIO := "res://assets/audio/vehicles/freesound_community-car-engine-start-idle-and-revving-33510.mp3"
 var _throttle := 0.0
 var _gear := 1
 var _shift_cooldown := 0.0
