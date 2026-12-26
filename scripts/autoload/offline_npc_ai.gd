@@ -6,6 +6,7 @@ extends Node
 signal listening_started
 signal listening_stopped
 signal player_transcript_ready(text: String)
+signal player_audio_captured(character_id: String, audio_base64: String, sample_rate: int)
 signal npc_reply_ready(character_id: String, text: String)
 signal npc_audio_ready(character_id: String, audio_data: PackedByteArray)
 signal ai_error(message: String)
@@ -82,6 +83,7 @@ func _connect_native_signals() -> void:
 	_connect_if_present("listeningStarted", _on_listening_started)
 	_connect_if_present("listeningStopped", _on_listening_stopped)
 	_connect_if_present("transcriptReady", _on_transcript_ready)
+	_connect_if_present("audioCaptured", _on_audio_captured)
 	_connect_if_present("npcReplyReady", _on_npc_reply_ready)
 	_connect_if_present("npcAudioReady", _on_npc_audio_ready)
 	_connect_if_present("aiError", _on_ai_error)
@@ -98,6 +100,9 @@ func _on_listening_stopped() -> void:
 
 func _on_transcript_ready(text: String) -> void:
 	player_transcript_ready.emit(text)
+
+func _on_audio_captured(character_id: String, audio_base64: String, sample_rate: String) -> void:
+	player_audio_captured.emit(character_id, audio_base64, int(sample_rate))
 
 func _on_npc_reply_ready(character_id: String, text: String) -> void:
 	npc_reply_ready.emit(character_id, text)
