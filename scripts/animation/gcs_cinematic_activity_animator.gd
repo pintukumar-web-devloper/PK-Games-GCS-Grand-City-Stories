@@ -14,7 +14,10 @@ const CLIP_NAMES := [
 	"Salute", "Lookout", "Helm_Operate", "Pilot_Operate", "Deck_Work",
 	"Swim_Cinematic", "Climb_Cinematic", "Hit_React", "Knockdown_Recovery",
 	"Rescue_Assist", "March_Ceremonial", "Guard_Stand", "Radio_Communicate",
-	"Signal_Flag", "Cabin_Crew"
+	"Signal_Flag", "Cabin_Crew", "Crouch_Idle", "Stand_From_Crouch",
+	"Sit_Down", "Stand_Up", "Pick_Up", "Jump_Takeoff", "Jump_Land",
+	"Turn_Left", "Turn_Right", "Start_Walk", "Stop_Walk", "Interact_Object",
+	"Point_Direction", "Inspect_Object"
 ]
 
 var animation_player: AnimationPlayer
@@ -158,6 +161,77 @@ func _build_all_clips() -> void:
 	_add_cycle("Cabin_Crew", 2.0, {
 		"left_arm": [Vector3.RIGHT, -0.18], "right_arm": [Vector3.RIGHT, -0.18],
 		"right_forearm": [Vector3.UP, 0.16], "neck": [Vector3.UP, 0.035]
+	})
+
+
+	# Additional gameplay transitions and grounded cinematic interactions.
+	# These are skeleton-relative procedural clips; final quality depends on rig bone mapping.
+	_add_cycle("Crouch_Idle", 2.0, {
+		"spine": [Vector3.RIGHT, -0.22], "left_leg": [Vector3.RIGHT, 0.42],
+		"right_leg": [Vector3.RIGHT, 0.42], "left_arm": [Vector3.RIGHT, -0.16],
+		"right_arm": [Vector3.RIGHT, -0.16], "neck": [Vector3.UP, 0.025]
+	})
+	_add_action("Stand_From_Crouch", 0.95, {
+		"spine": [Vector3.RIGHT, 0.20], "left_leg": [Vector3.RIGHT, -0.38],
+		"right_leg": [Vector3.RIGHT, -0.38], "left_arm": [Vector3.RIGHT, 0.10],
+		"right_arm": [Vector3.RIGHT, 0.10]
+	})
+	_add_action("Sit_Down", 1.0, {
+		"spine": [Vector3.RIGHT, -0.12], "left_leg": [Vector3.RIGHT, 0.72],
+		"right_leg": [Vector3.RIGHT, 0.72], "left_arm": [Vector3.RIGHT, -0.12],
+		"right_arm": [Vector3.RIGHT, -0.12]
+	})
+	_add_action("Stand_Up", 0.9, {
+		"spine": [Vector3.RIGHT, 0.16], "left_leg": [Vector3.RIGHT, -0.62],
+		"right_leg": [Vector3.RIGHT, -0.62], "left_arm": [Vector3.RIGHT, 0.08],
+		"right_arm": [Vector3.RIGHT, 0.08]
+	})
+	_add_action("Pick_Up", 0.85, {
+		"spine": [Vector3.RIGHT, 0.34], "left_arm": [Vector3.RIGHT, -0.30],
+		"right_arm": [Vector3.RIGHT, -0.42], "right_forearm": [Vector3.RIGHT, -0.35],
+		"neck": [Vector3.RIGHT, 0.12]
+	})
+	_add_action("Jump_Takeoff", 0.42, {
+		"spine": [Vector3.RIGHT, -0.12], "left_leg": [Vector3.RIGHT, -0.42],
+		"right_leg": [Vector3.RIGHT, -0.42], "left_arm": [Vector3.RIGHT, -0.42],
+		"right_arm": [Vector3.RIGHT, -0.42]
+	})
+	_add_action("Jump_Land", 0.58, {
+		"spine": [Vector3.RIGHT, -0.30], "left_leg": [Vector3.RIGHT, 0.48],
+		"right_leg": [Vector3.RIGHT, 0.48], "left_arm": [Vector3.RIGHT, -0.24],
+		"right_arm": [Vector3.RIGHT, -0.24]
+	})
+	_add_action("Turn_Left", 0.48, {
+		"spine": [Vector3.UP, -0.48], "chest": [Vector3.UP, -0.30],
+		"neck": [Vector3.UP, -0.22], "left_arm": [Vector3.RIGHT, -0.10],
+		"right_arm": [Vector3.RIGHT, 0.10]
+	})
+	_add_action("Turn_Right", 0.48, {
+		"spine": [Vector3.UP, 0.48], "chest": [Vector3.UP, 0.30],
+		"neck": [Vector3.UP, 0.22], "left_arm": [Vector3.RIGHT, 0.10],
+		"right_arm": [Vector3.RIGHT, -0.10]
+	})
+	_add_action("Start_Walk", 0.34, {
+		"spine": [Vector3.RIGHT, 0.07], "left_leg": [Vector3.RIGHT, 0.28],
+		"right_leg": [Vector3.RIGHT, -0.28], "left_arm": [Vector3.RIGHT, -0.24],
+		"right_arm": [Vector3.RIGHT, 0.24]
+	})
+	_add_action("Stop_Walk", 0.30, {
+		"spine": [Vector3.RIGHT, -0.025], "left_leg": [Vector3.RIGHT, 0.08],
+		"right_leg": [Vector3.RIGHT, -0.08], "left_arm": [Vector3.RIGHT, -0.05],
+		"right_arm": [Vector3.RIGHT, 0.05]
+	})
+	_add_action("Interact_Object", 0.9, {
+		"spine": [Vector3.RIGHT, 0.12], "right_arm": [Vector3.RIGHT, -0.46],
+		"right_forearm": [Vector3.RIGHT, -0.38], "neck": [Vector3.RIGHT, 0.06]
+	})
+	_add_action("Point_Direction", 0.72, {
+		"spine": [Vector3.UP, 0.08], "right_arm": [Vector3.RIGHT, -1.05],
+		"right_forearm": [Vector3.RIGHT, -0.12], "neck": [Vector3.UP, 0.08]
+	})
+	_add_cycle("Inspect_Object", 1.8, {
+		"spine": [Vector3.RIGHT, 0.12], "neck": [Vector3.RIGHT, 0.14],
+		"right_arm": [Vector3.RIGHT, -0.30], "right_forearm": [Vector3.RIGHT, -0.22]
 	})
 
 func _add_cycle(label: String, duration: float, roles: Dictionary) -> void:
