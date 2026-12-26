@@ -111,12 +111,26 @@ func _setup_weapon_animation_bridge() -> void:
 func play_gameplay_action(action_name: String, blend: float = 0.12) -> bool:
 	if action_animation_rig == null:
 		return false
-	if animation_player != null:
-		animation_player.stop()
-	if extra_animation_director != null:
-		extra_animation_director.call("stop_animation")
+	_stop_non_locomotion_animation_layers()
 	current_animation = "action:" + action_name
 	return bool(action_animation_rig.call("play", action_name, blend))
+
+func _stop_non_locomotion_animation_layers() -> void:
+	if animation_player != null:
+		animation_player.stop()
+	if extra_animation_director != null and extra_animation_director.has_method("stop_animation"):
+		extra_animation_director.call("stop_animation")
+	if _cinematic_activity_animator != null and _cinematic_activity_animator.has_method("stop_activity"):
+		_cinematic_activity_animator.call("stop_activity")
+	if action_animation_rig != null:
+		var rig_player := action_animation_rig.get("animation_player") as AnimationPlayer
+		if rig_player != null:
+			rig_player.stop()
+
+func stop_cinematic_activity() -> void:
+	if _cinematic_activity_animator != null:
+		_cinematic_activity_animator.call("stop_activity")
+	current_animation = ""
 
 func set_swimming(active: bool) -> void:
 	_swimming = active
@@ -134,8 +148,7 @@ func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	var state_name := "extra:" + clip_name
 	if current_animation == state_name:
 		return true
-	if animation_player != null:
-		animation_player.stop()
+	_stop_non_locomotion_animation_layers()
 	var played: bool = bool(extra_animation_director.call("play_animation", clip_name, blend))
 	if played:
 		current_animation = state_name
@@ -155,14 +168,7 @@ func _setup_cinematic_activity_animator() -> void:
 func play_cinematic_activity(activity_name: String, blend: float = 0.22) -> bool:
 	if _cinematic_activity_animator == null:
 		return false
-	if animation_player != null:
-		animation_player.stop()
-	if extra_animation_director != null:
-		extra_animation_director.call("stop_animation")
-	if action_animation_rig != null:
-		var rig_player := action_animation_rig.get("animation_player") as AnimationPlayer
-		if rig_player != null:
-			rig_player.stop()
+	_stop_non_locomotion_animation_layers()
 	var played := bool(_cinematic_activity_animator.call("play_activity", activity_name, blend))
 	if played:
 		current_animation = "cinematic:" + activity_name
@@ -556,6 +562,12 @@ func _play_animation(animation_name: String) -> void:
 	current_animation = animation_name
 	if extra_animation_director != null:
 		extra_animation_director.call("stop_animation")
+	if _cinematic_activity_animator != null:
+		_cinematic_activity_animator.call("stop_activity")
+	if action_animation_rig != null:
+		var cinematic_rig_player := action_animation_rig.get("animation_player") as AnimationPlayer
+		if cinematic_rig_player != null:
+			cinematic_rig_player.stop()
 	if _selected_weapon_slot > 0 and _weapon_animation_bridge != null:
 		var movement_speed := 0.0
 		if animation_name == "walk":
