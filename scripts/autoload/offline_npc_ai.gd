@@ -188,4 +188,4 @@ func build_npc_prompt(character_id: String, player_text: String, game_context: D
 		"Player says: " + safe_player_text,
 		"NPC reply:"
 	]
-	return "\\n".join(prompt_parts)
+	return "\n".join(prompt_parts)
