@@ -1,0 +1,213 @@
+extends Node
+class_name GCSCinematicActivityAnimator
+## Reusable cinematic humanoid activity clips for GCS.
+## Attach beneath a character controller; set visual_path to its rigged visual.
+## Generates only uniquely prefixed clips and never overwrites imported animations.
+
+@export var visual_path: NodePath = NodePath("../HeroVisual")
+@export var blend_time := 0.22
+@export var playback_speed := 1.0
+
+const LIBRARY_NAME := "gcs_cinematic"
+const CLIP_NAMES := [
+	"Idle_Breathing", "Walk_Cinematic", "Run_Cinematic", "Talk_Gesture",
+	"Salute", "Lookout", "Helm_Operate", "Pilot_Operate", "Deck_Work",
+	"Swim_Cinematic", "Climb_Cinematic", "Hit_React", "Knockdown_Recovery",
+	"Rescue_Assist"
+]
+
+var animation_player: AnimationPlayer
+var _visual: Node3D
+var _skeleton: Skeleton3D
+var _library := AnimationLibrary.new()
+
+func _ready() -> void:
+	_visual = get_node_or_null(visual_path) as Node3D
+	if _visual == null:
+		push_warning("GCSCinematicActivityAnimator: visual not found: " + str(visual_path))
+		return
+	_skeleton = _find_skeleton(_visual)
+	if _skeleton == null:
+		push_warning("GCSCinematicActivityAnimator: no Skeleton3D found.")
+		return
+	animation_player = AnimationPlayer.new()
+	animation_player.name = "GCSCinematicActivityPlayer"
+	animation_player.root_node = NodePath("..")
+	_visual.add_child(animation_player)
+	_build_all_clips()
+	var error := animation_player.add_animation_library(LIBRARY_NAME, _library)
+	if error != OK:
+		push_warning("GCSCinematicActivityAnimator: could not register library: %s" % error)
+		animation_player.queue_free()
+		animation_player = null
+
+func play_activity(activity: String, blend: float = -1.0, speed: float = -1.0) -> bool:
+	if animation_player == null:
+		return false
+	var clip := _canonical_name(activity)
+	if clip.is_empty() or not animation_player.has_animation(LIBRARY_NAME + "/" + clip):
+		return false
+	animation_player.play(LIBRARY_NAME + "/" + clip,
+		blend_time if blend < 0.0 else maxf(0.0, blend),
+		playback_speed if speed < 0.0 else speed)
+	return true
+
+func stop_activity() -> void:
+	if animation_player != null:
+		animation_player.stop()
+
+func has_activity(activity: String) -> bool:
+	if animation_player == null:
+		return false
+	var clip := _canonical_name(activity)
+	return not clip.is_empty() and animation_player.has_animation(LIBRARY_NAME + "/" + clip)
+
+func get_available_activities() -> PackedStringArray:
+	return PackedStringArray(CLIP_NAMES)
+
+func _canonical_name(value: String) -> String:
+	var wanted := value.to_lower().replace("-", "_").replace(" ", "_")
+	for clip in CLIP_NAMES:
+		if clip.to_lower() == wanted:
+			return clip
+	return ""
+
+func _build_all_clips() -> void:
+	_add_cycle("Idle_Breathing", 2.8, {
+		"spine": [Vector3.RIGHT, 0.018],
+		"chest": [Vector3.RIGHT, 0.026],
+		"neck": [Vector3.UP, 0.012]
+	})
+	_add_cycle("Walk_Cinematic", 1.05, {
+		"left_leg": [Vector3.RIGHT, 0.48], "right_leg": [Vector3.RIGHT, -0.48],
+		"left_arm": [Vector3.RIGHT, -0.38], "right_arm": [Vector3.RIGHT, 0.38],
+		"spine": [Vector3.FORWARD, 0.035]
+	})
+	_add_cycle("Run_Cinematic", 0.72, {
+		"left_leg": [Vector3.RIGHT, 0.78], "right_leg": [Vector3.RIGHT, -0.78],
+		"left_arm": [Vector3.RIGHT, -0.68], "right_arm": [Vector3.RIGHT, 0.68],
+		"spine": [Vector3.RIGHT, -0.07], "chest": [Vector3.RIGHT, 0.045]
+	})
+	_add_cycle("Talk_Gesture", 2.0, {
+		"neck": [Vector3.UP, 0.045], "chest": [Vector3.FORWARD, 0.035],
+		"right_arm": [Vector3.RIGHT, 0.18], "right_forearm": [Vector3.UP, 0.22]
+	})
+	_add_action("Salute", 1.15, {
+		"right_arm": [Vector3.FORWARD, -0.95], "right_forearm": [Vector3.RIGHT, -1.05],
+		"neck": [Vector3.RIGHT, -0.08], "chest": [Vector3.RIGHT, 0.035]
+	})
+	_add_cycle("Lookout", 2.6, {
+		"neck": [Vector3.UP, 0.12], "chest": [Vector3.UP, 0.025],
+		"left_arm": [Vector3.RIGHT, -0.08]
+	})
+	_add_cycle("Helm_Operate", 1.8, {
+		"left_arm": [Vector3.RIGHT, -0.62], "right_arm": [Vector3.RIGHT, -0.62],
+		"left_forearm": [Vector3.UP, 0.18], "right_forearm": [Vector3.UP, -0.18],
+		"chest": [Vector3.RIGHT, 0.018]
+	})
+	_add_cycle("Pilot_Operate", 1.5, {
+		"left_arm": [Vector3.RIGHT, -0.58], "right_arm": [Vector3.RIGHT, -0.58],
+		"left_forearm": [Vector3.UP, 0.12], "right_forearm": [Vector3.UP, -0.12],
+		"neck": [Vector3.UP, 0.035]
+	})
+	_add_cycle("Deck_Work", 1.35, {
+		"left_arm": [Vector3.RIGHT, -0.42], "right_arm": [Vector3.RIGHT, 0.38],
+		"spine": [Vector3.RIGHT, 0.10], "left_leg": [Vector3.RIGHT, 0.12]
+	})
+	_add_cycle("Swim_Cinematic", 1.25, {
+		"left_arm": [Vector3.RIGHT, 0.72], "right_arm": [Vector3.RIGHT, -0.72],
+		"left_leg": [Vector3.RIGHT, 0.22], "right_leg": [Vector3.RIGHT, -0.22],
+		"chest": [Vector3.RIGHT, 0.06]
+	})
+	_add_cycle("Climb_Cinematic", 1.1, {
+		"left_arm": [Vector3.RIGHT, -0.82], "right_arm": [Vector3.RIGHT, 0.82],
+		"left_leg": [Vector3.RIGHT, 0.45], "right_leg": [Vector3.RIGHT, -0.45],
+		"spine": [Vector3.RIGHT, -0.08]
+	})
+	_add_action("Hit_React", 0.62, {
+		"chest": [Vector3.RIGHT, -0.20], "neck": [Vector3.RIGHT, 0.10],
+		"left_arm": [Vector3.RIGHT, -0.32], "right_arm": [Vector3.RIGHT, -0.32]
+	})
+	_add_action("Knockdown_Recovery", 1.6, {
+		"spine": [Vector3.RIGHT, -0.48], "left_leg": [Vector3.RIGHT, 0.32],
+		"right_leg": [Vector3.RIGHT, 0.32], "left_arm": [Vector3.RIGHT, -0.28],
+		"right_arm": [Vector3.RIGHT, -0.28]
+	})
+	_add_action("Rescue_Assist", 1.4, {
+		"spine": [Vector3.RIGHT, 0.24], "left_arm": [Vector3.RIGHT, -0.52],
+		"right_arm": [Vector3.RIGHT, -0.52], "neck": [Vector3.RIGHT, 0.08]
+	})
+
+func _add_cycle(label: String, duration: float, roles: Dictionary) -> void:
+	var clip := Animation.new()
+	clip.resource_name = label
+	clip.length = duration
+	clip.loop_mode = Animation.LOOP_LINEAR
+	for role in roles:
+		var spec: Array = roles[role]
+		_add_role_track(clip, str(role), spec[0], float(spec[1]), true)
+	_library.add_animation(label, clip)
+
+func _add_action(label: String, duration: float, roles: Dictionary) -> void:
+	var clip := Animation.new()
+	clip.resource_name = label
+	clip.length = duration
+	clip.loop_mode = Animation.LOOP_NONE
+	for role in roles:
+		var spec: Array = roles[role]
+		_add_role_track(clip, str(role), spec[0], float(spec[1]), false)
+	_library.add_animation(label, clip)
+
+func _add_role_track(clip: Animation, role: String, axis: Vector3, amplitude: float, looping: bool) -> void:
+	for bone_index in range(_skeleton.get_bone_count()):
+		if _bone_role(_skeleton.get_bone_name(bone_index)) != role:
+			continue
+		var bone_name := _skeleton.get_bone_name(bone_index)
+		var rest := _skeleton.get_bone_rest(bone_index).basis.get_rotation_quaternion()
+		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, NodePath(str(_visual.get_path_to(_skeleton)) + ":" + bone_name))
+		var offset := Quaternion(axis.normalized(), amplitude)
+		if looping:
+			var times := [0.0, clip.length * 0.25, clip.length * 0.5, clip.length * 0.75, clip.length]
+			var angles := [0.0, amplitude, 0.0, -amplitude, 0.0]
+			for index in range(times.size()):
+				clip.track_insert_key(track, times[index], rest * Quaternion(axis.normalized(), angles[index]))
+		else:
+			clip.track_insert_key(track, 0.0, rest)
+			clip.track_insert_key(track, clip.length * 0.22, rest * offset)
+			clip.track_insert_key(track, clip.length * 0.72, rest * offset)
+			clip.track_insert_key(track, clip.length, rest)
+
+func _bone_role(bone_name: String) -> String:
+	var name := bone_name.to_lower().replace("mixamorig:", "").replace("_", "").replace(".", "").replace(" ", "")
+	if name.contains("forearm") or name.contains("lowerarm"):
+		if name.contains("left") or name.begins_with("l"):
+			return "left_forearm"
+		if name.contains("right") or name.begins_with("r"):
+			return "right_forearm"
+	if name.contains("upperarm") or name.contains("shoulder"):
+		if name.contains("left") or name.begins_with("l"):
+			return "left_arm"
+		if name.contains("right") or name.begins_with("r"):
+			return "right_arm"
+	if name.contains("thigh") or name.contains("upleg") or name.contains("upperleg"):
+		if name.contains("left") or name.begins_with("l"):
+			return "left_leg"
+		if name.contains("right") or name.begins_with("r"):
+			return "right_leg"
+	if name.contains("spine"):
+		if name.contains("2") or name.contains("3") or name.contains("chest"):
+			return "chest"
+		return "spine"
+	if name.contains("neck") or name.contains("head"):
+		return "neck"
+	return ""
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
