@@ -24,14 +24,13 @@ var _driver: Node3D
 var _brake_pressed := false
 var _engine_idle_player: AudioStreamPlayer3D
 var _engine_rev_player: AudioStreamPlayer3D
-var _engine_start_player: AudioStreamPlayer3D
 var _audio_phase := 0.0
 var _audio_ready := false
 var _bike_visual: Node3D
 var _visual_rest_rotation := Vector3.ZERO
-const ENGINE_IDLE_AUDIO := "res://freesound_community-car-engine-71198.mp3"
-const ENGINE_REV_AUDIO := "res://freesound_community-car-engine-revving-94831.mp3"
-const ENGINE_START_AUDIO := "res://freesound_community-car-engine-start-idle-and-revving-33510.mp3"
+const ENGINE_CAR_AUDIO := "res://freesound_community-car-engine-71198.mp3"
+const ENGINE_BIKE_AUDIO := "res://freesound_community-car-engine-revving-94831.mp3"
+const ENGINE_IDLE_AUDIO := "res://freesound_community-car-engine-start-idle-and-revving-33510.mp3"
 var _throttle := 0.0
 var _gear := 1
 var _shift_cooldown := 0.0
@@ -223,15 +222,13 @@ func _make_engine_player(node_name: String, audio_path: String, looping: bool, v
 func _setup_engine_audio() -> void:
 	if not engine_audio_enabled:
 		return
-	_engine_start_player = _make_engine_player("Engine_Start_Sound", ENGINE_START_AUDIO, false, -8.0)
+	var moving_audio_path := ENGINE_BIKE_AUDIO if sport_bike else ENGINE_CAR_AUDIO
 	_engine_idle_player = _make_engine_player("Engine_Idle_Loop", ENGINE_IDLE_AUDIO, true, -12.0)
-	_engine_rev_player = _make_engine_player("Engine_Rev_Loop", ENGINE_REV_AUDIO, true, -18.0)
+	_engine_rev_player = _make_engine_player("Engine_Rev_Loop", moving_audio_path, true, -18.0)
 	if _engine_idle_player.stream != null:
 		_engine_idle_player.play()
 	if _engine_rev_player.stream != null:
 		_engine_rev_player.play()
-	if _engine_start_player.stream != null:
-		_engine_start_player.play()
 	_audio_ready = _engine_idle_player.stream != null or _engine_rev_player.stream != null
 
 func _setup_wheel_dust() -> void:
