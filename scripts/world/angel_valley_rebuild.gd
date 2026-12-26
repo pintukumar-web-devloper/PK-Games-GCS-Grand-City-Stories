@@ -73,6 +73,7 @@ func build_city() -> void:
 	_build_city_utility_and_public_details()
 	_build_citywide_night_accents()
 	_build_outer_village_hamlets()
+	_build_city_update_towers_and_ad_screens()
 	_flush_tree_instances()
 	_batch_static_city_meshes()
 
@@ -2726,3 +2727,121 @@ func _build_citywide_road_connections() -> void:
 		for x in range(-1750,1751,70):
 			_cylinder("Boulevard_Reflective_Road_Stud",0.12,0.08,0.10,Vector3(float(x),0.06,z),lamp_glow,8)
 		_plane("Boulevard_Landscaped_Median",Vector2(3500.0,1.3),Vector3(0.0,0.035,z),foliage[1])
+
+
+func _build_city_update_towers_and_ad_screens() -> void:
+	# Temporary Update 2 vote kiosks: all kiosks share one device-level vote record.
+	var vote_manager := Node.new()
+	vote_manager.name = "GCSUpdateVoteManager"
+	var vote_script := load("res://scripts/world/gcs_update_vote_manager.gd") as Script
+	if vote_script != null:
+		vote_manager.set_script(vote_script)
+		add_child(vote_manager)
+	else:
+		push_warning("GCS update vote manager script is missing; display towers remain visual-only.")
+
+	var tower_sites := [
+		Vector3(-900.0, 0.0, 180.0),
+		Vector3(900.0, 0.0, 180.0),
+		Vector3(-900.0, 0.0, -900.0),
+		Vector3(900.0, 0.0, -900.0)
+	]
+	for i in range(tower_sites.size()):
+		var site: Vector3 = tower_sites[i]
+		var tower := Node3D.new()
+		tower.name = "Temporary_GCS_Update_Vote_Tower_%02d" % (i + 1)
+		tower.position = site
+		add_child(tower)
+		var base_mat := _mat(Color(0.075, 0.095, 0.12), 0.62, 0.34)
+		var frame_mat := _mat(Color(0.28, 0.34, 0.39), 0.78, 0.28)
+		var screen_mat := StandardMaterial3D.new()
+		screen_mat.albedo_color = Color(0.015, 0.035, 0.055)
+		screen_mat.emission_enabled = true
+		screen_mat.emission = Color(0.025, 0.16, 0.24)
+		screen_mat.emission_energy_multiplier = 1.4
+		_add_city_display_box(tower, "Tower_Podium", Vector3(10.0, 1.0, 8.0), Vector3(0.0, 0.5, 0.0), base_mat)
+		_add_city_display_box(tower, "Tower_Mast", Vector3(0.9, 12.0, 0.9), Vector3(0.0, 7.0, 0.0), frame_mat)
+		_add_city_display_box(tower, "Display_Frame", Vector3(13.5, 8.2, 0.85), Vector3(0.0, 13.0, -0.7), frame_mat)
+		_add_city_display_box(tower, "Update_Display", Vector3(12.7, 7.4, 0.18), Vector3(0.0, 13.0, -1.18), screen_mat)
+		var title := Label3D.new()
+		title.name = "Update_Tower_Title"
+		title.text = "GCS UPDATE\nCOMMUNITY VOTE"
+		title.position = Vector3(0.0, 13.2, -1.31)
+		title.font_size = 72
+		title.pixel_size = 0.012
+		title.modulate = Color(0.58, 0.91, 1.0)
+		title.outline_size = 8
+		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		tower.add_child(title)
+		var subtitle := Label3D.new()
+		subtitle.text = "COME CLOSE TO VOTE"
+		subtitle.position = Vector3(0.0, 8.25, -1.28)
+		subtitle.font_size = 34
+		subtitle.pixel_size = 0.012
+		subtitle.modulate = Color(1.0, 0.82, 0.48)
+		tower.add_child(subtitle)
+		var area := Area3D.new()
+		area.name = "Vote_Interaction_Range"
+		area.position = Vector3(0.0, 1.0, 0.0)
+		area.collision_layer = 0
+		area.collision_mask = 1
+		area.monitoring = true
+		area.monitorable = false
+		var proximity := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 5.5
+		proximity.shape = sphere
+		area.add_child(proximity)
+		tower.add_child(area)
+		if vote_manager.has_method("register_terminal"):
+			vote_manager.call("register_terminal", area)
+
+	# Large roadside LED advertising pylons, styled as permanent city media buildings.
+	var ad_sites := [
+		Vector3(-820.0, 0.0, -250.0),
+		Vector3(820.0, 0.0, -250.0),
+		Vector3(-820.0, 0.0, 650.0),
+		Vector3(820.0, 0.0, 650.0)
+	]
+	var ad_lines := [
+		"ANGEL VALLEY\nCITY LIFE",
+		"GCS\nGRAND CITY STORIES",
+		"DISCOVER\nANGEL VALLEY",
+		"PK GAMES\nCITY MEDIA"
+	]
+	for i in range(ad_sites.size()):
+		var site: Vector3 = ad_sites[i]
+		var ad := Node3D.new()
+		ad.name = "Angel_Valley_Advertising_Display_Building_%02d" % (i + 1)
+		ad.position = site
+		add_child(ad)
+		var concrete_mat := _mat(Color(0.24, 0.27, 0.29), 0.28, 0.72)
+		var steel_mat := _mat(Color(0.12, 0.15, 0.18), 0.72, 0.34)
+		var led_mat := StandardMaterial3D.new()
+		led_mat.albedo_color = Color(0.012, 0.025, 0.04)
+		led_mat.emission_enabled = true
+		led_mat.emission = [Color(0.02,0.18,0.27),Color(0.20,0.07,0.025),Color(0.04,0.16,0.09),Color(0.15,0.06,0.19)][i]
+		led_mat.emission_energy_multiplier = 1.6
+		_add_city_display_box(ad, "Media_Building_Base", Vector3(18.0, 5.0, 9.0), Vector3(0.0, 2.5, 0.0), concrete_mat)
+		_add_city_display_box(ad, "Media_Building_Tower", Vector3(13.0, 11.0, 7.0), Vector3(0.0, 10.5, 0.0), steel_mat)
+		_add_city_display_box(ad, "LED_Advertising_Frame", Vector3(18.0, 10.0, 0.8), Vector3(0.0, 13.0, -4.0), steel_mat)
+		_add_city_display_box(ad, "LED_Advertising_Screen", Vector3(17.0, 9.0, 0.16), Vector3(0.0, 13.0, -4.48), led_mat)
+		var ad_label := Label3D.new()
+		ad_label.name = "Advertising_Message"
+		ad_label.text = ad_lines[i]
+		ad_label.position = Vector3(0.0, 13.0, -4.60)
+		ad_label.font_size = 78
+		ad_label.pixel_size = 0.012
+		ad_label.modulate = Color(0.92, 0.96, 1.0)
+		ad_label.outline_size = 10
+		ad.add_child(ad_label)
+
+func _add_city_display_box(parent: Node3D, label: String, dimensions: Vector3, local_position: Vector3, material: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	var visual := MeshInstance3D.new()
+	visual.name = label
+	visual.mesh = mesh
+	visual.material_override = material
+	visual.position = local_position
+	parent.add_child(visual)
