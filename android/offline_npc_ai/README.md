@@ -12,11 +12,11 @@ This is the native Android plugin source scaffold for the Godot 4.3 project.
 
 ## Not implemented yet
 
-The current Kotlin methods intentionally emit an explanatory error. They do not yet capture audio, transcribe Hindi, run a local LLM, or synthesize speech. No model weights or AAR binary are committed.
+The current Kotlin methods intentionally emit an explanatory error. They do not yet capture audio, transcribe Hindi, run a local LLM, or synthesize speech. No model weights or AAR binary are committed. The Godot bridge now also includes bounded per-NPC conversation context (four recent turns, with utterance-length limits) so a future local LLM can receive a compact, character-specific context. This context manager is not an inference engine.
 
 ## Next implementation stages
 
-1. Add runtime microphone permission request and audio capture.
+1. Implement and verify runtime microphone permission request and audio capture.
 2. Integrate a compatible offline Hindi ASR model.
 3. Integrate a small ARM64 local LLM runtime with strict memory limits.
 4. Add offline Hindi TTS and NPC-specific voice profiles.
