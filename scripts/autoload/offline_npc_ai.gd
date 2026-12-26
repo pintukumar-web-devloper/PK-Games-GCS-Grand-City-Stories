@@ -41,6 +41,11 @@ const CHARACTER_PROFILES := {
 		"display_name": "दुकानदार",
 		"personality": "बातूनी, थोड़ा चिड़चिड़ा और मजाकिया।",
 		"voice_id": "hindi_male_casual_01"
+	},
+	"citizen": {
+		"display_name": "नागरिक",
+		"personality": "सामान्य, मददगार और Angel Valley के रोज़मर्रा के जीवन से परिचित नागरिक।",
+		"voice_id": "hindi_male_casual_01"
 	}
 }
 
