@@ -197,8 +197,8 @@ func _build_settings() -> void:
 	_add_background(BG_CITY)
 	_add_shade(0.76)
 	var stack := _center_stack()
-	stack.position = Vector2(-390, -275)
-	stack.size = Vector2(780, 550)
+	stack.position = Vector2(-440, -460)
+	stack.size = Vector2(880, 920)
 	stack.add_child(_label("SETTINGS", 46))
 	stack.add_child(_label("CONTROL LAYOUT", 20))
 	var joystick_label := _label("Movement control", 18, false)
@@ -231,6 +231,20 @@ func _build_settings() -> void:
 	graphics.select(GameState.graphics_preset)
 	graphics.item_selected.connect(func(index: int): GameState.set_graphics_preset(index))
 	stack.add_child(graphics)
+	var proposal := PanelContainer.new()
+	proposal.custom_minimum_size = Vector2(820, 250)
+	proposal.add_theme_stylebox_override("panel", _panel_style())
+	var proposal_text := _label(
+		"UPDATE 2 COMMUNITY PROPOSAL — OFFLINE NPC VOICE\n\n" +
+		"इस फीचर से खिलाड़ी पास के NPC से माइक में हिंदी/Hinglish बोलकर बातचीत कर सकेगा। NPC स्थानीय AI से जवाब बनाएगा और उपलब्ध offline Hindi voice में बोलेगा। पहली बार लगभग 650 MB मॉडल डाउनलोड होंगे; उसके बाद AI जवाब offline बनेंगे।\n\n" +
+		"विकल्प 1: हाँ — इस फीचर को अगले अपडेट में लाएँ।\n" +
+		"विकल्प 2: नहीं — इस फीचर को अगले अपडेट में न लाएँ।\n\n" +
+		"अभी यह केवल प्रस्ताव है। वोटिंग अगले अपडेट में खुलेगी; तभी सभी खिलाड़ियों को कुल वोट और हाँ/नहीं के प्रतिशत दिखेंगे। अभी कोई वोट दर्ज नहीं हो रहा है।",
+		16
+	)
+	proposal_text.custom_minimum_size = Vector2(800, 230)
+	proposal.add_child(proposal_text)
+	stack.add_child(proposal)
 	stack.add_child(_button("BACK TO MENU", func(): SceneFlow.go_to_menu(), 320))
 
 func _build_city_loading() -> void:
