@@ -166,3 +166,26 @@ func _limit_utterance(value: String) -> String:
 	if cleaned.length() > MAX_UTTERANCE_CHARS:
 		cleaned = cleaned.substr(0, MAX_UTTERANCE_CHARS)
 	return cleaned
+
+
+func build_npc_prompt(character_id: String, player_text: String, game_context: Dictionary = {}) -> String:
+	var profile := get_character_profile(character_id)
+	var context := build_character_context(character_id)
+	var safe_player_text := _limit_utterance(player_text)
+	var safe_game_context := {
+		"location": str(game_context.get("location", "Angel Valley"))[:80],
+		"activity": str(game_context.get("activity", "free roam"))[:80]
+	}
+	var prompt_parts: Array[String] = [
+		"You are a fictional NPC in GCS: Grand City Stories.",
+		"Reply only in natural Hindi, in 1-3 short sentences.",
+		"Stay in the assigned fictional personality. Do not claim to be a real person.",
+		"Do not provide real-world instructions for wrongdoing, violence, weapons, or evading law enforcement.",
+		"NPC: " + str(profile.get("display_name", "नागरिक")),
+		"Personality: " + str(profile.get("personality", "सामान्य और विनम्र।")),
+		"Game context: " + JSON.stringify(safe_game_context),
+		"Recent conversation: " + JSON.stringify(context.get("conversation_history", [])),
+		"Player says: " + safe_player_text,
+		"NPC reply:"
+	]
+	return "\\n".join(prompt_parts)
