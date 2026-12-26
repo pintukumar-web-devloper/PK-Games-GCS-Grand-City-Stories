@@ -36,10 +36,13 @@ var _surface_check_elapsed := 0.0
 var _drift_active := false
 var _lateral_speed := 0.0
 var _drift_intensity := 0.0
+var _visual_bounds := AABB(Vector3.ZERO, Vector3.ONE)
+var _has_visual_bounds := false
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
 	_find_driver_doors(self)
+	_cache_visual_bounds(self, Transform3D.IDENTITY)
 	_setup_engine_audio()
 	_setup_wheel_dust()
 
@@ -254,3 +257,33 @@ func _update_engine_audio(delta: float, speed: float, top_speed: float) -> void:
 		var amplitude := 0.12 + absf(_throttle) * 0.12
 		var sample := (fundamental + harmonics + pulse) * amplitude
 		_engine_playback.push_frame(Vector2(sample, sample))
+
+
+func get_side_mirror_camera_position(index: int) -> Vector3:
+	if not _has_visual_bounds:
+		return Vector3((-1.0 if index == 0 else 1.0) * 0.95, 1.55, 0.0)
+	var side := -1.0 if index == 0 else 1.0
+	var edge_x := _visual_bounds.position.x if side < 0.0 else _visual_bounds.end.x
+	var y := _visual_bounds.position.y + _visual_bounds.size.y * 0.72
+	var z := _visual_bounds.position.z + _visual_bounds.size.z * 0.22
+	return Vector3(edge_x + side * 0.18, y, z)
+
+func get_side_mirror_camera_direction(index: int) -> Vector3:
+	var side := -1.0 if index == 0 else 1.0
+	return Vector3(side * 0.55, 0.0, 1.0).normalized()
+
+func _cache_visual_bounds(node: Node, parent_transform: Transform3D) -> void:
+	var accumulated := parent_transform
+	if node is Node3D:
+		accumulated = parent_transform * (node as Node3D).transform
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh != null:
+			var mesh_bounds := mesh_node.get_aabb().transformed(accumulated)
+			if not _has_visual_bounds:
+				_visual_bounds = mesh_bounds
+				_has_visual_bounds = true
+			else:
+				_visual_bounds = _visual_bounds.merge(mesh_bounds)
+	for child in node.get_children():
+		_cache_visual_bounds(child, accumulated)
