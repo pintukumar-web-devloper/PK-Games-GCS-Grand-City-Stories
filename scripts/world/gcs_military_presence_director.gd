@@ -1,6 +1,5 @@
 extends Node3D
 ## Lightweight fictional military presence director for Angel Valley.
-## Soldiers are instantiated only when a compatible character PackedScene is assigned.
 ## Distant squads sleep to protect low-memory Android devices.
 
 enum AlertState { ROUTINE, ALERTED, RETURNING }
@@ -15,23 +14,21 @@ enum AlertState { ROUTINE, ALERTED, RETURNING }
 @export var patrol_marker_paths: Array[NodePath] = []
 
 const RPG_COMMANDO_COUNT := 7
-
 var _player: Node3D
 var _soldiers: Array[Node3D] = []
 var _spawn_points: Array[Node3D] = []
 var _patrol_points: Array[Node3D] = []
 var _alert_state: AlertState = AlertState.ROUTINE
-var _patrol_index: int = 0
-var _active: bool = false
-var _refresh_clock: float = 0.0
+var _patrol_index := 0
+var _active := false
+var _refresh_clock := 0.0
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_collect_markers(spawn_marker_paths, _spawn_points)
 	_collect_markers(patrol_marker_paths, _patrol_points)
-	set_process(true)
 	if soldier_scene == null:
-		push_warning("GCS Military: assign a rigged soldier PackedScene to enable AI squad spawning.")
+		push_warning("GCS Military: assign a rigged soldier PackedScene to enable squad spawning.")
 
 func _collect_markers(paths: Array[NodePath], target: Array[Node3D]) -> void:
 	for marker_path in paths:
@@ -48,8 +45,8 @@ func _process(delta: float) -> void:
 	if _refresh_clock >= 1.0:
 		_refresh_clock = 0.0
 		_update_activation()
-	if not _active:
-		return
+	if _active:
+		_update_squad(delta)
 
 func _update_activation() -> void:
 	var distance := global_position.distance_to(_player.global_position)
@@ -158,7 +155,7 @@ func _update_squad(delta: float) -> void:
 			else:
 				soldier.global_position += direction * patrol_speed * delta
 			soldier.look_at(Vector3(target.global_position.x, soldier.global_position.y, target.global_position.z), Vector3.UP)
-	if _soldiers.size() > 0 and _soldiers[0].global_position.distance_to(target.global_position) < 1.2:
+	if not _soldiers.is_empty() and _soldiers[0].global_position.distance_to(target.global_position) < 1.2:
 		_patrol_index = (_patrol_index + 1) % _patrol_points.size()
 
 func get_active_soldier_count() -> int:
