@@ -14,6 +14,38 @@ var progress_bar: ProgressBar
 
 func _ready() -> void:
 	_build_screen()
+	call_deferred("_animate_screen_reveal")
+
+func _animate_screen_reveal() -> void:
+	var delay := 0.0
+	for child in get_children():
+		if not child is Control or child is TextureRect or child is ColorRect:
+			continue
+		var control := child as Control
+		control.pivot_offset = control.size * 0.5
+		control.modulate.a = 0.0
+		control.scale = Vector2(0.985, 0.985)
+		var tween := create_tween()
+		tween.set_parallel(true)
+		tween.tween_property(control, "modulate:a", 1.0, 0.48).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(control, "scale", Vector2.ONE, 0.58).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		delay += 0.075
+		if control is Container:
+			var child_delay := delay
+			for item in control.get_children():
+				if not item is Control:
+					continue
+				var item_control := item as Control
+				item_control.modulate.a = 0.0
+				var item_tween := create_tween()
+				item_tween.tween_property(item_control, "modulate:a", 1.0, 0.34).set_delay(child_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				child_delay += 0.07
+
+func _animate_button_hover(button: Button, hovered: bool) -> void:
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "scale", Vector2(1.025, 1.025) if hovered else Vector2.ONE, 0.14)
 
 func _add_background(path: String) -> void:
 	var bg := TextureRect.new()
@@ -83,6 +115,11 @@ func _button(text_value: String, callback: Callable, width: float = 360.0) -> Bu
 	button.add_theme_stylebox_override("hover", _button_style(Color(0.12, 0.085, 0.045, 0.94), Color(1.0, 0.76, 0.36, 1.0)))
 	button.add_theme_stylebox_override("pressed", _button_style(Color(0.20, 0.13, 0.06, 0.98), Color(1.0, 0.84, 0.52, 1.0)))
 	button.add_theme_stylebox_override("focus", _button_style(Color(0.025, 0.045, 0.075, 0.82), Color(1.0, 0.82, 0.48, 1.0)))
+	button.pivot_offset = Vector2(width * 0.5, 36.0)
+	button.mouse_entered.connect(func(): _animate_button_hover(button, true))
+	button.mouse_exited.connect(func(): _animate_button_hover(button, false))
+	button.focus_entered.connect(func(): _animate_button_hover(button, true))
+	button.focus_exited.connect(func(): _animate_button_hover(button, false))
 	button.pressed.connect(callback)
 	return button
 
