@@ -123,7 +123,7 @@ func _find_nearest_citizen() -> Node3D:
 	var nearest_distance := 3.5
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
-		if node is Node3D and (node.name.begins_with("City_Citizen_") or node.name.begins_with("Tourist_")):
+		if node is Node3D and (str(node.name).begins_with("City_Citizen_") or str(node.name).begins_with("Tourist_")):
 			var candidate := node as Node3D
 			var distance := player.global_position.distance_to(candidate.global_position)
 			if distance <= nearest_distance:
