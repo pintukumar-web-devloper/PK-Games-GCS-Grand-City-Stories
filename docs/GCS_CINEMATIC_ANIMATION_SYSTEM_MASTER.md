@@ -57,6 +57,9 @@ This batch covers non-weapon, non-fighting character activity, public-service ge
 
 The procedural clips are first-pass skeleton pose animation, not studio motion capture. A rig with different bone names or bone axes may need retarget adjustments. No Godot editor/runtime playback or Android performance test was run during this commit. The 35-file KinemIQ FBX archive is inventoried but not yet fully extracted, retargeted and wired into all character scenes.
 
+The rig mapper now recognizes additional common naming patterns (including Mixamo-style and Bip01-style prefixes) and exposes `get_rig_diagnostics()` on the animator. The hero controller and NPC animation bridge expose `get_cinematic_rig_diagnostics()`, reporting skeleton presence, bone count, mapped role counts and missing roles. This makes incompatible rigs identifiable before the consolidated playback test; it does not automatically correct different bone axes or guarantee a good-looking pose.
+
+
 ## Final acceptance checklist (single consolidated Godot test)
 
 1. Import project in the target Godot 4.x version; resolve parser/import errors.
@@ -76,3 +79,6 @@ The procedural clips are first-pass skeleton pose animation, not studio motion c
 - NPC cinematic activity integration: `8e573c01163874bf84e3f5a7ccf3764eee82025a`
 - Police public-service gesture expansion: `0276378a8aaafd9c143add5f064df97bc8b83b2f`
 - Imported wildlife clip playback: `ba01d579ebae72484f49f01c69fabe3179ddac69`
+- Rig-name compatibility and diagnostics: `784809d2d20cbf2f83dd0e05ed6e3b66c7c8edf6`
+- NPC rig diagnostics API: `a209122647bc7fa3d6f46efcba6d96d7ef3b30e9`
+- Hero rig diagnostics API: `7109744e65c35b21891c5112cfd75a4ea6c93524`
