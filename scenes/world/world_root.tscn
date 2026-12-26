@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -14,9 +14,11 @@
 [ext_resource type="Script" path="res://scripts/animation/gcs_force_weapon_attachment.gd" id="19_force_weapons"]
 [ext_resource type="Script" path="res://scripts/animation/gcs_vehicle_visual_equipment.gd" id="20_vehicle_visuals"]
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_military_base.tscn" id="21_military_base"]
+[ext_resource type="Script" path="res://scripts/animation/gcs_npc_animation_bridge.gd" id="22_npc_bridge"]
 [ext_resource type="Script" path="res://scripts/world/gcs_jungle_wildlife.gd" id="23_wildlife"]
 [ext_resource type="Script" path="res://scripts/world/angel_valley_ocean_defence.gd" id="24_ocean_defence"]
 [ext_resource type="Script" path="res://scripts/world/gcs_department_dispatch.gd" id="25_dispatch"]
+[ext_resource type="Script" path="res://scripts/audio/gcs_dialogue_audio_manager.gd" id="26_dialogue_audio"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -60,7 +62,6 @@ position = Vector3(0, 0, 0)
 [node name="AngelValleyRebuiltCity" parent="." instance=ExtResource("5_city")]
 position = Vector3(0, 0, 0)
 
-
 [node name="CityNPCCrowd" parent="." instance=ExtResource("11_npc_crowd")]
 
 [node name="CityVehicleFleet" parent="." instance=ExtResource("12_vehicle_fleet")]
@@ -76,6 +77,9 @@ position = Vector3(0, 0.15, 5.8)
 
 [node name="GCSNavyInterceptionDirector" type="Node" parent="."]
 script = ExtResource("18_navy_director")
+
+[node name="GCSDialogueAudioManager" type="Node" parent="."]
+script = ExtResource("26_dialogue_audio")
 
 [node name="GCSForceWeaponAttachment" type="Node" parent="."]
 script = ExtResource("19_force_weapons")
