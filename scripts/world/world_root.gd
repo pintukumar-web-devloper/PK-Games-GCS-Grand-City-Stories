@@ -1,6 +1,8 @@
 extends Node3D
 
 @onready var player: CharacterBody3D = $PlayerCharacter
+@onready var dialogue_audio: GCSDialogueAudioManager = $GCSDialogueAudioManager
+@onready var navy_director: GCSNavyInterceptionDirector = $GCSNavyInterceptionDirector
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -12,4 +14,10 @@ func _ready() -> void:
 		print("GCS hero spawn marker: ", home_spawn.name, " at ", player.global_position)
 	else:
 		push_warning("Villa spawn marker missing; using scene default player position.")
+	if is_instance_valid(navy_director) and is_instance_valid(dialogue_audio):
+		navy_director.dialogue_requested.connect(_on_navy_dialogue_requested)
 	print("GCS Angel Valley world loaded. Hero: ", player.name)
+
+func _on_navy_dialogue_requested(line_id: String, fallback_text: String) -> void:
+	if is_instance_valid(dialogue_audio):
+		dialogue_audio.play_dialogue(line_id, fallback_text)
