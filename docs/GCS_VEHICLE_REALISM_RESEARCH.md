@@ -15,7 +15,7 @@ Updated: 2026-12-26
 - Acceleration now tapers as the vehicle approaches its configured top-speed cap. Per-model acceleration and braking estimates can be tuned from the phone vehicle spawner.
 - Braking and coasting values are game-side tuning values, not measured stopping-distance matches.
 - Engine audio is generated procedurally with AudioStreamGenerator; it is not a recorded Range Rover or Mercedes engine recording.
-- The two side mirrors are live HUD camera views. Their current positions are generic offsets, not verified per-model 3D mirror housings or mirror-surface cameras.
+- The two side mirrors are live HUD camera views. Their camera positions are now derived from each imported model's mesh bounds, approximating left/right mirror placement. They are still not verified 3D mirror housings or mirror-surface cameras.
 - The current generic / fictional models (Black Car, Luxury Limousine, GT Race Car, Supercar) do not have verified real-world trims or manufacturer performance data in the repository. Their caps are game balancing values, not real specifications.
 - Ambient traffic includes procedural placeholder vehicles; those are visual traffic, not the player-driven physics model.
 
