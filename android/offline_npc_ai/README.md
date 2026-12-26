@@ -33,3 +33,7 @@ The repository workflow `.github/workflows/build-offline-npc-ai.yml` is configur
 ## On-device ASR model download scaffold
 
 The Godot autoload `OfflineModelManager` is registered in `project.godot` and its source is `scripts/autoload/offline_model_manager.gd`. It downloads the three INT8 Hinglish Swift files sequentially from the model repository into `user://models/gcs_hinglish_swift/`; model weights are not committed to GitHub. This is a download scaffold only: it does not yet run speech recognition. The sherpa-onnx Android runtime, model configuration/metadata verification, and Godot-to-native ASR call still need implementation and testing. The download path and large-file behavior have not yet been tested on the target Android phone.
+
+## Runtime dependency wiring added
+
+The Android plugin Gradle module now declares the official sherpa-onnx Android artifact `com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5` from JitPack, and the plugin manifest declares INTERNET permission for first-run model downloads. This wires the dependency and permission only; no Kotlin recognizer instance has been created yet, and the ASR path is not operational until the downloaded Whisper files are passed to sherpa-onnx and verified on-device.
