@@ -13,18 +13,3 @@ func _ready() -> void:
 	else:
 		push_warning("Villa spawn marker missing; using scene default player position.")
 	print("GCS Angel Valley world loaded. Hero: ", player.name)
-	_setup_offline_npc_voice_hud()
-
-func _setup_offline_npc_voice_hud() -> void:
-	var hud_script := load("res://scripts/ui/offline_voice_hud.gd") as Script
-	if hud_script == null:
-		push_warning("GCS offline NPC voice HUD script could not be loaded.")
-		return
-	var layer := CanvasLayer.new()
-	layer.name = "OfflineNPCVoiceHUDLayer"
-	add_child(layer)
-	var hud := Control.new()
-	hud.name = "OfflineNPCVoiceHUD"
-	hud.set_script(hud_script)
-	hud.set("player", player)
-	layer.add_child(hud)
