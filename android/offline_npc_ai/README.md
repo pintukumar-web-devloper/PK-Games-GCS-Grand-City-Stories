@@ -29,3 +29,7 @@ The project must not claim offline AI is operational until the AAR is built, mod
 ## One-click build
 
 The repository workflow `.github/workflows/build-offline-npc-ai.yml` is configured to build the Android AAR on GitHub Actions when this folder changes, and can also be started manually from the Actions tab. The build artifact is a plugin scaffold only; it is not a complete AI runtime until ASR, LLM and TTS implementations and their compatible model assets are added and tested.
+
+## On-device ASR model download scaffold
+
+The Godot autoload `OfflineModelManager` is registered in `project.godot` and its source is `scripts/autoload/offline_model_manager.gd`. It downloads the three INT8 Hinglish Swift files sequentially from the model repository into `user://models/gcs_hinglish_swift/`; model weights are not committed to GitHub. This is a download scaffold only: it does not yet run speech recognition. The sherpa-onnx Android runtime, model configuration/metadata verification, and Godot-to-native ASR call still need implementation and testing. The download path and large-file behavior have not yet been tested on the target Android phone.
