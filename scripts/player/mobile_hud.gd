@@ -535,9 +535,9 @@ func _call_dial_code() -> void:
 		return
 	match code:
 		"2000":
-			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 8), fleet.call("get_bike_name", 8))
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 8), fleet.call("get_bike_name", 8), true)
 		"2001":
-			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 14), fleet.call("get_bike_name", 14))
+			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_bike", 14), fleet.call("get_bike_name", 14), true)
 		"3000":
 			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_helicopter", 0), "Helicopter")
 		"3001":
@@ -547,7 +547,7 @@ func _call_dial_code() -> void:
 		_:
 			_phone_status.text = "Invalid Number"
 
-func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label: String) -> void:
+func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label: String, is_bike: bool = false) -> void:
 	if label.contains("Helicopter") or label.contains("Jet"):
 		fleet.add_child(vehicle)
 		vehicle.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
@@ -555,7 +555,7 @@ func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label
 		_last_spawned_vehicle = vehicle
 		_phone_status.text = label + " delivered"
 		return
-	var drivable := _make_drivable_vehicle(vehicle, label)
+	var drivable := _make_drivable_vehicle(vehicle, label, is_bike)
 	fleet.add_child(drivable)
 	drivable.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
 	drivable.global_rotation = hero.global_rotation
@@ -615,7 +615,7 @@ func _spawn_imported_car(path: String, label: String) -> void:
 		_last_spawned_vehicle = drivable
 	_phone_status.text = label + " delivered"
 
-func _make_drivable_vehicle(model: Node3D, label: String) -> CharacterBody3D:
+func _make_drivable_vehicle(model: Node3D, label: String, is_bike_override: bool = false) -> CharacterBody3D:
 	var vehicle := CharacterBody3D.new()
 	vehicle.name = "PlayerVehicle_" + label.replace(" ", "_")
 	var controller_script := load("res://scripts/world/gcs_drivable_vehicle.gd") as Script
@@ -625,7 +625,7 @@ func _make_drivable_vehicle(model: Node3D, label: String) -> CharacterBody3D:
 		vehicle.set_script(controller_script)
 	vehicle.set("vehicle_name", label)
 	var normalized := label.to_lower()
-	var is_bike := normalized.contains("bike") or normalized.contains("motorcycle")
+	var is_bike := is_bike_override or normalized.contains("bike") or normalized.contains("motorcycle")
 	vehicle.set("sport_bike", is_bike)
 	if normalized.contains("electric"):
 		vehicle.set("electric_drive", true)
@@ -647,17 +647,21 @@ func _make_drivable_vehicle(model: Node3D, label: String) -> CharacterBody3D:
 		vehicle.set("game_speed_limit_kph", 210.0)
 		vehicle.set("game_acceleration_mps2", 4.0)
 		vehicle.set("game_brake_deceleration_mps2", 8.5)
+	elif is_bike:
+		var bike_cylinders := 4 if normalized.contains("superbike") or normalized.contains("track") else (2 if normalized.contains("650") or normalized.contains("cruiser") or normalized.contains("cafe") or normalized.contains("touring") else 1)
+		var bike_top_speed := 265.0 if bike_cylinders == 4 else (185.0 if normalized.contains("sport") or normalized.contains("naked") else (155.0 if normalized.contains("touring") or normalized.contains("adventure") or normalized.contains("cruiser") else (105.0 if normalized.contains("scooter") or normalized.contains("commuter") or normalized.contains("delivery") else 145.0)))
+		vehicle.set("engine_cylinders", bike_cylinders)
+		vehicle.set("engine_idle_rpm", 1250.0 if bike_cylinders == 4 else 1000.0)
+		vehicle.set("engine_redline_rpm", 12500.0 if bike_cylinders == 4 else 9000.0)
+		vehicle.set("game_speed_limit_kph", bike_top_speed)
+		vehicle.set("game_acceleration_mps2", 5.8 if bike_cylinders == 4 else 3.8)
+		vehicle.set("game_brake_deceleration_mps2", 9.2)
 	elif normalized.contains("race") or normalized.contains("supercar"):
 		vehicle.set("engine_cylinders", 8)
 		vehicle.set("engine_idle_rpm", 950.0)
 		vehicle.set("engine_redline_rpm", 8500.0)
 		vehicle.set("game_speed_limit_kph", 280.0)
 		vehicle.set("game_acceleration_mps2", 7.0)
-	elif is_bike:
-		var bike_cylinders := 4 if normalized.contains("superbike") or normalized.contains("track") else (2 if normalized.contains("650") or normalized.contains("cruiser") or normalized.contains("cafe") else 1)
-		vehicle.set("engine_cylinders", bike_cylinders)
-		vehicle.set("engine_redline_rpm", 11500.0 if bike_cylinders == 4 else 8500.0)
-		vehicle.set("game_speed_limit_kph", 240.0 if bike_cylinders == 4 else 150.0)
 	elif normalized.contains("limousine"):
 		vehicle.set("engine_cylinders", 8)
 		vehicle.set("engine_redline_rpm", 6000.0)
