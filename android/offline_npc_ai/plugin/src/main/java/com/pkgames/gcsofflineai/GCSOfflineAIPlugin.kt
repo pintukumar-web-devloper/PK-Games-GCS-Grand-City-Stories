@@ -7,6 +7,14 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Base64
+import com.k2fsa.sherpa.onnx.FeatureConfig
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
@@ -46,6 +54,10 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
     @Volatile private var pendingCharacterId: String = ""
     @Volatile private var recorder: AudioRecord? = null
     @Volatile private var captureThread: Thread? = null
+    @Volatile private var modelEncoderPath: String = ""
+    @Volatile private var modelDecoderPath: String = ""
+    @Volatile private var modelTokensPath: String = ""
+    @Volatile private var recognizer: OfflineRecognizer? = null
 
     override fun getPluginName(): String = "GCSOfflineAI"
 
@@ -180,6 +192,75 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
         try {
             recorder?.stop()
         } catch (_: Exception) { }
+    }
+
+    /** Set absolute app-writable paths supplied by the Godot model manager. */
+    @UsedByGodot
+    fun setAsrModelPaths(encoderPath: String, decoderPath: String, tokensPath: String) {
+        modelEncoderPath = encoderPath
+        modelDecoderPath = decoderPath
+        modelTokensPath = tokensPath
+        try {
+            recognizer?.release()
+        } catch (_: Exception) { }
+        recognizer = null
+    }
+
+    @UsedByGodot
+    fun recognizeAudioBase64(audioBase64: String, sampleRate: Int) {
+        if (sampleRate != SAMPLE_RATE) {
+            emitError("ASR के लिए ऑडियो 16 kHz होना चाहिए।")
+            return
+        }
+        thread(start = true, name = "GCSOfflineASR") {
+            try {
+                val encoder = File(modelEncoderPath)
+                val decoder = File(modelDecoderPath)
+                val tokens = File(modelTokensPath)
+                if (!encoder.isFile || !decoder.isFile || !tokens.isFile) {
+                    throw IllegalStateException("Hindi/Hinglish मॉडल फाइलें अभी डाउनलोड नहीं हुई हैं।")
+                }
+                val activeRecognizer = recognizer ?: OfflineRecognizer(
+                    config = OfflineRecognizerConfig(
+                        featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
+                        modelConfig = OfflineModelConfig(
+                            whisper = OfflineWhisperModelConfig(
+                                encoder = encoder.absolutePath,
+                                decoder = decoder.absolutePath,
+                                language = "hi",
+                                task = "transcribe"
+                            ),
+                            tokens = tokens.absolutePath,
+                            numThreads = 2,
+                            provider = "cpu"
+                        ),
+                        decodingMethod = "greedy_search"
+                    )
+                ).also { recognizer = it }
+
+                val pcm = Base64.decode(audioBase64, Base64.DEFAULT)
+                if (pcm.size < 2) throw IllegalArgumentException("रिकॉर्डिंग खाली है।")
+                val shorts = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
+                val samples = FloatArray(pcm.size / 2) { shorts.short / 32768.0f }
+                val stream = activeRecognizer.createStream()
+                try {
+                    stream.acceptWaveform(samples, sampleRate = SAMPLE_RATE)
+                    activeRecognizer.decode(stream)
+                    val transcript = activeRecognizer.getResult(stream).text.trim()
+                    if (transcript.isEmpty()) {
+                        emitError("आवाज़ से शब्द पहचान नहीं पाए। फिर से बोलें।")
+                    } else {
+                        getActivity()?.runOnUiThread {
+                            emitSignal(TRANSCRIPT_READY.name, transcript)
+                        }
+                    }
+                } finally {
+                    stream.release()
+                }
+            } catch (error: Exception) {
+                emitError(error.message ?: "ऑफलाइन आवाज़ पहचानने में त्रुटि हुई।")
+            }
+        }
     }
 
     @UsedByGodot
