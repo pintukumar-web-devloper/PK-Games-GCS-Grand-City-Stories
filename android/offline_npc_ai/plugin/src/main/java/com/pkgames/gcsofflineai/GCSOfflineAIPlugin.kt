@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.os.Build
 import android.util.Base64
 import com.k2fsa.sherpa.onnx.FeatureConfig
@@ -20,6 +23,7 @@ import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 import java.io.ByteArrayOutputStream
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -49,6 +53,8 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             "audioCaptured", String::class.java, String::class.java, String::class.java
         )
         private val AI_ERROR = SignalInfo("aiError", String::class.java)
+        private val SPEECH_STARTED = SignalInfo("speechStarted", String::class.java)
+        private val SPEECH_FINISHED = SignalInfo("speechFinished", String::class.java)
     }
 
     private val captureActive = AtomicBoolean(false)
@@ -59,6 +65,10 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
     @Volatile private var modelDecoderPath: String = ""
     @Volatile private var modelTokensPath: String = ""
     @Volatile private var recognizer: OfflineRecognizer? = null
+    private var textToSpeech: TextToSpeech? = null
+    private var ttsInitialized = false
+    private var pendingSpeech: Pair<String, String>? = null
+    private var utteranceCounter = 0
 
     override fun getPluginName(): String = "GCSOfflineAI"
 
@@ -68,7 +78,9 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
         TRANSCRIPT_READY,
         NPC_REPLY_READY,
         AUDIO_CAPTURED,
-        AI_ERROR
+        AI_ERROR,
+        SPEECH_STARTED,
+        SPEECH_FINISHED
     )
 
     @UsedByGodot
@@ -268,9 +280,94 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
+    /**
+     * Uses an Android-installed Hindi voice without sending text to a server.
+     * Only voices explicitly marked as not requiring a network connection are accepted.
+     */
     @UsedByGodot
     fun speakText(characterId: String, text: String) {
-        emitError("Hindi TTS engine अभी जोड़ा नहीं गया है।")
+        val cleanText = text.trim().take(320)
+        if (cleanText.isEmpty()) {
+            emitError("NPC के बोलने के लिए टेक्स्ट खाली है।")
+            return
+        }
+        val activity = getActivity()
+        if (activity == null) {
+            emitError("Android Activity उपलब्ध नहीं है।")
+            return
+        }
+        activity.runOnUiThread {
+            if (textToSpeech == null) {
+                pendingSpeech = Pair(characterId, cleanText)
+                textToSpeech = TextToSpeech(activity) { status -> onTtsInitialized(status) }
+            } else if (!ttsInitialized) {
+                pendingSpeech = Pair(characterId, cleanText)
+            } else {
+                speakNow(characterId, cleanText)
+            }
+        }
+    }
+
+    private fun onTtsInitialized(status: Int) {
+        if (status != TextToSpeech.SUCCESS) {
+            emitError("Android का Text-to-Speech इंजन शुरू नहीं हो सका।")
+            pendingSpeech = null
+            return
+        }
+        val engine = textToSpeech ?: return
+        val offlineHindiVoice: Voice? = engine.voices
+            ?.filter { it.locale.language == "hi" && !it.isNetworkConnectionRequired }
+            ?.sortedByDescending { it.locale.country == "IN" }
+            ?.firstOrNull()
+        if (offlineHindiVoice == null) {
+            emitError("इस फोन में ऑफलाइन हिंदी आवाज़ उपलब्ध नहीं है। Android Text-to-Speech में Hindi voice डाउनलोड करें।")
+            pendingSpeech = null
+            return
+        }
+        engine.voice = offlineHindiVoice
+        ttsInitialized = true
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                val characterId = utteranceId?.substringBefore(':') ?: ""
+                getActivity()?.runOnUiThread {
+                    emitSignal(SPEECH_STARTED.name, characterId)
+                }
+            }
+
+            override fun onDone(utteranceId: String?) {
+                val characterId = utteranceId?.substringBefore(':') ?: ""
+                getActivity()?.runOnUiThread {
+                    emitSignal(SPEECH_FINISHED.name, characterId)
+                }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                emitError("NPC की आवाज़ चलाने में त्रुटि हुई।")
+            }
+        })
+        val queued = pendingSpeech
+        pendingSpeech = null
+        if (queued != null) speakNow(queued.first, queued.second)
+    }
+
+    private fun speakNow(characterId: String, text: String) {
+        val engine = textToSpeech ?: return
+        utteranceCounter += 1
+        val utteranceId = "$characterId:$utteranceCounter"
+        engine.setSpeechRate(0.96f)
+        engine.setPitch(
+            when (characterId) {
+                "vikram" -> 0.88f
+                "inspector" -> 0.94f
+                "raju" -> 1.04f
+                else -> 1.0f
+            }
+        )
+        val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+        if (result == TextToSpeech.ERROR) {
+            emitError("ऑफलाइन हिंदी आवाज़ टेक्स्ट नहीं पढ़ सकी।")
+        }
     }
 
     private fun emitError(message: String) {
