@@ -11,6 +11,11 @@ signal npc_prompt_ready(character_id: String, prompt: String)
 signal npc_reply_ready(character_id: String, text: String)
 signal npc_audio_ready(character_id: String, audio_data: PackedByteArray)
 signal ai_error(message: String)
+signal model_download_started(file_name: String)
+signal model_download_progress(file_name: String, downloaded_bytes: int, total_bytes: int)
+signal model_download_finished(file_name: String, local_path: String)
+signal models_ready(model_directory: String)
+signal model_download_failed(file_name: String, reason: String)
 
 const NATIVE_SINGLETON := "GCSOfflineAI"
 
@@ -45,6 +50,44 @@ func _ready() -> void:
 		_connect_native_signals()
 	else:
 		push_warning("GCS Offline NPC AI native Android plugin is not installed yet.")
+	if has_node("/root/OfflineModelManager"):
+		var manager := get_node("/root/OfflineModelManager")
+		_connect_model_signal(manager, "download_started", _on_model_download_started)
+		_connect_model_signal(manager, "download_progress", _on_model_download_progress)
+		_connect_model_signal(manager, "download_finished", _on_model_download_finished)
+		_connect_model_signal(manager, "all_downloads_finished", _on_models_ready)
+		_connect_model_signal(manager, "download_failed", _on_model_download_failed)
+
+func _connect_model_signal(manager: Node, signal_name: String, callback: Callable) -> void:
+	if manager.has_signal(signal_name) and not manager.is_connected(signal_name, callback):
+		manager.connect(signal_name, callback)
+
+## Call this from the game's voice setup/download button. No model is downloaded silently.
+func prepare_offline_voice() -> bool:
+	if not has_node("/root/OfflineModelManager"):
+		ai_error.emit("Offline model manager उपलब्ध नहीं है।")
+		return false
+	var manager := get_node("/root/OfflineModelManager")
+	if manager.is_model_downloaded():
+		models_ready.emit("user://models/gcs_hinglish_swift/")
+		return true
+	return manager.start_model_download()
+
+func _on_model_download_started(file_name: String) -> void:
+	model_download_started.emit(file_name)
+
+func _on_model_download_progress(file_name: String, downloaded_bytes: int, total_bytes: int) -> void:
+	model_download_progress.emit(file_name, downloaded_bytes, total_bytes)
+
+func _on_model_download_finished(file_name: String, local_path: String) -> void:
+	model_download_finished.emit(file_name, local_path)
+
+func _on_models_ready(model_directory: String) -> void:
+	models_ready.emit(model_directory)
+
+func _on_model_download_failed(file_name: String, reason: String) -> void:
+	model_download_failed.emit(file_name, reason)
+	ai_error.emit(reason)
 
 func is_ready() -> bool:
 	return _native != null
