@@ -39,6 +39,16 @@ Signals exposed to GDScript:
 5. sherpa-onnx TTS synthesizes the reply using that NPC's selected speaker/model voice.
 6. Godot plays the generated PCM audio and updates the dialogue UI.
 
+## Godot-side conversation context (implemented in source)
+
+`scripts/autoload/offline_npc_ai.gd` now includes:
+- NPC conversation start/end tracking.
+- Character-specific context packaging (Hindi locale, display name, personality and voice ID).
+- A rolling history capped at four player/NPC turn pairs.
+- Per-utterance length limiting to keep future model prompts bounded.
+
+This is preparation code only. It does not record microphone audio, transcribe speech, generate an LLM response, or synthesize voice. The Android native methods remain explicit placeholders until their runtime dependencies are integrated.
+
 ## Performance safeguards
 - Start with one nearby conversational NPC; do not run a separate model per NPC.
 - Keep one LLM instance and switch character profiles/voice IDs.
