@@ -132,6 +132,11 @@ func stop_cinematic_activity() -> void:
 		_cinematic_activity_animator.call("stop_activity")
 	current_animation = ""
 
+func get_cinematic_rig_diagnostics() -> Dictionary:
+	if _cinematic_activity_animator == null:
+		return {"animator_found": false}
+	return _cinematic_activity_animator.call("get_rig_diagnostics")
+
 func set_swimming(active: bool) -> void:
 	_swimming = active
 	if _swimming:
