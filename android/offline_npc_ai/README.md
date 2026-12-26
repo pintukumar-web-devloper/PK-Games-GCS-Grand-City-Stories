@@ -1,34 +1,41 @@
 # GCS Offline NPC Voice System
 
-Godot 4.3 Android plugin source for the GCS NPC voice pipeline.
+Godot 4.3 Android plugin source for the Angel Valley civilian NPC voice feature.
 
-## Implemented in source
+## Source implementation
 
-- Android microphone permission request and user-started mono PCM16 capture at 16 kHz (maximum 8 seconds).
-- sherpa-onnx Whisper ASR integration using local encoder, decoder and tokens files.
-- Sequential first-run download of the INT8 Hinglish ASR files into Godot's app-private `user://models/gcs_hinglish_swift/` directory.
-- Download-size sanity checks and progress signals.
-- Godot NPC profiles, bounded four-turn conversation history, prompt construction and transcript hand-off.
-- Android TextToSpeech integration that selects only an installed Hindi voice marked as not requiring a network connection. NPC reply delivery requests speech playback; pitch is varied slightly by NPC profile.
+- User-started Android microphone capture: mono PCM16 at 16 kHz, capped at 8 seconds per turn.
+- Local sherpa-onnx Whisper ASR using the INT8 Hinglish Swift encoder, decoder and tokens files.
+- Local NPC response generation using llama.cpp on ARM64 and the Qwen2.5-0.5B-Instruct Q4_K_M GGUF model.
+- ASR and LLM are loaded sequentially: the ASR recognizer is released before local LLM inference to reduce peak memory on 4 GB phones.
+- Hindi response playback through Android TextToSpeech, selecting only an installed Hindi voice marked as offline.
+- Godot conversation profiles and four-turn context history.
+- World HUD voice panel: first-run model setup, download progress, talk button for a nearby civilian, recognized-text/reply status, stop button, and automatic listening for the next turn after the NPC finishes speaking.
+- Godot Android Plugin v2 export packaging files under `addons/GCSOfflineAI/`.
 
-## Important limitations
+## First-run model downloads
 
-- The local language-model inference engine is **not integrated yet**. `npc_prompt_ready` is the hand-off point; it currently does not generate a reply by itself.
-- Offline Hindi speech depends on the device having an offline Hindi voice installed in Android's Text-to-Speech engine. The plugin reports an error if none is available.
-- The Android plugin AAR has passed a GitHub Actions build for the sherpa-onnx ASR implementation. The newer TTS change is awaiting its own build verification.
-- Microphone, ASR, offline voice availability, memory use and latency have not yet been tested on the target 4 GB Android phone. Do not describe the in-game voice system as fully operational until that final device test passes.
+The first setup downloads the ASR model files (about 161 MB total) and the Qwen GGUF model (about 491 MB). The total is approximately 650 MB. A connection is required for this first download; model inference is local afterward. Files are stored in app-private `user://models/gcs_hinglish_swift/` storage and are not committed to GitHub.
 
-## Model files
+The downloader checks minimum file sizes and retries incomplete files. It downloads files one at a time.
 
-The ASR model weights are downloaded at first setup and are not stored in GitHub. The current model set is the INT8 Hinglish Swift encoder, decoder and tokens file. A network connection is needed only for this initial download; ASR inference itself is local.
+## Hindi voice requirement
 
-## Build
+NPC speech uses Android's installed Text-to-Speech engine. The plugin selects a Hindi voice only when Android marks it as not requiring a network connection. If the phone has no offline Hindi voice installed, Android Settings must be used to install one; the game reports a clear error rather than silently using a cloud voice.
 
-The workflow `.github/workflows/build-offline-npc-ai.yml` builds the Android AAR when files under `android/offline_npc_ai/` change. The resulting AAR is a native plugin build artifact, not a complete game APK.
+## Build and package
 
-## Remaining work
+The workflow `.github/workflows/build-offline-npc-ai.yml`:
+1. Builds the ARM64 Android AAR with the llama.cpp native runtime and sherpa-onnx.
+2. Copies the AAR into the Godot v2 plugin package.
+3. Uploads the `GCSOfflineAI-GodotAddon` artifact.
 
-1. Integrate a compact ARM64 local LLM and a suitable quantized Hindi-capable GGUF model.
-2. Connect transcript -> local LLM -> NPC reply -> TTS as one asynchronous conversation path.
-3. Package the Godot Android plugin artifacts and verify the export integration.
-4. Perform one consolidated test on the target Android device, including offline mode, memory, heat, battery and latency.
+The artifact is the Android plugin package, not a complete game APK.
+
+## Verification status and limits
+
+- Earlier ASR-only and Android TTS plugin revisions passed the Android AAR build.
+- The current llama.cpp-integrated AAR and Godot addon package must pass the latest GitHub Actions build before they are considered build-verified.
+- No Android device test has been completed yet. Microphone permission, Hindi ASR quality, model load time, memory pressure, thermal behavior, battery use, offline Hindi voice availability and repeated conversation turns still require one consolidated test on the target phone.
+- The 0.5B model is intentionally small for a 4 GB device; response quality and speed will be limited compared with larger models.
+- Do not describe the feature as fully operational until the native build succeeds and the target Android device test passes.
