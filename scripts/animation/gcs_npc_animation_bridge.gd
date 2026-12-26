@@ -57,6 +57,11 @@ func stop_cinematic_activity() -> void:
 		_activity_animator.call("stop_activity")
 	_play_locomotion()
 
+func get_cinematic_rig_diagnostics() -> Dictionary:
+	if _activity_animator == null:
+		return {"animator_found": false, "skeleton_found": _skeleton != null}
+	return _activity_animator.call("get_rig_diagnostics")
+
 func set_locomotion(speed: float) -> void:
 	if speed > 4.0:
 		_locomotion = "run"
