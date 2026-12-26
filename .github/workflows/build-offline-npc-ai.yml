@@ -13,6 +13,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            android/offline_npc_ai
+            .github/workflows/build-offline-npc-ai.yml
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
