@@ -37,6 +37,9 @@ import kotlin.concurrent.thread
 class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
 
     companion object {
+        init {
+            System.loadLibrary("gcsllm")
+        }
         private const val AUDIO_PERMISSION_REQUEST = 7314
         private const val SAMPLE_RATE = 16000
         private const val MAX_CAPTURE_SECONDS = 8
@@ -279,6 +282,52 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             }
         }
     }
+
+    @Volatile private var llmBusy = false
+
+    @UsedByGodot
+    fun generateNpcReply(characterId: String, prompt: String, modelPath: String) {
+        if (llmBusy) {
+            emitError("NPC अभी पिछले जवाब की गणना कर रहा है।")
+            return
+        }
+        if (prompt.isBlank() || modelPath.isBlank()) {
+            emitError("NPC के जवाब के लिए prompt या local model path खाली है।")
+            return
+        }
+        llmBusy = true
+        thread(start = true, name = "GCSOfflineLLM") {
+            var loaded = false
+            try {
+                // Release ASR weights before loading the language model on memory-limited phones.
+                try { recognizer?.release() } catch (_: Exception) { }
+                recognizer = null
+                val result = nativeLoadLlm(modelPath)
+                if (result != 0) {
+                    throw IllegalStateException("Local NPC model लोड नहीं हुआ (code $result)।")
+                }
+                loaded = true
+                val reply = nativeGenerateLlm(prompt.take(5000), 64).trim()
+                if (reply.isEmpty()) {
+                    throw IllegalStateException("Local NPC model कोई जवाब नहीं बना पाया।")
+                }
+                getActivity()?.runOnUiThread {
+                    emitSignal(NPC_REPLY_READY.name, characterId, reply)
+                }
+            } catch (error: Exception) {
+                emitError(error.message ?: "Offline NPC जवाब बनाने में त्रुटि हुई।")
+            } finally {
+                if (loaded) {
+                    try { nativeFreeLlm() } catch (_: Exception) { }
+                }
+                llmBusy = false
+            }
+        }
+    }
+
+    private external fun nativeLoadLlm(modelPath: String): Int
+    private external fun nativeGenerateLlm(prompt: String, maxTokens: Int): String
+    private external fun nativeFreeLlm()
 
     /**
      * Uses an Android-installed Hindi voice without sending text to a server.
