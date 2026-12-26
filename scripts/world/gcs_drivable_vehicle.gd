@@ -16,16 +16,20 @@ signal gear_changed(gear: int)
 @export_range(1.0, 10.0, 0.1) var game_acceleration_mps2 := 4.0
 @export_range(4.0, 12.0, 0.1) var game_brake_deceleration_mps2 := 8.5
 @export_range(0.1, 1.5, 0.05) var game_rolling_drag_mps2 := 0.4
-const STEERING_RATE := 1.05
-const REVERSE_SPEED_KPH := 24.0
-const AUDIO_SAMPLE_RATE := 22050.0
+@export_range(0.2, 2.0, 0.05) var game_grip := 1.0
+@export_range(0.5, 1.8, 0.05) var game_steering_response := 1.0
+@export_range(0.2, 1.0, 0.05) var handbrake_grip := 0.42
+const STEERING_RATE := 0.92
+const REVERSE_SPEED_KPH := 28.0
 
 var _driver: Node3D
 var _brake_pressed := false
 var _engine_idle_player: AudioStreamPlayer3D
 var _engine_rev_player: AudioStreamPlayer3D
-var _audio_phase := 0.0
 var _audio_ready := false
+var _engine_rpm := 850.0
+var _shift_from_gear := 1
+var _shift_blend := 0.0
 var _bike_visual: Node3D
 var _visual_rest_rotation := Vector3.ZERO
 const ENGINE_CAR_AUDIO := "res://assets/audio/vehicles/freesound_community-car-engine-71198.mp3"
@@ -134,22 +138,28 @@ func _physics_process(delta: float) -> void:
 
 	forward_speed = clampf(forward_speed, -REVERSE_SPEED_KPH / 3.6, top_speed)
 	var speed_kph := absf(forward_speed) * 3.6
-	var steer_factor := clampf(absf(forward_speed) / 2.8, 0.0, 1.0)
-	var high_speed_damping := lerpf(1.0, 0.48, clampf(speed_kph / maxf(game_speed_limit_kph, 1.0), 0.0, 1.0))
-	var bike_factor := 1.12 if sport_bike else 1.0
-	var drift_yaw_boost := 1.22 if _drift_active else 1.0
+	var steer_factor := clampf(absf(forward_speed) / 2.4, 0.0, 1.0)
+	var speed_ratio_for_steer := clampf(speed_kph / maxf(game_speed_limit_kph, 1.0), 0.0, 1.0)
+	var high_speed_damping := lerpf(1.0, 0.34, speed_ratio_for_steer)
+	var bike_factor := 1.08 if sport_bike else 1.0
+	var drift_yaw_boost := 1.16 if _drift_active else 1.0
 	if absf(forward_speed) > 0.12:
-		rotation.y += steering_input * STEERING_RATE * steer_factor * high_speed_damping * bike_factor * drift_yaw_boost * signf(forward_speed) * delta
+		rotation.y += steering_input * STEERING_RATE * game_steering_response * steer_factor * high_speed_damping * bike_factor * drift_yaw_boost * signf(forward_speed) * delta
 	if _bike_visual != null:
 		var target_lean := -steering_input * clampf(speed_kph / 85.0, 0.0, 1.0) * 0.28
 		_bike_visual.rotation.z = lerpf(_bike_visual.rotation.z, _visual_rest_rotation.z + target_lean, minf(delta * 5.5, 1.0))
 	forward = -global_transform.basis.z
 	right = global_transform.basis.x
+	var lateral_grip := game_grip * (handbrake_grip if handbrake_requested else 1.0)
+	if sport_bike:
+		lateral_grip *= 1.22
 	if _drift_active:
-		var drift_target := steering_input * minf(absf(forward_speed) * 0.34, 10.0)
-		_lateral_speed = move_toward(_lateral_speed, drift_target, 13.0 * delta)
+		var drift_target := steering_input * minf(absf(forward_speed) * 0.30, 8.0)
+		_lateral_speed = move_toward(_lateral_speed, drift_target, 8.0 * lateral_grip * delta)
 	else:
-		_lateral_speed = move_toward(_lateral_speed, 0.0, (5.0 if absf(forward_speed) > 2.0 else 12.0) * delta)
+		var grip_rate := (7.0 if sport_bike else 5.2) * lateral_grip
+		_lateral_speed = move_toward(_lateral_speed, 0.0, grip_rate * maxf(absf(forward_speed), 1.0) * 0.12 * delta)
+	_lateral_speed = clampf(_lateral_speed, -absf(forward_speed) * 0.42 - 1.0, absf(forward_speed) * 0.42 + 1.0)
 	velocity.x = forward.x * forward_speed + right.x * _lateral_speed
 	velocity.z = forward.z * forward_speed + right.z * _lateral_speed
 	if is_on_floor():
@@ -164,13 +174,28 @@ func _physics_process(delta: float) -> void:
 
 func _update_gear(speed: float, top_speed: float, delta: float) -> void:
 	if electric_drive:
+		_engine_rpm = lerpf(engine_idle_rpm, engine_redline_rpm, clampf(speed / maxf(top_speed, 0.01), 0.0, 1.0))
 		return
 	_shift_cooldown = maxf(0.0, _shift_cooldown - delta)
-	var target_gear := clampi(int(speed / maxf(top_speed, 0.01) * 6.0) + 1, 1, 6)
+	var speed_ratio := clampf(speed / maxf(top_speed, 0.01), 0.0, 1.0)
+	var target_gear := clampi(int(speed_ratio * 6.0) + 1, 1, 6)
+	if target_gear > _gear and _engine_rpm > engine_redline_rpm * 0.88:
+		target_gear = mini(_gear + 1, 6)
+	elif target_gear < _gear and _engine_rpm < engine_idle_rpm * 1.7:
+		target_gear = maxi(_gear - 1, 1)
 	if target_gear != _gear and _shift_cooldown <= 0.0:
 		_gear = target_gear
-		_shift_cooldown = 0.55
+		_shift_cooldown = 0.42
+		_shift_blend = 0.0
 		gear_changed.emit(_gear)
+	var gear_span := maxf(top_speed / 6.0, 1.0)
+	var within_gear := clampf((speed - float(_gear - 1) * gear_span) / gear_span, 0.0, 1.0)
+	var load_factor := clampf(absf(_throttle), 0.0, 1.0)
+	var target_rpm := lerpf(engine_idle_rpm, engine_redline_rpm, 0.18 + within_gear * 0.72 + load_factor * 0.10)
+	if speed < 1.0:
+		target_rpm = lerpf(engine_idle_rpm, engine_redline_rpm * 0.42, load_factor)
+	_engine_rpm = move_toward(_engine_rpm, target_rpm, (engine_redline_rpm - engine_idle_rpm) * delta * 2.8)
+	_shift_blend = minf(1.0, _shift_blend + delta * 3.0)
 
 func _find_driver_doors(node: Node) -> void:
 	if node is Node3D:
@@ -269,15 +294,18 @@ func _update_engine_audio(delta: float, speed: float, top_speed: float) -> void:
 	if not _audio_ready:
 		return
 	var speed_ratio := clampf(speed / maxf(top_speed, 0.01), 0.0, 1.0)
-	var throttle_mix := clampf(absf(_throttle) * 0.85 + speed_ratio * 0.35, 0.0, 1.0)
-	var idle_target_db := lerpf(-9.0, -20.0, throttle_mix)
-	var rev_target_db := lerpf(-25.0, -7.0, throttle_mix)
+	var throttle_mix := clampf(absf(_throttle) * 0.72 + speed_ratio * 0.42, 0.0, 1.0)
+	var idle_target_db := lerpf(-8.0, -23.0, throttle_mix)
+	var rev_target_db := lerpf(-27.0, -6.0, throttle_mix)
 	if _brake_pressed and speed < 0.5:
-		rev_target_db = -28.0
+		rev_target_db = -30.0
+	var rpm_ratio := clampf((_engine_rpm - engine_idle_rpm) / maxf(engine_redline_rpm - engine_idle_rpm, 1.0), 0.0, 1.0)
 	if is_instance_valid(_engine_idle_player):
-		_engine_idle_player.volume_db = lerpf(_engine_idle_player.volume_db, idle_target_db, minf(delta * 4.0, 1.0))
+		_engine_idle_player.volume_db = lerpf(_engine_idle_player.volume_db, idle_target_db, minf(delta * 4.5, 1.0))
+		_engine_idle_player.pitch_scale = lerpf(0.92, 1.12, rpm_ratio)
 	if is_instance_valid(_engine_rev_player):
 		_engine_rev_player.volume_db = lerpf(_engine_rev_player.volume_db, rev_target_db, minf(delta * 5.0, 1.0))
+		_engine_rev_player.pitch_scale = lerpf(0.82, 1.42, rpm_ratio)
 
 
 func get_side_mirror_camera_position(index: int) -> Vector3:
