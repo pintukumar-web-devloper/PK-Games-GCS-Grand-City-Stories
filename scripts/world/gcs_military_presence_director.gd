@@ -14,6 +14,8 @@ enum AlertState { ROUTINE, ALERTED, RETURNING }
 @export var spawn_marker_paths: Array[NodePath] = []
 @export var patrol_marker_paths: Array[NodePath] = []
 
+const RPG_COMMANDO_COUNT := 7
+
 var _player: Node3D
 var _soldiers: Array[Node3D] = []
 var _spawn_points: Array[Node3D] = []
@@ -79,8 +81,10 @@ func _activate_squad() -> void:
 		_soldiers.append(soldier)
 
 func _get_unit_role(index: int) -> String:
-	var roles := ["BASE GUARD", "PATROL", "RADIO OPERATOR", "GATE SECURITY", "SPECIAL COMMANDO"]
-	return roles[index % roles.size()]
+	if index < RPG_COMMANDO_COUNT:
+		return "SPECIAL COMMANDO"
+	var roles := ["BASE GUARD", "PATROL", "RADIO OPERATOR", "GATE SECURITY"]
+	return roles[(index - RPG_COMMANDO_COUNT) % roles.size()]
 
 func _get_weapon_type(index: int, unit_role: String) -> String:
 	var marker := _spawn_points[index % _spawn_points.size()]
@@ -88,7 +92,7 @@ func _get_weapon_type(index: int, unit_role: String) -> String:
 	if marker_name.contains("watchtower") or marker_name.contains("tower"):
 		return "rpg7"
 	if marker_name.contains("commando") or marker_name.contains("special") or unit_role.contains("COMMANDO"):
-		return "m4"
+		return "rpg7"
 	return "ak47"
 
 func _add_animation_bridge(soldier: Node3D) -> void:

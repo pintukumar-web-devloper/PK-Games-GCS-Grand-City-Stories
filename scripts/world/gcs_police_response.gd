@@ -80,6 +80,7 @@ func _spawn_vehicle_team(position: Vector3, car_index: int, officer_count: int, 
 		if officer == null:
 			continue
 		officer.name = "Inspector" if lead_car and i == 0 else "Constable_%02d" % (i + 1)
+		officer.set_meta("gcs_weapon_type", "glock17")
 		car.add_child(officer)
 		officer.scale = Vector3.ONE * 0.82
 		var seat_positions := [

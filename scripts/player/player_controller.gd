@@ -21,6 +21,7 @@ const WEAPON_MODEL_PATHS := {
 const WEAPON_TYPES := ["", "glock17", "ak47", "m4", "rpg7", "grenade"]
 
 @onready var camera_pivot: Node3D = $CameraPivot
+@onready var camera_arm: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var visual: Node3D = $HeroVisual
 
 var camera_yaw: float = 0.0
@@ -40,12 +41,18 @@ var _was_airborne := false
 var _landing_animation_lock := 0.0
 var _swimming := false
 var _jump_requested := false
+var _mobile_hud: Control
+var _driving_vehicle: CharacterBody3D
+var _nearby_vehicle: CharacterBody3D
+var _vehicle_action_animator: Node
+var _vehicle_transitioning := false
 
 func _ready() -> void:
 	camera_yaw = rotation.y
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_setup_hero_animations()
 	_setup_extra_animations()
+	_setup_vehicle_action_animator()
 	_setup_action_animation_rig()
 	_setup_weapon_animation_bridge()
 	_setup_mobile_hud()
@@ -62,6 +69,17 @@ func _setup_extra_animations() -> void:
 	director.set("target_visual_path", NodePath("../HeroVisual"))
 	add_child(director)
 	extra_animation_director = director
+
+func _setup_vehicle_action_animator() -> void:
+	var animator_script := load("res://scripts/animation/gcs_vehicle_character_animator.gd") as Script
+	if animator_script == null:
+		push_warning("GCS vehicle character animator could not be loaded.")
+		return
+	_vehicle_action_animator = Node.new()
+	_vehicle_action_animator.name = "GCSVehicleCharacterAnimator"
+	_vehicle_action_animator.set_script(animator_script)
+	_vehicle_action_animator.set("visual_path", NodePath("../HeroVisual"))
+	add_child(_vehicle_action_animator)
 
 func _setup_action_animation_rig() -> void:
 	var rig_script := load("res://scripts/animation/gcs_police_animation_rig.gd") as Script
@@ -131,12 +149,150 @@ func _setup_mobile_hud() -> void:
 	hud.name = "MobileHUD"
 	hud.set_script(hud_script)
 	layer.add_child(hud)
+	_mobile_hud = hud
 	hud.move_changed.connect(func(value: Vector2): mobile_input = value)
 	hud.run_changed.connect(func(value: bool): mobile_run = value)
 	hud.jump_pressed.connect(func(): _jump_requested = true)
 	hud.camera_dragged.connect(_on_mobile_camera_drag)
+	hud.vehicle_interact_pressed.connect(_toggle_vehicle_interaction)
+	hud.vehicle_brake_changed.connect(_set_vehicle_brake)
 	hud.weapon_selected.connect(_equip_weapon)
 	hud.weapon_fire_pressed.connect(_play_visual_recoil)
+
+func _process(_delta: float) -> void:
+	if _vehicle_transitioning:
+		_mobile_hud.call("set_vehicle_context", false, false)
+		return
+	if _driving_vehicle != null and not is_instance_valid(_driving_vehicle):
+		_driving_vehicle = null
+		visual.visible = true
+		$CollisionShape3D.set_deferred("disabled", false)
+	if _driving_vehicle != null:
+		_mobile_hud.call("set_vehicle_context", false, true, _driving_vehicle.call("get_speed_kph"), _driving_vehicle.call("get_gear"))
+		_mobile_hud.call("set_mirror_vehicle", _driving_vehicle)
+		return
+	_mobile_hud.call("set_mirror_vehicle", null)
+	_nearby_vehicle = null
+	var nearest_distance := 3.5
+	for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
+		if not candidate is CharacterBody3D:
+			continue
+		var vehicle := candidate as CharacterBody3D
+		if vehicle.call("get_driver") != null and vehicle.call("get_driver") != self:
+			continue
+		var distance := global_position.distance_to(vehicle.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			_nearby_vehicle = vehicle
+	_mobile_hud.call("set_vehicle_context", _nearby_vehicle != null, false)
+
+func _toggle_vehicle_interaction() -> void:
+	if _vehicle_transitioning:
+		return
+	if _driving_vehicle != null:
+		_exit_vehicle()
+	elif is_instance_valid(_nearby_vehicle):
+		_enter_vehicle(_nearby_vehicle)
+
+func _enter_vehicle(vehicle: CharacterBody3D) -> void:
+	if _vehicle_transitioning or vehicle == null or not is_instance_valid(vehicle) or not vehicle.has_method("set_driver"):
+		return
+	if vehicle.call("get_driver") != null or float(vehicle.call("get_speed_kph")) > 2.0:
+		return
+	_vehicle_transitioning = true
+	_driving_vehicle = vehicle
+	var vehicle_basis := vehicle.global_transform.basis
+	if vehicle.has_method("set_driver_door_open"):
+		vehicle.call("set_driver_door_open", true)
+	if _vehicle_action_animator != null:
+		_vehicle_action_animator.call("begin_enter")
+	_play_animation("walk")
+	var approach_position := vehicle.global_position - vehicle_basis.x * 1.35 + vehicle_basis.z * 0.15
+	var seat_position := vehicle.global_position - vehicle_basis.x * 0.42 - vehicle_basis.z * 0.12 + Vector3.UP * 0.28
+	var enter_tween := create_tween()
+	enter_tween.set_trans(Tween.TRANS_CUBIC)
+	enter_tween.set_ease(Tween.EASE_IN_OUT)
+	enter_tween.tween_property(self, "global_position", approach_position, 0.38)
+	enter_tween.parallel().tween_property(self, "global_rotation", vehicle.global_rotation, 0.38)
+	enter_tween.tween_property(self, "global_position", seat_position, 0.46)
+	await enter_tween.finished
+	if not is_instance_valid(vehicle):
+		_vehicle_transitioning = false
+		_driving_vehicle = null
+		if _vehicle_action_animator != null:
+			_vehicle_action_animator.call("finish_vehicle_action")
+		return
+	if vehicle.has_method("set_driver_door_open"):
+		vehicle.call("set_driver_door_open", false)
+	reparent(vehicle, true)
+	position = Vector3(-0.42, 0.28, -0.12)
+	rotation = Vector3.ZERO
+	camera_pivot.rotation = Vector3(camera_pitch, 0.0, 0.0)
+	vehicle.call("set_driver", self)
+	if vehicle.has_signal("gear_changed"):
+		vehicle.connect("gear_changed", Callable(self, "_on_vehicle_gear_changed"))
+	$CollisionShape3D.set_deferred("disabled", true)
+	animation_player.stop()
+	if _vehicle_action_animator != null:
+		_vehicle_action_animator.call("begin_driving")
+	current_animation = "vehicle:driving"
+	var camera_tween := create_tween()
+	camera_tween.tween_property(camera_arm, "spring_length", 3.35, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mobile_hud.call("set_mirror_vehicle", vehicle)
+	_vehicle_transitioning = false
+
+func _exit_vehicle() -> void:
+	if _vehicle_transitioning or not is_instance_valid(_driving_vehicle):
+		return
+	var vehicle := _driving_vehicle
+	if float(vehicle.call("get_speed_kph")) > 3.0:
+		return
+	_vehicle_transitioning = true
+	if _vehicle_action_animator != null:
+		_vehicle_action_animator.call("begin_exit")
+	_mobile_hud.call("set_mirror_vehicle", null)
+	if vehicle.has_method("set_driver_door_open"):
+		vehicle.call("set_driver_door_open", true)
+	await get_tree().create_timer(0.18).timeout
+	if vehicle.has_signal("gear_changed"):
+		var gear_callback := Callable(self, "_on_vehicle_gear_changed")
+		if vehicle.is_connected("gear_changed", gear_callback):
+			vehicle.disconnect("gear_changed", gear_callback)
+	vehicle.call("set_driver", null)
+	var vehicle_basis := vehicle.global_transform.basis
+	var exit_position := vehicle.global_position - vehicle_basis.x * 2.0 + Vector3.UP * 0.08
+	reparent(get_tree().current_scene, true)
+	global_position = vehicle.global_position - vehicle_basis.x * 1.0 + Vector3.UP * 0.28
+	global_rotation = vehicle.global_rotation
+	visual.visible = true
+	_play_animation("walk")
+	var exit_tween := create_tween()
+	exit_tween.set_trans(Tween.TRANS_CUBIC)
+	exit_tween.set_ease(Tween.EASE_IN_OUT)
+	exit_tween.tween_property(self, "global_position", exit_position, 0.52)
+	await exit_tween.finished
+	if vehicle.has_method("set_driver_door_open"):
+		vehicle.call("set_driver_door_open", false)
+	velocity = vehicle.velocity
+	$CollisionShape3D.set_deferred("disabled", false)
+	_driving_vehicle = null
+	_nearby_vehicle = null
+	_vehicle_transitioning = false
+	if _vehicle_action_animator != null:
+		_vehicle_action_animator.call("finish_vehicle_action")
+	current_animation = ""
+	_play_animation("idle")
+	var camera_tween := create_tween()
+	camera_tween.tween_property(camera_arm, "spring_length", 4.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mobile_hud.call("set_mirror_vehicle", null)
+
+func _on_vehicle_gear_changed(_gear: int) -> void:
+	if _vehicle_action_animator != null:
+		_vehicle_action_animator.call("play_gear_shift")
+
+func _set_vehicle_brake(pressed: bool) -> void:
+	if is_instance_valid(_driving_vehicle):
+		_driving_vehicle.call("set_brake_pressed", pressed)
 
 func _equip_weapon(slot: int) -> void:
 	if slot < 0 or slot >= WEAPON_TYPES.size():
@@ -374,6 +530,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rotate_camera(event.relative)
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		_toggle_vehicle_interaction()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -386,6 +544,10 @@ func _update_camera() -> void:
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
 
 func _physics_process(delta: float) -> void:
+	if _vehicle_transitioning:
+		return
+	if is_instance_valid(_driving_vehicle):
+		return
 	if _swimming:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)

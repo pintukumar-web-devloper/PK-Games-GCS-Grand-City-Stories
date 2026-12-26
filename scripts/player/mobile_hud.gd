@@ -4,6 +4,8 @@ signal move_changed(value: Vector2)
 signal run_changed(value: bool)
 signal jump_pressed
 signal camera_dragged(delta: Vector2)
+signal vehicle_interact_pressed
+signal vehicle_brake_changed(pressed: bool)
 ## Abstract game HUD actions; connect these to the game's fictional inventory system.
 signal weapon_fire_pressed
 signal weapon_reload_pressed
@@ -28,6 +30,7 @@ var _joy_id := -1
 var _camera_id := -1
 var _run_id := -1
 var _jump_id := -1
+var _vehicle_brake_id := -1
 var _weapon_fire_id := -1
 var _weapon_wheel_open := false
 var _selected_weapon_slot := 0
@@ -44,8 +47,17 @@ var _bike_index := 0
 var _phone_content: VBoxContainer
 var _last_spawned_vehicle: Node3D
 var _dial_input: LineEdit
+var _vehicle_nearby := false
+var _vehicle_driving := false
+var _vehicle_speed_kph := 0.0
+var _vehicle_gear := 1
+var _mirror_vehicle: Node3D
+var _mirror_cameras: Array[Camera3D] = []
+var _mirror_viewports: Array[SubViewport] = []
+var _mirror_frames: Array[PanelContainer] = []
+var _mirror_elapsed := 0.0
 const IMPORTED_CARS := [
-	{"name":"Range Rover Sport 2018", "path":"res://converted_assets/Range_Rover_Sport_2018.glb"},
+	{"name":"Range Rover Sport 2018", "path":"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb"},
 	{"name":"Mercedes-Benz GLS 580", "path":"res://Mercedes_Benz_GLS_580.glb"},
 	{"name":"Black Car", "path":"res://assets/vehicles/cars/black-car.glb"},
 	{"name":"Luxury Limousine", "path":"res://assets/vehicles/cars/luxury-limousine.glb"},
@@ -63,6 +75,95 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 	_build_phone_ui()
+	_setup_live_mirrors()
+
+func _process(delta: float) -> void:
+	if not _vehicle_driving or not is_instance_valid(_mirror_vehicle):
+		for viewport in _mirror_viewports:
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		return
+	_mirror_elapsed += delta
+	if _mirror_elapsed < 0.08:
+		return
+	_mirror_elapsed = 0.0
+	var vehicle_basis := _mirror_vehicle.global_transform.basis
+	for index in range(_mirror_cameras.size()):
+		var side := -1.0 if index == 0 else 1.0
+		var camera := _mirror_cameras[index]
+		camera.global_position = _mirror_vehicle.global_position + vehicle_basis.x * side * 0.95 + Vector3.UP * 1.55
+		var rear_direction := (vehicle_basis.z - vehicle_basis.x * side * 0.55).normalized()
+		camera.look_at(camera.global_position + rear_direction * 32.0, Vector3.UP)
+		_mirror_viewports[index].render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _setup_live_mirrors() -> void:
+	for index in range(2):
+		var viewport := SubViewport.new()
+		viewport.name = "Live_Side_Mirror_View_%d" % index
+		viewport.size = Vector2i(192, 108)
+		viewport.world_3d = get_viewport().world_3d
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		add_child(viewport)
+		var camera := Camera3D.new()
+		camera.name = "MirrorCamera"
+		camera.fov = 78.0
+		camera.far = 320.0
+		viewport.add_child(camera)
+		camera.current = true
+		_mirror_viewports.append(viewport)
+		_mirror_cameras.append(camera)
+
+		var frame := PanelContainer.new()
+		frame.name = "Side_Mirror_Frame_%d" % index
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.custom_minimum_size = Vector2(172.0, 104.0)
+		frame.size = frame.custom_minimum_size
+		frame.visible = false
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.025, 0.04, 0.055, 0.96)
+		style.border_color = Color(0.82, 0.68, 0.44, 0.98)
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(8)
+		style.content_margin_left = 5.0
+		style.content_margin_right = 5.0
+		style.content_margin_top = 3.0
+		style.content_margin_bottom = 4.0
+		frame.add_theme_stylebox_override("panel", style)
+		var stack := VBoxContainer.new()
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_theme_constant_override("separation", 2)
+		frame.add_child(stack)
+		var title := Label.new()
+		title.text = "LEFT MIRROR" if index == 0 else "RIGHT MIRROR"
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title.add_theme_font_size_override("font_size", 10)
+		title.add_theme_color_override("font_color", Color(0.96, 0.84, 0.63))
+		stack.add_child(title)
+		var image := TextureRect.new()
+		image.texture = viewport.get_texture()
+		image.custom_minimum_size = Vector2(158.0, 78.0)
+		image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_SCALE
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(image)
+		add_child(frame)
+		_mirror_frames.append(frame)
+
+func set_mirror_vehicle(vehicle: Node3D) -> void:
+	_mirror_vehicle = vehicle
+	for frame in _mirror_frames:
+		frame.visible = is_instance_valid(vehicle)
+	_position_mirror_frames()
+
+func _position_mirror_frames() -> void:
+	if size.x <= 0.0:
+		return
+	var total_width := 352.0
+	var start_x := maxf(8.0, (size.x - total_width) * 0.5)
+	for index in range(_mirror_frames.size()):
+		_mirror_frames[index].position = Vector2(start_x + float(index) * 180.0, 12.0)
 
 func _refresh_weapon_availability() -> void:
 	_weapon_slot_available = [true, true, true, true, true, true]
@@ -134,13 +235,20 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		run_changed.emit(true)
 	elif _jump_rect().has_point(pos):
 		_jump_id = index
-		jump_pressed.emit()
-	elif _fire_rect().has_point(pos):
-		_weapon_fire_id = index
-		if _selected_weapon_slot == 5:
-			grenade_pressed.emit()
+		if _vehicle_driving or _vehicle_nearby:
+			vehicle_interact_pressed.emit()
 		else:
-			weapon_fire_pressed.emit()
+			jump_pressed.emit()
+	elif _fire_rect().has_point(pos):
+		if _vehicle_driving:
+			_vehicle_brake_id = index
+			vehicle_brake_changed.emit(true)
+		else:
+			_weapon_fire_id = index
+			if _selected_weapon_slot == 5:
+				grenade_pressed.emit()
+			else:
+				weapon_fire_pressed.emit()
 	elif _reload_rect().has_point(pos):
 		weapon_reload_pressed.emit()
 	elif _weapon_cycle_rect().has_point(pos):
@@ -176,6 +284,9 @@ func _end_touch(index: int) -> void:
 		_camera_id = -1
 	elif index == _jump_id:
 		_jump_id = -1
+	elif index == _vehicle_brake_id:
+		_vehicle_brake_id = -1
+		vehicle_brake_changed.emit(false)
 	elif index == _weapon_fire_id:
 		_weapon_fire_id = -1
 	elif index == _run_id:
@@ -208,12 +319,26 @@ func _draw() -> void:
 	var jump_center := _jump_rect().get_center()
 	draw_circle(jump_center, 48.0, Color(0.04, 0.07, 0.10, 0.62))
 	draw_arc(jump_center, 48.0, 0.0, TAU, 40, Color(0.48, 0.78, 0.98, 0.9), 3.0)
-	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), "JUMP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.9, 0.96, 1.0))
-	_draw_action_button(_fire_rect(), "FIRE", Color(0.62, 0.16, 0.12, 0.82))
-	_draw_action_button(_reload_rect(), "RELOAD", Color(0.12, 0.30, 0.42, 0.82))
-	_draw_action_button(_weapon_cycle_rect(), "WEAPON", Color(0.20, 0.28, 0.36, 0.88))
+	var interaction_label := "EXIT" if _vehicle_driving else ("ENTER" if _vehicle_nearby else "JUMP")
+	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), interaction_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.96, 1.0))
+	_draw_action_button(_fire_rect(), "BRAKE" if _vehicle_driving else "FIRE", Color(0.62, 0.16, 0.12, 0.82))
+	if _vehicle_driving:
+		var speed_text := "%03d km/h   GEAR %d" % [int(_vehicle_speed_kph), _vehicle_gear]
+		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 60.0, 42.0), speed_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.83))
+	else:
+		_draw_action_button(_reload_rect(), "RELOAD", Color(0.12, 0.30, 0.42, 0.82))
+		_draw_action_button(_weapon_cycle_rect(), "WEAPON", Color(0.20, 0.28, 0.36, 0.88))
 	if _weapon_wheel_open:
 		_draw_weapon_wheel()
+
+func set_vehicle_context(can_enter: bool, driving: bool, speed_kph: float = 0.0, gear: int = 1) -> void:
+	_vehicle_nearby = can_enter
+	_vehicle_driving = driving
+	_vehicle_speed_kph = speed_kph
+	_vehicle_gear = gear
+	if driving:
+		_weapon_wheel_open = false
+	queue_redraw()
 
 func _draw_weapon_wheel() -> void:
 	var center := _weapon_wheel_center()
@@ -419,10 +544,18 @@ func _call_dial_code() -> void:
 			_phone_status.text = "Invalid Number"
 
 func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label: String) -> void:
-	fleet.add_child(vehicle)
-	vehicle.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
-	vehicle.global_rotation = hero.global_rotation
-	_last_spawned_vehicle = vehicle
+	if label.contains("Helicopter") or label.contains("Jet"):
+		fleet.add_child(vehicle)
+		vehicle.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		vehicle.global_rotation = hero.global_rotation
+		_last_spawned_vehicle = vehicle
+		_phone_status.text = label + " delivered"
+		return
+	var drivable := _make_drivable_vehicle(vehicle, label)
+	fleet.add_child(drivable)
+	drivable.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+	drivable.global_rotation = hero.global_rotation
+	_last_spawned_vehicle = drivable
 	_phone_status.text = label + " delivered"
 
 func _show_cars() -> void:
@@ -465,11 +598,73 @@ func _spawn_imported_car(path: String, label: String) -> void:
 	if car == null:
 		_phone_status.text = "Invalid 3D car scene: " + label
 		return
-	get_tree().current_scene.add_child(car)
-	car.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
-	car.global_rotation = hero.global_rotation
-	_last_spawned_vehicle = car
+	if label.contains("Jet"):
+		get_tree().current_scene.add_child(car)
+		car.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		car.global_rotation = hero.global_rotation
+		_last_spawned_vehicle = car
+	else:
+		var drivable := _make_drivable_vehicle(car, label)
+		get_tree().current_scene.add_child(drivable)
+		drivable.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		drivable.global_rotation = hero.global_rotation
+		_last_spawned_vehicle = drivable
 	_phone_status.text = label + " delivered"
+
+func _make_drivable_vehicle(model: Node3D, label: String) -> CharacterBody3D:
+	var vehicle := CharacterBody3D.new()
+	vehicle.name = "PlayerVehicle_" + label.replace(" ", "_")
+	var controller_script := load("res://scripts/world/gcs_drivable_vehicle.gd") as Script
+	if controller_script == null:
+		push_warning("GCS vehicle controller script could not be loaded.")
+	else:
+		vehicle.set_script(controller_script)
+	vehicle.set("vehicle_name", label)
+	var normalized := label.to_lower()
+	var is_bike := normalized.contains("bike") or normalized.contains("motorcycle")
+	vehicle.set("sport_bike", is_bike)
+	if normalized.contains("electric"):
+		vehicle.set("electric_drive", true)
+		vehicle.set("engine_cylinders", 2)
+		vehicle.set("engine_idle_rpm", 500.0)
+		vehicle.set("engine_redline_rpm", 9000.0)
+		vehicle.set("game_speed_limit_kph", 190.0)
+	elif normalized.contains("gls 580"):
+		vehicle.set("engine_cylinders", 8)
+		vehicle.set("engine_idle_rpm", 700.0)
+		vehicle.set("engine_redline_rpm", 6200.0)
+		vehicle.set("game_speed_limit_kph", 210.0)
+	elif normalized.contains("range rover"):
+		vehicle.set("engine_cylinders", 6)
+		vehicle.set("engine_idle_rpm", 800.0)
+		vehicle.set("engine_redline_rpm", 6500.0)
+		vehicle.set("game_speed_limit_kph", 210.0)
+	elif normalized.contains("race") or normalized.contains("supercar"):
+		vehicle.set("engine_cylinders", 8)
+		vehicle.set("engine_idle_rpm", 950.0)
+		vehicle.set("engine_redline_rpm", 8500.0)
+		vehicle.set("game_speed_limit_kph", 280.0)
+	elif is_bike:
+		var bike_cylinders := 4 if normalized.contains("superbike") or normalized.contains("track") else (2 if normalized.contains("650") or normalized.contains("cruiser") or normalized.contains("cafe") else 1)
+		vehicle.set("engine_cylinders", bike_cylinders)
+		vehicle.set("engine_redline_rpm", 11500.0 if bike_cylinders == 4 else 8500.0)
+		vehicle.set("game_speed_limit_kph", 240.0 if bike_cylinders == 4 else 150.0)
+	elif normalized.contains("limousine"):
+		vehicle.set("engine_cylinders", 8)
+		vehicle.set("engine_redline_rpm", 6000.0)
+		vehicle.set("game_speed_limit_kph", 170.0)
+	else:
+		vehicle.set("game_speed_limit_kph", 165.0)
+	var collision := CollisionShape3D.new()
+	collision.name = "VehicleCollision"
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.9, 1.25, 4.4) if not is_bike else Vector3(0.9, 1.4, 2.5)
+	collision.shape = shape
+	collision.position.y = 0.72 if not is_bike else 0.82
+	vehicle.add_child(collision)
+	model.name = "VehicleVisual"
+	vehicle.add_child(model)
+	return vehicle
 
 func _show_settings() -> void:
 	_clear_phone_content()

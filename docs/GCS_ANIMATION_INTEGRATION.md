@@ -11,6 +11,8 @@ Updated: 2026-12-24
 - Imported NPCs: `GCSNPCAnimationBridge` now resolves both plain clip names and AnimationLibrary-prefixed names, and supports more idle/walk/run naming variants.
 - Procedural crowd and tourists: their existing lightweight limb-swing walk cycles remain active.
 - Vehicle occupant helper: `GCSVehiclesOccupant` provides seat attachment, exit marker placement and a driving pose. It is a transition helper, not a captured skeletal enter/exit animation.
+- Phone-spawned drivable vehicles now animate the player approaching the driver side, moving into/out of the seat, and blend to the imported `Driving` clip. A procedural upper-body layer rests the left arm at the window and moves the right arm during automatic gear changes. Named driver-side door nodes are tweened when a vehicle asset exposes them; assets without separately named doors cannot show a real opening door.
+- Entry/exit transitions use eased transforms and a camera-arm blend. These are runtime procedural transitions, not authored motion-capture or film-quality custom animation assets. Bone alignment and imported clip compatibility remain model-dependent.
 
 ## Available extra GLB clips
 
@@ -33,8 +35,8 @@ Only safe general-purpose clips are allow-listed by the GCS director. Combat-spe
 - Added organized GLB props at `assets/weapons/glock17.glb`, `ak47.glb`, `m4.glb`, `rpg7.glb` and `grenade.glb`; the grenade is a compact low-poly fallback mesh.
 - The player HUD exposes six radial slots. A selection attaches the model to the right-hand bone, and locomotion animation variants preserve idle/walk/run while posing the upper body for the selected type.
 - The animation director generates a brief, visual-only arm recoil; the player weapon mesh receives a matching smooth kickback and return. No bullets, projectiles or damage are implemented.
-- NPC role tags select AK-47 base guards, M4 special commandos, RPG-7 units tagged at watchtower spawn points, alternating Navy M4/AK-47 props and Glock 17 police. City pedestrians are selected randomly for a Glock visual at an approximately 20% rate.
-- The military scene currently has no watchtower markers or watchtower geometry. Add/label a spawn marker with `Watchtower` or `Tower` in its name to assign that guard the RPG-7 loadout.
+- NPC role tags select AK-47 regular base guards, seven RPG-7 special commandos at the military base, seven RPG-7 commandos per active Navy ship crew, alternating Navy M4/AK-47 props for other crew, and Glock 17 police responders. City pedestrians are selected randomly for a Glock visual at an approximately 20% rate.
+- The military scene currently has no watchtower markers or watchtower geometry. Add/label a spawn marker with `Watchtower` or `Tower` in its name to assign that guard the RPG-7 loadout; the seven designated commandos receive RPG-7 regardless.
 - The animation tracks and attachment transforms are generated at runtime. Godot 4.3 import, in-engine visual alignment and Android performance checks remain necessary.
 
 ### Police character animation set (2026-12-24)

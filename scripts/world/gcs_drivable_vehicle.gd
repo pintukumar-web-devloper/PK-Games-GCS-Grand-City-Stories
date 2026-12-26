@@ -1,0 +1,233 @@
+extends CharacterBody3D
+class_name GCSDrivableVehicle
+## Lightweight arcade vehicle physics and synthesized engine audio for mobile builds.
+signal gear_changed(gear: int)
+
+@export var vehicle_name := "Vehicle"
+@export_range(15.0, 260.0, 1.0) var game_speed_limit_kph := 150.0
+@export_range(2, 12, 1) var engine_cylinders := 4
+@export_range(500.0, 3000.0, 50.0) var engine_idle_rpm := 850.0
+@export_range(3000.0, 14000.0, 100.0) var engine_redline_rpm := 6200.0
+@export var sport_bike := false
+@export var electric_drive := false
+@export var engine_audio_enabled := true
+
+const FORWARD_ACCELERATION := 8.5
+const BRAKE_ACCELERATION := 25.0
+const ROLLING_DRAG := 1.8
+const STEERING_RATE := 1.15
+const REVERSE_SPEED_KPH := 24.0
+const AUDIO_SAMPLE_RATE := 22050.0
+
+var _driver: Node3D
+var _brake_pressed := false
+var _engine_player: AudioStreamPlayer3D
+var _engine_playback: AudioStreamGeneratorPlayback
+var _audio_phase := 0.0
+var _throttle := 0.0
+var _gear := 1
+var _shift_cooldown := 0.0
+var _driver_door_nodes: Array[Node3D] = []
+var _door_rest_rotations: Dictionary = {}
+var _dust_emitters: Array[GPUParticles3D] = []
+var _dust_material: ParticleProcessMaterial
+var _surface_check_elapsed := 0.0
+
+func _ready() -> void:
+	add_to_group("drivable_vehicle")
+	_find_driver_doors(self)
+	_setup_engine_audio()
+	_setup_wheel_dust()
+
+func set_driver(driver: Node3D) -> void:
+	_driver = driver
+
+func set_brake_pressed(pressed: bool) -> void:
+	_brake_pressed = pressed
+
+func get_driver() -> Node3D:
+	return _driver
+
+func get_speed_kph() -> float:
+	return velocity.length() * 3.6
+
+func get_gear() -> int:
+	return _gear
+
+func set_driver_door_open(open: bool) -> void:
+	for door in _driver_door_nodes:
+		if not is_instance_valid(door):
+			continue
+		var rest_rotation: Vector3 = _door_rest_rotations[door.get_instance_id()]
+		var normalized_name := door.name.to_lower().replace("_", "").replace("-", "").replace(" ", "")
+		var is_driver_side := normalized_name.contains("left") or normalized_name.contains("driver") or normalized_name.contains("lf") or normalized_name.contains("fl")
+		var side := -1.0 if is_driver_side else 1.0
+		var target := rest_rotation + Vector3(0.0, side * 0.82, 0.0) if open else rest_rotation
+		var tween := create_tween()
+		tween.set_trans(Tween.TRANS_CUBIC)
+		tween.set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(door, "rotation", target, 0.28)
+
+func _physics_process(delta: float) -> void:
+	var throttle_input := 0.0
+	var steering_input := 0.0
+	if _driver != null and is_instance_valid(_driver):
+		var input_value: Variant = _driver.get("mobile_input")
+		if input_value is Vector2:
+			var mobile_input := Vector2(input_value)
+			steering_input = mobile_input.x
+			throttle_input = -mobile_input.y
+		var keyboard_throttle := float(Input.is_key_pressed(KEY_W)) - float(Input.is_key_pressed(KEY_S))
+		var keyboard_steering := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+		if absf(keyboard_throttle) > 0.0 or absf(keyboard_steering) > 0.0:
+			throttle_input = keyboard_throttle
+			steering_input = keyboard_steering
+		if absf(throttle_input) < 0.12 and bool(_driver.get("mobile_run")):
+			throttle_input = 1.0
+	else:
+		_driver = null
+		throttle_input = float(Input.is_key_pressed(KEY_W)) - float(Input.is_key_pressed(KEY_S))
+		steering_input = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	var brake_requested := _brake_pressed or Input.is_key_pressed(KEY_SPACE)
+	_throttle = clampf(throttle_input, -1.0, 1.0)
+
+	var forward := -global_transform.basis.z
+	var forward_speed := velocity.dot(forward)
+	if brake_requested:
+		forward_speed = move_toward(forward_speed, 0.0, BRAKE_ACCELERATION * delta)
+	elif _throttle > 0.08:
+		forward_speed += FORWARD_ACCELERATION * _throttle * delta
+	elif _throttle < -0.08:
+		if forward_speed > 0.5:
+			forward_speed = move_toward(forward_speed, 0.0, BRAKE_ACCELERATION * -_throttle * delta)
+		else:
+			forward_speed -= FORWARD_ACCELERATION * -_throttle * delta
+	else:
+		forward_speed = move_toward(forward_speed, 0.0, ROLLING_DRAG * delta)
+
+	var top_speed := game_speed_limit_kph / 3.6
+	forward_speed = clampf(forward_speed, -REVERSE_SPEED_KPH / 3.6, top_speed)
+	var steer_factor := clampf(absf(forward_speed) / 4.0, 0.0, 1.0)
+	if absf(forward_speed) > 0.12:
+		var bike_factor := 1.2 if sport_bike else 1.0
+		rotation.y += steering_input * STEERING_RATE * steer_factor * bike_factor * signf(forward_speed) * delta
+	forward = -global_transform.basis.z
+	velocity.x = forward.x * forward_speed
+	velocity.z = forward.z * forward_speed
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * delta
+	move_and_slide()
+	_update_gear(absf(forward_speed), top_speed, delta)
+	_update_engine_audio(delta, absf(forward_speed), top_speed)
+	_update_wheel_dust(delta, absf(forward_speed))
+
+func _update_gear(speed: float, top_speed: float, delta: float) -> void:
+	if electric_drive:
+		return
+	_shift_cooldown = maxf(0.0, _shift_cooldown - delta)
+	var target_gear := clampi(int(speed / maxf(top_speed, 0.01) * 6.0) + 1, 1, 6)
+	if target_gear != _gear and _shift_cooldown <= 0.0:
+		_gear = target_gear
+		_shift_cooldown = 0.55
+		gear_changed.emit(_gear)
+
+func _find_driver_doors(node: Node) -> void:
+	if node is Node3D:
+		var normalized := node.name.to_lower().replace("_", "").replace("-", "").replace(" ", "")
+		var is_door := normalized.contains("door") and (normalized.contains("driver") or normalized.contains("left") or normalized.contains("lf") or normalized.contains("fl"))
+		if is_door:
+			var door := node as Node3D
+			_driver_door_nodes.append(door)
+			_door_rest_rotations[door.get_instance_id()] = door.rotation
+	for child in node.get_children():
+		_find_driver_doors(child)
+
+func _update_wheel_dust(delta: float, speed: float) -> void:
+	_surface_check_elapsed += delta
+	if _surface_check_elapsed >= 0.35:
+		_surface_check_elapsed = 0.0
+		var dust_color := Color(0.28, 0.31, 0.33, 0.22) if _is_on_paved_road() else Color(0.52, 0.42, 0.29, 0.48)
+		_dust_material.color = dust_color
+	var should_emit := speed > 2.5
+	for emitter in _dust_emitters:
+		emitter.emitting = should_emit
+
+func _is_on_paved_road() -> bool:
+	var road_lines := [-1650.0, -1100.0, -1050.0, -560.0, -550.0, -218.0, -140.0, 0.0, 44.0, 280.0, 550.0, 560.0, 820.0, 1100.0, 1650.0]
+	for line in road_lines:
+		if absf(global_position.x - line) <= 16.0 or absf(global_position.z - line) <= 16.0:
+			return true
+	return false
+
+func _setup_engine_audio() -> void:
+	if not engine_audio_enabled:
+		return
+	var generator := AudioStreamGenerator.new()
+	generator.mix_rate = int(AUDIO_SAMPLE_RATE)
+	generator.buffer_length = 0.18
+	_engine_player = AudioStreamPlayer3D.new()
+	_engine_player.name = "Synthesized_Engine_Audio"
+	_engine_player.stream = generator
+	_engine_player.volume_db = -16.0
+	_engine_player.max_distance = 55.0
+	add_child(_engine_player)
+	_engine_player.play()
+	_engine_playback = _engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	if _engine_playback == null:
+		push_warning("GCS vehicle: engine audio generator playback could not be started.")
+
+func _setup_wheel_dust() -> void:
+	_dust_material = ParticleProcessMaterial.new()
+	_dust_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	_dust_material.emission_box_extents = Vector3(0.32, 0.06, 0.24)
+	_dust_material.direction = Vector3(0.0, 0.25, 1.0)
+	_dust_material.spread = 32.0
+	_dust_material.initial_velocity_min = 0.45
+	_dust_material.initial_velocity_max = 1.5
+	_dust_material.gravity = Vector3(0.0, -1.3, 0.0)
+	_dust_material.scale_min = 0.45
+	_dust_material.scale_max = 1.35
+	_dust_material.color = Color(0.48, 0.39, 0.27, 0.42)
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.12
+	dust_mesh.height = 0.24
+	var dust_tint := StandardMaterial3D.new()
+	dust_tint.albedo_color = Color(0.48, 0.39, 0.27, 0.42)
+	dust_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_mesh.material = dust_tint
+	for side in [-1.0, 1.0]:
+		var particles := GPUParticles3D.new()
+		particles.name = "Rear_Wheel_Dust"
+		particles.position = Vector3(side * 0.72, 0.22, 1.55)
+		particles.amount = 18
+		particles.lifetime = 0.9
+		particles.local_coords = false
+		particles.emitting = false
+		particles.visibility_aabb = AABB(Vector3(-5.0, -1.0, -2.0), Vector3(10.0, 6.0, 12.0))
+		particles.process_material = _dust_material
+		particles.draw_pass_1 = dust_mesh
+		add_child(particles)
+		_dust_emitters.append(particles)
+
+func _update_engine_audio(delta: float, speed: float, top_speed: float) -> void:
+	if _engine_playback == null:
+		return
+	var rpm_ratio := clampf(0.22 + speed / maxf(top_speed, 0.01) * 0.54 + absf(_throttle) * 0.24, 0.15, 1.0)
+	var idle_rpm := 1400.0 if sport_bike else engine_idle_rpm
+	var redline_rpm := 11500.0 if sport_bike else engine_redline_rpm
+	var firing_rate := lerpf(55.0, 760.0, rpm_ratio) if electric_drive else float(engine_cylinders) * 0.5 * lerpf(idle_rpm, redline_rpm, rpm_ratio) / 60.0
+	var frames := _engine_playback.get_frames_available()
+	for _frame in range(frames):
+		_audio_phase = fposmod(_audio_phase + TAU * firing_rate / AUDIO_SAMPLE_RATE, TAU)
+		var fundamental := sin(_audio_phase)
+		var harmonics := sin(_audio_phase * 2.0) * 0.34 + sin(_audio_phase * 3.0) * 0.17
+		var pulse := sin(_audio_phase * 0.5) * 0.08
+		if electric_drive:
+			harmonics = sin(_audio_phase * 2.0) * 0.08 + sin(_audio_phase * 3.0) * 0.035
+			pulse = 0.0
+		var amplitude := 0.12 + absf(_throttle) * 0.12
+		var sample := (fundamental + harmonics + pulse) * amplitude
+		_engine_playback.push_frame(Vector2(sample, sample))

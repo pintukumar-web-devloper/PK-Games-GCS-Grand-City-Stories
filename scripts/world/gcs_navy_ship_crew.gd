@@ -10,6 +10,8 @@ extends Node3D
 @export_range(100.0, 1200.0, 25.0) var activation_radius: float = 600.0
 @export_range(150.0, 1500.0, 25.0) var sleep_radius: float = 750.0
 
+const RPG_COMMANDO_COUNT := 7
+
 var _player: Node3D
 var _crew: Array[Node3D] = []
 var _refresh_time: float = 0.0
@@ -42,8 +44,9 @@ func _spawn_crew() -> void:
 		if person == null:
 			push_warning("Navy crew asset root must be Node3D.")
 			return
-		person.name = "Navy_Deck_Crew_%02d" % (i + 1)
-		person.set_meta("gcs_weapon_type", "m4" if i % 2 == 0 else "ak47")
+		var is_commando := i < RPG_COMMANDO_COUNT
+		person.name = ("Navy_Commando_%02d" if is_commando else "Navy_Deck_Crew_%02d") % (i + 1)
+		person.set_meta("gcs_weapon_type", "rpg7" if is_commando else ("m4" if i % 2 == 0 else "ak47"))
 		var columns := 8
 		var row := int(i / columns)
 		var column := i % columns

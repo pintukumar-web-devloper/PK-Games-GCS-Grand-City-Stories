@@ -33,7 +33,7 @@ const CAR_NAMES := [
 	"Performance SUV","Electric Coupe","Electric Pickup","Vintage Muscle","Modern Muscle",
 	"Compact Taxi","Premium Taxi","Police Interceptor","Rescue Utility","Concept GT"
 ]
-const AMBIENT_CAR_MODELS := ["res://converted_assets/Range_Rover_Sport_2018.glb", "res://Mercedes_Benz_GLS_580.glb", "res://gt-race-car.glb", "res://supercar.glb"]
+const AMBIENT_CAR_MODELS := ["res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb", "res://Mercedes_Benz_GLS_580.glb", "res://gt-race-car.glb", "res://supercar.glb"]
 const AMBIENT_BIKE_MODELS := ["res://race-sport-bike.glb"]
 
 const BIKE_NAMES := [
