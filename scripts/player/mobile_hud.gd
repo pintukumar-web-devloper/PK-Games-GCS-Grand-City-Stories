@@ -88,10 +88,14 @@ func _process(delta: float) -> void:
 	_mirror_elapsed = 0.0
 	var vehicle_basis := _mirror_vehicle.global_transform.basis
 	for index in range(_mirror_cameras.size()):
-		var side := -1.0 if index == 0 else 1.0
 		var camera := _mirror_cameras[index]
-		camera.global_position = _mirror_vehicle.global_position + vehicle_basis.x * side * 0.95 + Vector3.UP * 1.55
-		var rear_direction := (vehicle_basis.z - vehicle_basis.x * side * 0.55).normalized()
+		var local_position := Vector3((-1.0 if index == 0 else 1.0) * 0.95, 1.55, 0.0)
+		var local_direction := Vector3((-1.0 if index == 0 else 1.0) * 0.55, 0.0, 1.0).normalized()
+		if _mirror_vehicle.has_method("get_side_mirror_camera_position"):
+			local_position = _mirror_vehicle.call("get_side_mirror_camera_position", index)
+			local_direction = _mirror_vehicle.call("get_side_mirror_camera_direction", index)
+		camera.global_position = _mirror_vehicle.global_transform * local_position
+		var rear_direction := (vehicle_basis * local_direction).normalized()
 		camera.look_at(camera.global_position + rear_direction * 32.0, Vector3.UP)
 		_mirror_viewports[index].render_target_update_mode = SubViewport.UPDATE_ONCE
 
