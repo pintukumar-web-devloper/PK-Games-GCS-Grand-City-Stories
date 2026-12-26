@@ -1,0 +1,71 @@
+# GCS — Cinematic Animation System Master Plan and Integration Map
+
+Updated: 2026-12-26
+
+## Player animation layers
+
+The player controller creates and owns these animation layers:
+- Imported hero locomotion: `Hero_Idle.glb`, `Hero_Walk.glb`, `Hero_Run.glb`.
+- Extra imported animation clips: `gcs_animation_director.gd` loads the allow-listed clips from `mesh2motion-mannequin-animated.glb`.
+- Procedural cinematic activity clips: `gcs_cinematic_activity_animator.gd`.
+- Police/action pose rig: `gcs_police_animation_rig.gd`.
+- Vehicle arm/hand pose layer: `gcs_vehicle_character_animator.gd`.
+- Weapon recoil and grip pose: `gcs_animation_director.gd`.
+- Camera movement polish: `gcs_cinematic_camera_director.gd`.
+
+The player controller now explicitly stops competing animation layers before starting an action, extra clip or cinematic activity. Locomotion also stops the cinematic/action layers before returning to the imported idle/walk/run clips. This prevents two AnimationPlayers from continuously writing conflicting rotations to the same skeleton.
+
+## Cinematic activity clip names
+
+`play_cinematic_activity(name)` can request:
+- Idle_Breathing, Walk_Cinematic, Run_Cinematic
+- Talk_Gesture, Salute, Lookout
+- Helm_Operate, Pilot_Operate, Deck_Work, Cabin_Crew
+- Swim_Cinematic, Climb_Cinematic
+- Hit_React, Knockdown_Recovery, Rescue_Assist
+- March_Ceremonial, Guard_Stand, Radio_Communicate, Signal_Flag
+- Crouch_Idle, Stand_From_Crouch, Sit_Down, Stand_Up, Pick_Up
+- Jump_Takeoff, Jump_Land, Turn_Left, Turn_Right
+- Start_Walk, Stop_Walk, Interact_Object, Point_Direction, Inspect_Object
+
+Example:
+```gdscript
+play_cinematic_activity("Talk_Gesture")
+play_cinematic_activity("Salute")
+play_cinematic_activity("Pick_Up")
+play_cinematic_activity("Stand_Up")
+stop_cinematic_activity()
+```
+
+## Existing police and NPC support
+
+- Police rig builds Idle, Walk, Run, Talking and a set of alert/reaction/arrest poses for a compatible Bip01 rig.
+- NPC bridge uses imported idle/walk/run clips where available and can generate simple skeletal locomotion when a Skeleton3D exists.
+- Crowd scene still contains visual-only procedural pedestrians as well as imported model citizens; not every pedestrian is a fully rigged, individually animated character.
+
+## Vehicle support
+
+- Player controller already contains door-open, approach, seat transition, driving-pose and exit transition flows.
+- Vehicle character animator adds steering/gear-shift arm poses.
+- Vehicle fleet contains wheel, traffic, aircraft and helicopter movement helpers.
+- Existing catalogue entries are not all unique realistic vehicle assets; the current procedural catalogue must not be described as a finished high-detail vehicle animation library.
+
+## Important limitation
+
+The procedural clips are first-pass skeleton pose animation, not studio motion capture. A rig with different bone names or bone axes may need retarget adjustments. No Godot editor/runtime playback or Android performance test was run during this commit. The 35-file KinemIQ FBX archive is inventoried but not yet fully extracted, retargeted and wired into all character scenes.
+
+## Final acceptance checklist (single consolidated Godot test)
+
+1. Import project in the target Godot 4.x version; resolve parser/import errors.
+2. Verify final hero skeleton, imported Idle/Walk/Run/Punch, cinematic clips and weapon attachment.
+3. Verify each NPC and police skeleton separately; test idle/walk/run/talk/turn/interaction clips.
+4. Verify enter/drive/gear shift/exit sequence for each supported vehicle class.
+5. Verify aircraft, helicopter, ship crew, salute, radio and flag signals on their actual rigs.
+6. Verify animation transitions do not leave a frozen pose or fight over the same bones.
+7. Test cutscenes and gameplay camera on a low-memory Android device; tune animation count, update frequency and LOD.
+8. Only after these checks should the animation system be marked production-ready.
+
+## Latest code commit
+
+- Procedural cinematic activities expanded: `723ebaf1261c1af168e48ea7dd57de81d2e71ff7`
+- Animation layer coordination: `1f5c10b87ba9d6ac333736a286d6f24df96a6ecb`
