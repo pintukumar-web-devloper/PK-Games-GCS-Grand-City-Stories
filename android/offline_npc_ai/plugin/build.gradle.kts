@@ -23,11 +23,6 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
-repositories {
-    google()
-    mavenCentral()
-    maven(url = "https://jitpack.io")
-}
 
 dependencies {
     // Match this dependency to the project's Godot 4.3 version.
