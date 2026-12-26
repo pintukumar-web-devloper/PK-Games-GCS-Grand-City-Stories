@@ -155,8 +155,16 @@ func _update_squad(delta: float) -> void:
 			else:
 				soldier.global_position += direction * patrol_speed * delta
 			soldier.look_at(Vector3(target.global_position.x, soldier.global_position.y, target.global_position.z), Vector3.UP)
+			_set_soldier_locomotion(soldier, patrol_speed)
+		else:
+			_set_soldier_locomotion(soldier, 0.0)
 	if not _soldiers.is_empty() and _soldiers[0].global_position.distance_to(target.global_position) < 1.2:
 		_patrol_index = (_patrol_index + 1) % _patrol_points.size()
+
+func _set_soldier_locomotion(soldier: Node3D, speed: float) -> void:
+	var bridge := soldier.get_node_or_null("GCSNPCAnimationBridge")
+	if bridge != null and bridge.has_method("set_locomotion"):
+		bridge.call("set_locomotion", speed)
 
 func get_active_soldier_count() -> int:
 	return _soldiers.size()
