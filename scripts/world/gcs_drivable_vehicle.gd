@@ -32,6 +32,9 @@ var _door_rest_rotations: Dictionary = {}
 var _dust_emitters: Array[GPUParticles3D] = []
 var _dust_material: ParticleProcessMaterial
 var _surface_check_elapsed := 0.0
+var _drift_active := false
+var _lateral_speed := 0.0
+var _drift_intensity := 0.0
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
@@ -89,11 +92,16 @@ func _physics_process(delta: float) -> void:
 		throttle_input = float(Input.is_key_pressed(KEY_W)) - float(Input.is_key_pressed(KEY_S))
 		steering_input = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 	var brake_requested := _brake_pressed or Input.is_key_pressed(KEY_SPACE)
+	var handbrake_requested := Input.is_key_pressed(KEY_SHIFT) or (brake_requested and absf(steering_input) > 0.18)
 	_throttle = clampf(throttle_input, -1.0, 1.0)
 
 	var forward := -global_transform.basis.z
+	var right := global_transform.basis.x
 	var forward_speed := velocity.dot(forward)
-	if brake_requested:
+	var current_speed := velocity.length()
+	var high_speed_drift := not sport_bike and current_speed >= 18.0 and absf(steering_input) >= 0.22 and handbrake_requested
+	_drift_active = high_speed_drift
+	if brake_requested and not high_speed_drift:
 		forward_speed = move_toward(forward_speed, 0.0, BRAKE_ACCELERATION * delta)
 	elif _throttle > 0.08:
 		forward_speed += FORWARD_ACCELERATION * _throttle * delta
@@ -110,10 +118,17 @@ func _physics_process(delta: float) -> void:
 	var steer_factor := clampf(absf(forward_speed) / 4.0, 0.0, 1.0)
 	if absf(forward_speed) > 0.12:
 		var bike_factor := 1.2 if sport_bike else 1.0
-		rotation.y += steering_input * STEERING_RATE * steer_factor * bike_factor * signf(forward_speed) * delta
+		var drift_yaw_boost := 1.38 if _drift_active else 1.0
+		rotation.y += steering_input * STEERING_RATE * steer_factor * bike_factor * drift_yaw_boost * signf(forward_speed) * delta
 	forward = -global_transform.basis.z
-	velocity.x = forward.x * forward_speed
-	velocity.z = forward.z * forward_speed
+	right = global_transform.basis.x
+	if _drift_active:
+		var drift_target := steering_input * minf(absf(forward_speed) * 0.34, 10.0)
+		_lateral_speed = move_toward(_lateral_speed, drift_target, 13.0 * delta)
+	else:
+		_lateral_speed = move_toward(_lateral_speed, 0.0, (5.0 if absf(forward_speed) > 2.0 else 12.0) * delta)
+	velocity.x = forward.x * forward_speed + right.x * _lateral_speed
+	velocity.z = forward.z * forward_speed + right.z * _lateral_speed
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -121,7 +136,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_gear(absf(forward_speed), top_speed, delta)
 	_update_engine_audio(delta, absf(forward_speed), top_speed)
-	_update_wheel_dust(delta, absf(forward_speed))
+	_drift_intensity = clampf(absf(_lateral_speed) / 8.0, 0.0, 1.0) if _drift_active else move_toward(_drift_intensity, 0.0, delta * 2.5)
+	_update_wheel_dust(delta, velocity.length())
 
 func _update_gear(speed: float, top_speed: float, delta: float) -> void:
 	if electric_drive:
@@ -148,11 +164,15 @@ func _update_wheel_dust(delta: float, speed: float) -> void:
 	_surface_check_elapsed += delta
 	if _surface_check_elapsed >= 0.35:
 		_surface_check_elapsed = 0.0
-		var dust_color := Color(0.28, 0.31, 0.33, 0.22) if _is_on_paved_road() else Color(0.52, 0.42, 0.29, 0.48)
+		var dust_color := Color(0.34, 0.36, 0.38, 0.38) if _is_on_paved_road() else Color(0.52, 0.42, 0.29, 0.48)
 		_dust_material.color = dust_color
-	var should_emit := speed > 4.0 and not _is_on_paved_road()
+		_dust_material.initial_velocity_min = 1.0 if _drift_active else 0.45
+		_dust_material.initial_velocity_max = 4.8 if _drift_active else 2.0
+	var on_pavement := _is_on_paved_road()
+	var should_emit := speed > 4.0 and (not on_pavement or (_drift_active and speed > 18.0))
 	for emitter in _dust_emitters:
 		emitter.emitting = should_emit
+		emitter.amount = 56 if _drift_active else 28
 
 func _is_on_paved_road() -> bool:
 	var road_lines := [-1650.0, -1100.0, -1050.0, -560.0, -550.0, -218.0, -140.0, 0.0, 44.0, 280.0, 550.0, 560.0, 820.0, 1100.0, 1650.0]
@@ -203,7 +223,7 @@ func _setup_wheel_dust() -> void:
 		particles.name = "Rear_Wheel_Dust"
 		particles.position = Vector3(side * 0.72, 0.22, 1.55)
 		particles.amount = 28
-		particles.lifetime = 1.15
+		particles.lifetime = 1.35
 		particles.local_coords = false
 		particles.emitting = false
 		particles.visibility_aabb = AABB(Vector3(-5.0, -1.0, -2.0), Vector3(10.0, 6.0, 12.0))
