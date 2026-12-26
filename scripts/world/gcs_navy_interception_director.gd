@@ -6,6 +6,7 @@ class_name GCSNavyInterceptionDirector
 
 signal state_changed(new_state: State)
 signal radio_message_requested(message: String)
+signal dialogue_requested(line_id: String, fallback_text: String)
 signal transfer_requested
 signal lockup_requested
 
@@ -29,7 +30,9 @@ func begin_water_interception(profile_name: String) -> void:
 	if player_display_name.is_empty():
 		player_display_name = "Player"
 	_set_state(State.NAVY_WARNING)
-	radio_message_requested.emit("%s, apni boat rok do. Navy ne tumhe gher liya hai." % player_display_name)
+	var message := "%s, apni boat ki raftaar kam karo aur hamare nirdesh ka intezar karo." % player_display_name
+	radio_message_requested.emit(message)
+	dialogue_requested.emit("navy.warning.stop_boat", message)
 
 func confirm_navy_interception() -> void:
 	if state != State.NAVY_WARNING:
@@ -40,13 +43,17 @@ func confirm_on_ship_detention() -> void:
 	if state != State.NAVY_INTERCEPTION:
 		return
 	_set_state(State.DETAINED_ON_SHIP)
-	radio_message_requested.emit("Navy Control: %s ko Missouri ship par hirasat mein rakha gaya hai." % player_display_name)
+	var message := "Navy Control: %s ko mission ke tahat ship par roka gaya hai." % player_display_name
+	radio_message_requested.emit(message)
+	dialogue_requested.emit("navy.transfer.police", message)
 
 func request_city_police_transfer() -> void:
 	if state != State.DETAINED_ON_SHIP:
 		return
 	_set_state(State.POLICE_TRANSFER)
-	radio_message_requested.emit("Navy Control to City Police: %s ko transfer ke liye taiyar rakha gaya hai." % player_display_name)
+	var message := "Navy Control se City Police: %s ko handover ke liye taiyar rakha gaya hai." % player_display_name
+	radio_message_requested.emit(message)
+	dialogue_requested.emit("navy.transfer.police", message)
 	transfer_requested.emit()
 
 func confirm_police_lockup_transfer() -> void:
