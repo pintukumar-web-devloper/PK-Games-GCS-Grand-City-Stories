@@ -101,6 +101,10 @@ func _on_listening_stopped() -> void:
 
 func _on_transcript_ready(text: String) -> void:
 	player_transcript_ready.emit(text)
+	# Automatically hand recognized speech to the active NPC prompt builder.
+	# A local language model still needs to consume npc_prompt_ready.
+	if not _active_character_id.is_empty():
+		submit_player_transcript(text)
 
 func _on_audio_captured(character_id: String, audio_base64: String, sample_rate: String) -> void:
 	player_audio_captured.emit(character_id, audio_base64, int(sample_rate))
