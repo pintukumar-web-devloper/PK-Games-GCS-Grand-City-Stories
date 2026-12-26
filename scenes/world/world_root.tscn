@@ -14,7 +14,6 @@
 [ext_resource type="Script" path="res://scripts/animation/gcs_force_weapon_attachment.gd" id="19_force_weapons"]
 [ext_resource type="Script" path="res://scripts/animation/gcs_vehicle_visual_equipment.gd" id="20_vehicle_visuals"]
 [ext_resource type="PackedScene" path="res://scenes/world/angel_valley_military_base.tscn" id="21_military_base"]
-[ext_resource type="Script" path="res://scripts/animation/gcs_npc_animation_bridge.gd" id="22_npc_bridge"]
 [ext_resource type="Script" path="res://scripts/world/gcs_jungle_wildlife.gd" id="23_wildlife"]
 [ext_resource type="Script" path="res://scripts/world/angel_valley_ocean_defence.gd" id="24_ocean_defence"]
 [ext_resource type="Script" path="res://scripts/world/gcs_department_dispatch.gd" id="25_dispatch"]
