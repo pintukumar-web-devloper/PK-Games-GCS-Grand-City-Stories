@@ -1,7 +1,6 @@
 extends Node
 class_name GCSDepartmentDispatch
-## Central, non-combat department dispatch for Angel Valley.
-## Mission/gameplay systems can call report_city_incident() or request_water_interception().
+## Central department dispatch for Angel Valley. Gameplay events call these public methods.
 
 signal wanted_level_changed(level: int)
 signal dispatch_message(message: String)
@@ -16,6 +15,7 @@ var _last_police_tier := -1
 @onready var _police: Node = get_node_or_null("../GCSPoliceResponse")
 @onready var _military: Node = get_node_or_null("../AngelValleyMilitaryBase/MilitaryPresenceDirector")
 @onready var _navy: Node = get_node_or_null("../GCSNavyInterceptionDirector")
+@onready var _arrest: Node = get_node_or_null("../GCSArrestFlow")
 
 func _ready() -> void:
 	if _police == null:
@@ -24,6 +24,8 @@ func _ready() -> void:
 		push_warning("GCS Dispatch: MilitaryPresenceDirector node not found.")
 	if _navy == null:
 		push_warning("GCS Dispatch: Navy interception director not found.")
+	if _arrest == null:
+		push_warning("GCS Dispatch: GCSArrestFlow node not found.")
 
 func _process(delta: float) -> void:
 	if wanted_level <= 0:
@@ -33,7 +35,6 @@ func _process(delta: float) -> void:
 		_decay_clock = 0.0
 		set_wanted_level(wanted_level - 1)
 
-## Call this from a mission event; severity is clamped to a small game-state increase.
 func report_city_incident(severity: int = 1) -> void:
 	_decay_clock = 0.0
 	set_wanted_level(wanted_level + clampi(severity, 1, 2))
@@ -50,6 +51,34 @@ func clear_city_alert() -> void:
 	_decay_clock = 0.0
 	set_wanted_level(0)
 
+func request_arrest(profile_name: String = "Player") -> bool:
+	if _arrest == null or not _arrest.has_method("request_arrest"):
+		return false
+	var accepted := bool(_arrest.call("request_arrest", profile_name))
+	if accepted:
+		dispatch_message.emit("City Police: arrest process started.")
+	return accepted
+
+func confirm_arrest() -> bool:
+	if _arrest == null or not _arrest.has_method("confirm_arrest"):
+		return false
+	return bool(_arrest.call("confirm_arrest"))
+
+func begin_station_transfer() -> bool:
+	if _arrest == null or not _arrest.has_method("begin_station_transfer"):
+		return false
+	return bool(_arrest.call("begin_station_transfer"))
+
+func confirm_station_arrival() -> bool:
+	if _arrest == null or not _arrest.has_method("confirm_station_arrival"):
+		return false
+	return bool(_arrest.call("confirm_station_arrival"))
+
+func release_from_station() -> bool:
+	if _arrest == null or not _arrest.has_method("release_player"):
+		return false
+	return bool(_arrest.call("release_player"))
+
 func request_water_interception(profile_name: String = "Player") -> void:
 	if _navy != null and _navy.has_method("begin_water_interception"):
 		_navy.call("begin_water_interception", profile_name)
@@ -65,7 +94,6 @@ func _update_department_response() -> void:
 		police_tier = 1
 	if wanted_level >= 3:
 		police_tier = 2
-
 	if police_tier != _last_police_tier and _police != null:
 		_last_police_tier = police_tier
 		if police_tier == 0:
