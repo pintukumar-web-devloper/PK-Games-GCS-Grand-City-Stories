@@ -10,6 +10,8 @@ signal player_audio_captured(character_id: String, audio_base64: String, sample_
 signal npc_prompt_ready(character_id: String, prompt: String)
 signal npc_reply_ready(character_id: String, text: String)
 signal npc_audio_ready(character_id: String, audio_data: PackedByteArray)
+signal npc_speech_started(character_id: String)
+signal npc_speech_finished(character_id: String)
 signal ai_error(message: String)
 signal model_download_started(file_name: String)
 signal model_download_progress(file_name: String, downloaded_bytes: int, total_bytes: int)
@@ -130,6 +132,8 @@ func _connect_native_signals() -> void:
 	_connect_if_present("audioCaptured", _on_audio_captured)
 	_connect_if_present("npcReplyReady", _on_npc_reply_ready)
 	_connect_if_present("npcAudioReady", _on_npc_audio_ready)
+	_connect_if_present("speechStarted", _on_npc_speech_started)
+	_connect_if_present("speechFinished", _on_npc_speech_finished)
 	_connect_if_present("aiError", _on_ai_error)
 
 func _connect_if_present(signal_name: String, callback: Callable) -> void:
@@ -166,6 +170,12 @@ func _on_npc_reply_ready(character_id: String, text: String) -> void:
 
 func _on_npc_audio_ready(character_id: String, audio_data: PackedByteArray) -> void:
 	npc_audio_ready.emit(character_id, audio_data)
+
+func _on_npc_speech_started(character_id: String) -> void:
+	npc_speech_started.emit(character_id)
+
+func _on_npc_speech_finished(character_id: String) -> void:
+	npc_speech_finished.emit(character_id)
 
 func _on_ai_error(message: String) -> void:
 	ai_error.emit(message)
@@ -288,6 +298,8 @@ func deliver_npc_reply(reply_text: String) -> bool:
 	var character_id := _active_character_id
 	record_conversation_turn(_last_player_text, cleaned_reply)
 	npc_reply_ready.emit(character_id, cleaned_reply)
+	# Playback uses an installed offline Hindi voice on Android.
+	speak_text(character_id, cleaned_reply)
 	return true
 
 
