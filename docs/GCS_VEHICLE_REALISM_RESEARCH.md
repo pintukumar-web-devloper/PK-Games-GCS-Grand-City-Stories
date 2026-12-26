@@ -35,11 +35,11 @@ Handling should likewise be calibrated from a confirmed year/trim: mass, power/t
 - Phone-spawned road cars and bikes now use `scripts/world/gcs_drivable_vehicle.gd`, with keyboard (WASD/E/Space) and touch joystick/RUN/BRAKE/ENTER/EXIT controls, collision, a speed readout, synthesized RPM-responsive engine tone, and wheel dust while moving.
 - Driving mode displays two live rear-side camera views as left/right HUD mirror panels. The feed resolution is 224×126 and updates periodically to limit mobile rendering cost. They are camera feeds, not textures applied to the individual vehicle mirror meshes; imported models do not share a verified mirror mesh/material convention.
 - HUD mirror panels are larger and placed at the upper-left and upper-right edges for a more cinematic cockpit-style layout.
-- Rear-wheel dirt dust has a fuller particle plume and is emitted on unpaved/off-road surfaces only. Paved-road driving does not emit dirt dust.
+- Rear-wheel particles emit brown dust on unpaved/off-road surfaces. A separate grey tire-smoke plume is emitted on paved surfaces only during the game's high-speed drift state.
 - Speed limits and cylinder counts chosen for the prototype are gameplay tuning presets, not verified real-vehicle performance or recorded engine sounds. The current audio is procedural synthesis, not a licensed recording; suspension travel, gear-specific torque curves, and tire audio are not implemented.
 - The prototype does not change ambient traffic or police-response cars into player-drivable vehicles.
-- The current controller is still a simplified `CharacterBody3D` arcade controller: it does not simulate tire slip, suspension travel, differential/drivetrain behaviour, or calibrated per-gear torque curves. Real-world speed figures remain unverified for generic assets.
-- Cinematic stunt/drift replication is not part of this implementation. Vehicle presentation can be polished without recreating hazardous real-world manoeuvres.
+- The controller remains a simplified `CharacterBody3D` arcade controller. The new lateral slide is an authored game effect, not physically validated tire dynamics; suspension travel, differential/drivetrain simulation, and calibrated per-gear torque curves are still not implemented. Real-world speed figures remain unverified for generic assets.
+- Added a stylized high-speed arcade drift state for cars only: the game requires at least 18 m/s (64.8 km/h), steering input, and handbrake input (keyboard Shift or the mobile BRAKE / DRIFT control while steering). It adds lateral slide, a controlled yaw boost, and grey tire smoke on paved surfaces. This is a fictional game mechanic, not a real-world driving guide or a validated vehicle dynamics simulation.
 
 ## Sources
 
