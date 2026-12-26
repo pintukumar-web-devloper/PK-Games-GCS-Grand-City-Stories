@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 GameState="*res://scripts/autoload/game_state.gd"
 SceneFlow="*res://scripts/autoload/scene_flow.gd"
 OfflineNpcAI="*res://scripts/autoload/offline_npc_ai.gd"
+OfflineModelManager="*res://scripts/autoload/offline_model_manager.gd"
 
 [display]
 window/size/viewport_width=1920
