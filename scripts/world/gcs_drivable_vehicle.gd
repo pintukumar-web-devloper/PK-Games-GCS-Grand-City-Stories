@@ -48,12 +48,14 @@ var _lateral_speed := 0.0
 var _drift_intensity := 0.0
 var _visual_bounds := AABB(Vector3.ZERO, Vector3.ONE)
 var _has_visual_bounds := false
+var _cinematic_visual_motion: Node
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
 	_find_driver_doors(self)
 	_cache_visual_bounds(self, Transform3D.IDENTITY)
 	_setup_engine_audio()
+	_setup_cinematic_visual_motion()
 	_setup_wheel_dust()
 	if sport_bike:
 		_bike_visual = get_node_or_null("VehicleVisual") as Node3D
@@ -61,6 +63,17 @@ func _ready() -> void:
 			_bike_visual = get_child(0) as Node3D
 		if _bike_visual != null:
 			_visual_rest_rotation = _bike_visual.rotation
+
+func _setup_cinematic_visual_motion() -> void:
+	var motion_script := load("res://scripts/animation/gcs_cinematic_vehicle_motion.gd") as Script
+	if motion_script == null:
+		push_warning("GCS cinematic vehicle motion could not be loaded.")
+		return
+	_cinematic_visual_motion = Node.new()
+	_cinematic_visual_motion.name = "GCSCinematicVehicleMotion"
+	_cinematic_visual_motion.set_script(motion_script)
+	_cinematic_visual_motion.set("visual_path", NodePath("../VehicleVisual"))
+	add_child(_cinematic_visual_motion)
 
 func set_driver(driver: Node3D) -> void:
 	_driver = driver
@@ -168,6 +181,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * delta
 	move_and_slide()
+	if not sport_bike and _cinematic_visual_motion != null:
+		_cinematic_visual_motion.call("update_ground_motion", velocity, steering_input, _throttle, _drift_active, false, delta)
 	_update_gear(absf(forward_speed), top_speed, delta)
 	_update_engine_audio(delta, absf(forward_speed), top_speed)
 	_drift_intensity = clampf(absf(_lateral_speed) / 8.0, 0.0, 1.0) if _drift_active else move_toward(_drift_intensity, 0.0, delta * 2.5)
