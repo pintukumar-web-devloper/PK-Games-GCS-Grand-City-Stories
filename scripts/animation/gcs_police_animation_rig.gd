@@ -86,6 +86,16 @@ func _build_action_poses() -> void:
 	_add_pose("Fall", 0.9, [["Spine", Vector3(-0.55, 0.0, 0.0)], ["L Thigh", Vector3(0.45, 0.0, 0.0)], ["R Thigh", Vector3(0.45, 0.0, 0.0)]])
 	_add_pose("Recover", 0.85, [["Spine", Vector3(0.35, 0.0, 0.0)], ["L Thigh", Vector3(-0.25, 0.0, 0.0)], ["R Thigh", Vector3(-0.25, 0.0, 0.0)]])
 	_add_pose("ArrestPose", 0.7, [["L UpperArm", Vector3(-0.65, 0.0, 0.0)], ["R UpperArm", Vector3(-0.65, 0.0, 0.0)], ["L Forearm", Vector3(-0.45, 0.0, 0.0)], ["R Forearm", Vector3(-0.45, 0.0, 0.0)]])
+	_add_pose("Traffic_Stop_Signal", 0.65, [["R UpperArm", Vector3(-0.95, 0.0, 0.0)], ["R Forearm", Vector3(-0.22, 0.0, 0.0)], ["Spine2", Vector3(0.04, 0.0, 0.0)]])
+	_add_pose("Traffic_Go_Signal", 0.65, [["R UpperArm", Vector3(-0.45, 0.0, 0.0)], ["R Forearm", Vector3(0.0, 0.0, 0.35)]])
+	_add_pose("Traffic_Direct_Left", 0.65, [["L UpperArm", Vector3(-0.85, 0.0, 0.0)], ["L Forearm", Vector3(0.0, 0.0, 0.25)]])
+	_add_pose("Traffic_Direct_Right", 0.65, [["R UpperArm", Vector3(-0.85, 0.0, 0.0)], ["R Forearm", Vector3(0.0, 0.0, -0.25)]])
+	_add_pose("Salute", 0.8, [["R UpperArm", Vector3(-0.75, 0.0, 0.0)], ["R Forearm", Vector3(-0.65, 0.0, 0.0)], ["Neck", Vector3(0.0, 0.0, 0.04)]])
+	_add_pose("Radio_Call", 0.75, [["R UpperArm", Vector3(-0.55, 0.0, 0.0)], ["R Forearm", Vector3(-0.55, 0.0, 0.0)], ["Neck", Vector3(0.0, 0.0, 0.08)]])
+	_add_pose("Write_Ticket", 0.9, [["L UpperArm", Vector3(-0.32, 0.0, 0.0)], ["R UpperArm", Vector3(-0.40, 0.0, 0.0)], ["R Forearm", Vector3(-0.25, 0.0, 0.0)], ["Neck", Vector3(0.12, 0.0, 0.0)]])
+	_add_pose("Guide_Pedestrian", 0.8, [["R UpperArm", Vector3(-0.85, 0.0, 0.0)], ["R Forearm", Vector3(0.0, 0.0, 0.18)], ["Neck", Vector3(0.0, 0.0, 0.05)]])
+	_add_pose("Point_Direction", 0.7, [["R UpperArm", Vector3(-0.95, 0.0, 0.0)], ["R Forearm", Vector3(-0.12, 0.0, 0.0)]])
+	_add_pose("Clipboard_Check", 0.9, [["L UpperArm", Vector3(-0.30, 0.0, 0.0)], ["R UpperArm", Vector3(-0.38, 0.0, 0.0)], ["R Forearm", Vector3(0.25, 0.0, 0.0)], ["Neck", Vector3(0.14, 0.0, 0.0)]])
 
 func _add_pose(label: String, duration: float, poses: Array) -> void:
 	var anim := Animation.new()
