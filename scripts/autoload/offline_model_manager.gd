@@ -22,6 +22,15 @@ var _queue: Array[Dictionary] = []
 var _active_request: HTTPRequest
 var _active_file: Dictionary = {}
 var _busy := false
+var _last_progress_bytes := -1
+
+func _process(_delta: float) -> void:
+    if not _busy or not is_instance_valid(_active_request):
+        return
+    var downloaded := _active_request.get_downloaded_bytes()
+    if downloaded != _last_progress_bytes:
+        _last_progress_bytes = downloaded
+        download_progress.emit(str(_active_file.get("name", "unknown")), downloaded, _active_request.get_body_size())
 
 func is_model_downloaded() -> bool:
     for item in MODEL_FILES:
@@ -63,6 +72,7 @@ func _download_next() -> void:
         return
 
     _active_file = _queue.pop_front()
+    _last_progress_bytes = -1
     var file_name := str(_active_file["name"])
     _active_request = HTTPRequest.new()
     _active_request.timeout = 0.0
@@ -113,6 +123,7 @@ func _cleanup_request() -> void:
         _active_request.queue_free()
     _active_request = null
     _active_file.clear()
+    _last_progress_bytes = -1
 
 func cancel_download() -> void:
     if is_instance_valid(_active_request):
