@@ -104,6 +104,15 @@ func _on_transcript_ready(text: String) -> void:
 
 func _on_audio_captured(character_id: String, audio_base64: String, sample_rate: String) -> void:
 	player_audio_captured.emit(character_id, audio_base64, int(sample_rate))
+	if _native == null:
+		return
+	var model_dir := "user://models/gcs_hinglish_swift/"
+	var encoder_path := ProjectSettings.globalize_path(model_dir + "encoder.int8.onnx")
+	var decoder_path := ProjectSettings.globalize_path(model_dir + "decoder.int8.onnx")
+	var tokens_path := ProjectSettings.globalize_path(model_dir + "tokens.txt")
+	if _native.has_method("setAsrModelPaths") and _native.has_method("recognizeAudioBase64"):
+		_native.call("setAsrModelPaths", encoder_path, decoder_path, tokens_path)
+		_native.call("recognizeAudioBase64", audio_base64, int(sample_rate))
 
 func _on_npc_reply_ready(character_id: String, text: String) -> void:
 	npc_reply_ready.emit(character_id, text)
