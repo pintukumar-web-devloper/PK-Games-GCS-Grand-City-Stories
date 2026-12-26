@@ -159,8 +159,10 @@ func play_cinematic_activity(activity_name: String, blend: float = 0.22) -> bool
 		animation_player.stop()
 	if extra_animation_director != null:
 		extra_animation_director.call("stop_animation")
-	if action_animation_rig != null and action_animation_rig.has_method("stop_all"):
-		action_animation_rig.call("stop_all")
+	if action_animation_rig != null:
+		var rig_player := action_animation_rig.get("animation_player") as AnimationPlayer
+		if rig_player != null:
+			rig_player.stop()
 	var played := bool(_cinematic_activity_animator.call("play_activity", activity_name, blend))
 	if played:
 		current_animation = "cinematic:" + activity_name
