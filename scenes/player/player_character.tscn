@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
 [ext_resource type="PackedScene" path="res://assets/characters/hero/HumanForge.glb" id="2_hero"]
 [ext_resource type="Script" path="res://scripts/animation/gcs_cinematic_camera_polish.gd" id="3_camera_polish"]
+[ext_resource type="Script" path="res://scripts/animation/gcs_cinematic_sequence_director.gd" id="4_sequence_director"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -34,3 +35,6 @@ fov = 70.0
 
 [node name="GCSCinematicCameraPolish" type="Node" parent="."]
 script = ExtResource("3_camera_polish")
+
+[node name="GCSCinematicSequenceDirector" type="Node" parent="."]
+script = ExtResource("4_sequence_director")
