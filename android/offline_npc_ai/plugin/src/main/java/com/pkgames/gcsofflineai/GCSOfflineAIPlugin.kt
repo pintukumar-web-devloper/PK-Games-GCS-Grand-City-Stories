@@ -240,7 +240,7 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
                         modelConfig = modelConfig,
                         decodingMethod = "greedy_search"
                     )
-                    OfflineRecognizer(config).also { recognizer = it }
+                    OfflineRecognizer(config = config).also { recognizer = it }
                 }
 
                 val pcm = Base64.decode(audioBase64, Base64.DEFAULT)
