@@ -321,7 +321,7 @@ func _draw() -> void:
 	draw_arc(jump_center, 48.0, 0.0, TAU, 40, Color(0.48, 0.78, 0.98, 0.9), 3.0)
 	var interaction_label := "EXIT" if _vehicle_driving else ("ENTER" if _vehicle_nearby else "JUMP")
 	draw_string(ThemeDB.fallback_font, jump_center + Vector2(-31, 7), interaction_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.96, 1.0))
-	_draw_action_button(_fire_rect(), "BRAKE" if _vehicle_driving else "FIRE", Color(0.62, 0.16, 0.12, 0.82))
+	_draw_action_button(_fire_rect(), "BRAKE / DRIFT" if _vehicle_driving else "FIRE", Color(0.62, 0.16, 0.12, 0.82))
 	if _vehicle_driving:
 		var speed_text := "%03d km/h   GEAR %d" % [int(_vehicle_speed_kph), _vehicle_gear]
 		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 60.0, 42.0), speed_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.83))
