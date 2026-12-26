@@ -107,3 +107,57 @@ func _on_npc_audio_ready(character_id: String, audio_data: PackedByteArray) -> v
 
 func _on_ai_error(message: String) -> void:
 	ai_error.emit(message)
+
+
+# Conversation context manager.
+# This prepares bounded NPC context for a future on-device LLM; it does not
+# perform inference or access the microphone by itself.
+const MAX_HISTORY_TURNS := 4
+const MAX_UTTERANCE_CHARS := 320
+
+var _active_character_id := ""
+var _conversation_history: Dictionary = {}
+
+func begin_conversation(character_id: String) -> bool:
+	if not CHARACTER_PROFILES.has(character_id):
+		ai_error.emit("इस NPC की बातचीत प्रोफ़ाइल उपलब्ध नहीं है।")
+		return false
+	_active_character_id = character_id
+	_conversation_history[character_id] = []
+	return true
+
+func end_conversation() -> void:
+	_active_character_id = ""
+
+func get_active_character_id() -> String:
+	return _active_character_id
+
+func record_conversation_turn(player_text: String, npc_text: String) -> void:
+	if _active_character_id.is_empty():
+		return
+	var turns: Array = _conversation_history.get(_active_character_id, [])
+	turns.append({
+		"player": _limit_utterance(player_text),
+		"npc": _limit_utterance(npc_text)
+	})
+	while turns.size() > MAX_HISTORY_TURNS:
+		turns.pop_front()
+	_conversation_history[_active_character_id] = turns
+
+func build_character_context(character_id: String) -> Dictionary:
+	var profile: Dictionary = get_character_profile(character_id)
+	return {
+		"character_id": character_id,
+		"display_name": profile.get("display_name", "नागरिक"),
+		"personality": profile.get("personality", "सामान्य और विनम्र हिंदी बातचीत।"),
+		"voice_id": profile.get("voice_id", "hindi_default_01"),
+		"conversation_history": _conversation_history.get(character_id, []).duplicate(true),
+		"language": "hi-IN",
+		"max_history_turns": MAX_HISTORY_TURNS
+	}
+
+func _limit_utterance(value: String) -> String:
+	var cleaned := value.strip_edges()
+	if cleaned.length() > MAX_UTTERANCE_CHARS:
+		cleaned = cleaned.substr(0, MAX_UTTERANCE_CHARS)
+	return cleaned
