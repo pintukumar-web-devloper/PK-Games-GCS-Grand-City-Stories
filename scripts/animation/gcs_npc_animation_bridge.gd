@@ -17,6 +17,7 @@ var _weapon_type := ""
 var _resolved: Dictionary = {}
 var _weapon_variants: Dictionary = {}
 var _weapon_library: AnimationLibrary
+var _activity_animator: Node
 
 func _ready() -> void:
 	var visual := get_node_or_null(visual_path)
@@ -28,8 +29,33 @@ func _ready() -> void:
 	_skeleton = _find_skeleton(visual)
 	if _player == null and _skeleton != null:
 		_create_procedural_locomotion()
+	if _skeleton != null:
+		_setup_cinematic_activities()
 	if _player == null:
 		push_warning("GCSNPCAnimationBridge: model has no AnimationPlayer; procedural movement remains active.")
+
+func _setup_cinematic_activities() -> void:
+	var animator_script := load("res://scripts/animation/gcs_cinematic_activity_animator.gd") as Script
+	if animator_script == null:
+		push_warning("GCSNPCAnimationBridge: cinematic activity animator script missing.")
+		return
+	_activity_animator = Node.new()
+	_activity_animator.name = "GCSCinematicActivityAnimator"
+	_activity_animator.set_script(animator_script)
+	add_child(_activity_animator)
+	_activity_animator.set("visual_path", _activity_animator.get_path_to(_visual))
+
+func play_cinematic_activity(activity_name: String, blend: float = 0.22) -> bool:
+	if _activity_animator == null:
+		return false
+	if _player != null:
+		_player.stop()
+	return bool(_activity_animator.call("play_activity", activity_name, blend))
+
+func stop_cinematic_activity() -> void:
+	if _activity_animator != null:
+		_activity_animator.call("stop_activity")
+	_play_locomotion()
 
 func set_locomotion(speed: float) -> void:
 	if speed > 4.0:
