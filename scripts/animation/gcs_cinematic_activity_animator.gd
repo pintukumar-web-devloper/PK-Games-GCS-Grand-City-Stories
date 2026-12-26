@@ -463,22 +463,50 @@ func _add_role_track(clip: Animation, role: String, axis: Vector3, amplitude: fl
 			clip.track_insert_key(track, clip.length * 0.72, rest * offset)
 			clip.track_insert_key(track, clip.length, rest)
 
+func get_rig_diagnostics() -> Dictionary:
+	var role_counts := {
+		"spine": 0, "chest": 0, "neck": 0,
+		"left_arm": 0, "right_arm": 0,
+		"left_forearm": 0, "right_forearm": 0,
+		"left_leg": 0, "right_leg": 0
+	}
+	if _skeleton == null:
+		return {"skeleton_found": false, "bone_count": 0, "mapped_roles": role_counts, "missing_roles": role_counts.keys()}
+	for bone_index in range(_skeleton.get_bone_count()):
+		var role := _bone_role(_skeleton.get_bone_name(bone_index))
+		if role_counts.has(role):
+			role_counts[role] += 1
+	var missing: Array[String] = []
+	for role in role_counts:
+		if role_counts[role] == 0:
+			missing.append(role)
+	return {
+		"skeleton_found": true,
+		"bone_count": _skeleton.get_bone_count(),
+		"mapped_roles": role_counts,
+		"missing_roles": missing,
+		"ready_for_full_body_activity": missing.is_empty()
+	}
+
 func _bone_role(bone_name: String) -> String:
-	var name := bone_name.to_lower().replace("mixamorig:", "").replace("_", "").replace(".", "").replace(" ", "")
+	var name := bone_name.to_lower().replace("mixamorig:", "").replace("mixamorig", "")
+	name = name.replace("_", "").replace(".", "").replace("-", "").replace(" ", "")
+	var is_left := name.contains("left") or name.begins_with("l") or name.contains("bip01l") or name.contains("arm_l")
+	var is_right := name.contains("right") or name.begins_with("r") or name.contains("bip01r") or name.contains("arm_r")
 	if name.contains("forearm") or name.contains("lowerarm"):
-		if name.contains("left") or name.begins_with("l"):
+		if is_left:
 			return "left_forearm"
-		if name.contains("right") or name.begins_with("r"):
+		if is_right:
 			return "right_forearm"
-	if name.contains("upperarm") or name.contains("shoulder"):
-		if name.contains("left") or name.begins_with("l"):
+	if name.contains("upperarm") or name.contains("shoulder") or name.contains("clavicle"):
+		if is_left:
 			return "left_arm"
-		if name.contains("right") or name.begins_with("r"):
+		if is_right:
 			return "right_arm"
 	if name.contains("thigh") or name.contains("upleg") or name.contains("upperleg"):
-		if name.contains("left") or name.begins_with("l"):
+		if is_left:
 			return "left_leg"
-		if name.contains("right") or name.begins_with("r"):
+		if is_right:
 			return "right_leg"
 	if name.contains("spine"):
 		if name.contains("2") or name.contains("3") or name.contains("chest"):
