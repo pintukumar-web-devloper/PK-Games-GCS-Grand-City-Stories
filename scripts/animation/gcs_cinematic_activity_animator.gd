@@ -491,8 +491,8 @@ func get_rig_diagnostics() -> Dictionary:
 func _bone_role(bone_name: String) -> String:
 	var name := bone_name.to_lower().replace("mixamorig:", "").replace("mixamorig", "")
 	name = name.replace("_", "").replace(".", "").replace("-", "").replace(" ", "")
-	var is_left := name.contains("left") or name.begins_with("l") or name.contains("bip01l") or name.contains("arm_l")
-	var is_right := name.contains("right") or name.begins_with("r") or name.contains("bip01r") or name.contains("arm_r")
+	var is_left := name.contains("left") or name.contains("bip01l") or name.begins_with("lupperarm") or name.begins_with("lforearm") or name.begins_with("lthigh") or name.begins_with("lshoulder") or name.ends_with("arml") or name.ends_with("forearml") or name.ends_with("thighl")
+	var is_right := name.contains("right") or name.contains("bip01r") or name.begins_with("rupperarm") or name.begins_with("rforearm") or name.begins_with("rthigh") or name.begins_with("rshoulder") or name.ends_with("armr") or name.ends_with("forearmr") or name.ends_with("thighr")
 	if name.contains("forearm") or name.contains("lowerarm"):
 		if is_left:
 			return "left_forearm"
