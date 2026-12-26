@@ -633,17 +633,22 @@ func _make_drivable_vehicle(model: Node3D, label: String) -> CharacterBody3D:
 		vehicle.set("engine_cylinders", 8)
 		vehicle.set("engine_idle_rpm", 700.0)
 		vehicle.set("engine_redline_rpm", 6200.0)
-		vehicle.set("game_speed_limit_kph", 210.0)
+		vehicle.set("game_speed_limit_kph", 250.0)
+		vehicle.set("game_acceleration_mps2", 5.7)
+		vehicle.set("game_brake_deceleration_mps2", 8.5)
 	elif normalized.contains("range rover"):
 		vehicle.set("engine_cylinders", 6)
 		vehicle.set("engine_idle_rpm", 800.0)
 		vehicle.set("engine_redline_rpm", 6500.0)
 		vehicle.set("game_speed_limit_kph", 210.0)
+		vehicle.set("game_acceleration_mps2", 4.0)
+		vehicle.set("game_brake_deceleration_mps2", 8.5)
 	elif normalized.contains("race") or normalized.contains("supercar"):
 		vehicle.set("engine_cylinders", 8)
 		vehicle.set("engine_idle_rpm", 950.0)
 		vehicle.set("engine_redline_rpm", 8500.0)
 		vehicle.set("game_speed_limit_kph", 280.0)
+		vehicle.set("game_acceleration_mps2", 7.0)
 	elif is_bike:
 		var bike_cylinders := 4 if normalized.contains("superbike") or normalized.contains("track") else (2 if normalized.contains("650") or normalized.contains("cruiser") or normalized.contains("cafe") else 1)
 		vehicle.set("engine_cylinders", bike_cylinders)
