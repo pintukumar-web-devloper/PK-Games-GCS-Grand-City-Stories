@@ -1,41 +1,35 @@
-# GCS Offline NPC Voice System
+# GCS Offline NPC Voice — Update 2 proposal
 
-Godot 4.3 Android plugin source for the Angel Valley civilian NPC voice feature.
+**Status: postponed. This feature is not included or enabled in the current game version.**
 
-## Source implementation
+The source implementation is retained in this repository for possible use in GCS Update 2, but is disconnected from the current Godot project:
+- No NPC voice HUD is loaded in the current world.
+- The offline AI and model downloader are not registered as current-game autoloads.
+- The Android export plugin is disabled in the current project.
+- The current version does not download the voice/AI models.
 
-- User-started Android microphone capture: mono PCM16 at 16 kHz, capped at 8 seconds per turn.
-- Local sherpa-onnx Whisper ASR using the INT8 Hinglish Swift encoder, decoder and tokens files.
-- Local NPC response generation using llama.cpp on ARM64 and the Qwen2.5-0.5B-Instruct Q4_K_M GGUF model.
-- ASR and LLM are loaded sequentially: the ASR recognizer is released before local LLM inference to reduce peak memory on 4 GB phones.
-- Hindi response playback through Android TextToSpeech, selecting only an installed Hindi voice marked as offline.
-- Godot conversation profiles and four-turn context history.
-- World HUD voice panel: first-run model setup, download progress, talk button for a nearby civilian, recognized-text/reply status, stop button, and automatic listening for the next turn after the NPC finishes speaking.
-- Godot Android Plugin v2 export packaging files under `addons/GCSOfflineAI/`.
+## What the proposed feature would do
 
-## First-run model downloads
+If the community votes to include it, a player could walk near a civilian NPC and speak through the phone microphone in Hindi/Hinglish. The game would transcribe the player's speech, generate a short NPC response with a local AI model, and speak the reply using an available offline Hindi Text-to-Speech voice. The conversation could continue turn by turn without cloud AI inference.
 
-The first setup downloads the ASR model files (about 161 MB total) and the Qwen GGUF model (about 491 MB). The total is approximately 650 MB. A connection is required for this first download; model inference is local afterward. Files are stored in app-private `user://models/gcs_hinglish_swift/` storage and are not committed to GitHub.
+## Download size and offline behavior
 
-The downloader checks minimum file sizes and retries incomplete files. It downloads files one at a time.
+The currently prototyped model set is approximately **650 MB** in total:
+- Hinglish speech recognition model: approximately 161 MB.
+- Local NPC response model: approximately 491 MB.
 
-## Hindi voice requirement
+The first setup would require an internet connection to download the models. After the download, speech recognition and AI response generation are intended to run locally/offline. Hindi speech playback currently depends on an offline Hindi voice being installed in Android; a bundled standalone Hindi TTS model has not been completed.
 
-NPC speech uses Android's installed Text-to-Speech engine. The plugin selects a Hindi voice only when Android marks it as not requiring a network connection. If the phone has no offline Hindi voice installed, Android Settings must be used to install one; the game reports a clear error rather than silently using a cloud voice.
+## Update 2 community vote — planned
 
-## Build and package
+The in-game proposal presents two choices:
+1. **YES** — include Offline NPC Voice in a future update.
+2. **NO** — do not include it in a future update.
 
-The workflow `.github/workflows/build-offline-npc-ai.yml`:
-1. Builds the ARM64 Android AAR with the llama.cpp native runtime and sherpa-onnx.
-2. Copies the AAR into the Godot v2 plugin package.
-3. Uploads the `GCSOfflineAI-GodotAddon` artifact.
+Voting is **not open in the current version**. When Update 2 voting is implemented, it must use a shared vote service so all players see the same total vote count and live YES/NO percentages. Percentages must be calculated from recorded votes, not invented or stored only on an individual phone. One vote per player/account should be enforced by the vote service.
 
-The artifact is the Android plugin package, not a complete game APK.
+## Engineering notes retained for Update 2
 
-## Verification status and limits
+The Android/Godot prototype sources remain in the repository under the offline NPC AI source folders and scripts. They are not active in the current project. The Android build workflow is retained as development infrastructure only.
 
-- Earlier ASR-only and Android TTS plugin revisions passed the Android AAR build.
-- The current llama.cpp-integrated AAR and Godot addon package must pass the latest GitHub Actions build before they are considered build-verified.
-- No Android device test has been completed yet. Microphone permission, Hindi ASR quality, model load time, memory pressure, thermal behavior, battery use, offline Hindi voice availability and repeated conversation turns still require one consolidated test on the target phone.
-- The 0.5B model is intentionally small for a 4 GB device; response quality and speed will be limited compared with larger models.
-- Do not describe the feature as fully operational until the native build succeeds and the target Android device test passes.
+No Android device test has been completed. The feature must not be described as ready until a successful native build, a real device test, and the shared voting service are complete.
