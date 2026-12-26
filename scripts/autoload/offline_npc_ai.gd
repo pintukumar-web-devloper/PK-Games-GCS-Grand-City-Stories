@@ -166,7 +166,10 @@ func _on_audio_captured(character_id: String, audio_base64: String, sample_rate:
 		_native.call("recognizeAudioBase64", audio_base64, int(sample_rate))
 
 func _on_npc_reply_ready(character_id: String, text: String) -> void:
-	npc_reply_ready.emit(character_id, text)
+	if character_id == _active_character_id:
+		deliver_npc_reply(text)
+	else:
+		npc_reply_ready.emit(character_id, text)
 
 func _on_npc_audio_ready(character_id: String, audio_data: PackedByteArray) -> void:
 	npc_audio_ready.emit(character_id, audio_data)
@@ -261,6 +264,9 @@ func build_npc_prompt(character_id: String, player_text: String, game_context: D
 
 # High-level voice conversation flow. ASR/LLM/TTS engines plug into these signals.
 func start_voice_conversation(character_id: String) -> bool:
+	if not has_node("/root/OfflineModelManager") or not get_node("/root/OfflineModelManager").is_model_downloaded():
+		ai_error.emit("पहले Offline Voice Setup पूरा करें और ASR तथा NPC AI मॉडल डाउनलोड करें।")
+		return false
 	if not begin_conversation(character_id):
 		return false
 	if not start_listening(character_id):
@@ -283,8 +289,17 @@ func submit_player_transcript(player_text: String, game_context: Dictionary = {}
 		ai_error.emit("आवाज़ से कोई स्पष्ट शब्द नहीं मिला।")
 		return false
 	_last_player_text = cleaned_text
-	var prompt := build_npc_prompt(_active_character_id, cleaned_text, game_context)
-	npc_prompt_ready.emit(_active_character_id, prompt)
+	var character_id := _active_character_id
+	var prompt := build_npc_prompt(character_id, cleaned_text, game_context)
+	npc_prompt_ready.emit(character_id, prompt)
+	if _native == null or not _native.has_method("generateNpcReply"):
+		ai_error.emit("Android plugin में Local NPC AI runtime उपलब्ध नहीं है।")
+		return false
+	var model_path := ProjectSettings.globalize_path("user://models/gcs_hinglish_swift/qwen2.5-0.5b-instruct-q4_k_m.gguf")
+	if not FileAccess.file_exists(model_path):
+		ai_error.emit("Local NPC AI मॉडल डाउनलोड नहीं हुआ है। Offline Voice Setup दोबारा चलाएँ।")
+		return false
+	_native.call("generateNpcReply", character_id, prompt, model_path)
 	return true
 
 
