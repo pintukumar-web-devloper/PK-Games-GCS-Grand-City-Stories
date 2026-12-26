@@ -72,7 +72,8 @@ func get_driver() -> Node3D:
 	return _driver
 
 func get_speed_kph() -> float:
-	return velocity.length() * 3.6
+	# Ground speed only; ignore vertical bounce.
+	return Vector2(velocity.x, velocity.z).length() * 3.6
 
 func get_gear() -> int:
 	return _gear
