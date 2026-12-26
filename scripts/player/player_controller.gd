@@ -46,6 +46,7 @@ var _driving_vehicle: CharacterBody3D
 var _nearby_vehicle: CharacterBody3D
 var _vehicle_action_animator: Node
 var _vehicle_transitioning := false
+var _cinematic_camera_director: Node
 
 func _ready() -> void:
 	camera_yaw = rotation.y
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_setup_action_animation_rig()
 	_setup_weapon_animation_bridge()
 	_setup_mobile_hud()
+	_setup_cinematic_camera_director()
 	_equip_weapon(0)
 
 func _setup_extra_animations() -> void:
@@ -136,6 +138,16 @@ func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	if played:
 		current_animation = state_name
 	return played
+
+func _setup_cinematic_camera_director() -> void:
+	var director_script := load("res://scripts/animation/gcs_cinematic_camera_director.gd") as Script
+	if director_script == null:
+		push_warning("GCS cinematic camera director could not be loaded.")
+		return
+	_cinematic_camera_director = Node.new()
+	_cinematic_camera_director.name = "GCSCinematicCameraDirector"
+	_cinematic_camera_director.set_script(director_script)
+	add_child(_cinematic_camera_director)
 
 func _setup_mobile_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -586,6 +598,8 @@ func _physics_process(delta: float) -> void:
 		_was_airborne = true
 		jump_started = true
 		play_extra_animation("Run Jump")
+		if _cinematic_camera_director != null:
+			_cinematic_camera_director.call("play_landing_impact", 0.22)
 		_landing_animation_lock = 0.25
 	if not jump_started:
 		if not is_on_floor():
@@ -595,6 +609,8 @@ func _physics_process(delta: float) -> void:
 				_was_airborne = false
 				_landing_animation_lock = 0.45
 				play_extra_animation("Land Three Point")
+				if _cinematic_camera_director != null:
+					_cinematic_camera_director.call("play_landing_impact", 1.0)
 			velocity.y = maxf(velocity.y, 0.0)
 	move_and_slide()
 	if _landing_animation_lock > 0.0:
