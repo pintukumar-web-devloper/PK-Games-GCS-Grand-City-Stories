@@ -245,6 +245,13 @@ func _build_settings() -> void:
 	proposal_text.custom_minimum_size = Vector2(800, 230)
 	proposal.add_child(proposal_text)
 	stack.add_child(proposal)
+	var yes_option := _button("YES — INCLUDE IN UPDATE 2", func(): pass, 390)
+	yes_option.disabled = true
+	stack.add_child(yes_option)
+	var no_option := _button("NO — DO NOT INCLUDE", func(): pass, 390)
+	no_option.disabled = true
+	stack.add_child(no_option)
+	stack.add_child(_label("Voting opens in Update 2. These options are not accepting votes yet.", 14))
 	stack.add_child(_button("BACK TO MENU", func(): SceneFlow.go_to_menu(), 320))
 
 func _build_city_loading() -> void:
