@@ -179,6 +179,10 @@ func _on_npc_speech_started(character_id: String) -> void:
 
 func _on_npc_speech_finished(character_id: String) -> void:
 	npc_speech_finished.emit(character_id)
+	# Keep the active conversation hands-free: listen for the next turn only
+	# after the NPC has finished speaking. Ending the conversation stops this loop.
+	if character_id == _active_character_id and _native != null and _native.has_method("startListening"):
+		_native.call("startListening", character_id)
 
 func _on_ai_error(message: String) -> void:
 	ai_error.emit(message)
