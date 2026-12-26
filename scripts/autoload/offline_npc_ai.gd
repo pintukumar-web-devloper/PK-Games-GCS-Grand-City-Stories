@@ -7,6 +7,7 @@ signal listening_started
 signal listening_stopped
 signal player_transcript_ready(text: String)
 signal player_audio_captured(character_id: String, audio_base64: String, sample_rate: int)
+signal npc_prompt_ready(character_id: String, prompt: String)
 signal npc_reply_ready(character_id: String, text: String)
 signal npc_audio_ready(character_id: String, audio_data: PackedByteArray)
 signal ai_error(message: String)
@@ -189,3 +190,48 @@ func build_npc_prompt(character_id: String, player_text: String, game_context: D
 		"NPC reply:"
 	]
 	return "\n".join(prompt_parts)
+
+
+# High-level voice conversation flow. ASR/LLM/TTS engines plug into these signals.
+func start_voice_conversation(character_id: String) -> bool:
+	if not begin_conversation(character_id):
+		return false
+	if not start_listening(character_id):
+		end_conversation()
+		return false
+	return true
+
+
+func stop_voice_conversation() -> void:
+	stop_listening()
+	end_conversation()
+
+
+func submit_player_transcript(player_text: String, game_context: Dictionary = {}) -> bool:
+	if _active_character_id.is_empty():
+		ai_error.emit("पहले किसी NPC के साथ बातचीत शुरू करें।")
+		return false
+	var cleaned_text := _limit_utterance(player_text)
+	if cleaned_text.is_empty():
+		ai_error.emit("आवाज़ से कोई स्पष्ट शब्द नहीं मिला।")
+		return false
+	_last_player_text = cleaned_text
+	var prompt := build_npc_prompt(_active_character_id, cleaned_text, game_context)
+	npc_prompt_ready.emit(_active_character_id, prompt)
+	return true
+
+
+func deliver_npc_reply(reply_text: String) -> bool:
+	if _active_character_id.is_empty():
+		ai_error.emit("NPC का जवाब देने के लिए सक्रिय बातचीत नहीं है।")
+		return false
+	var cleaned_reply := _limit_utterance(reply_text)
+	if cleaned_reply.is_empty():
+		return false
+	var character_id := _active_character_id
+	record_conversation_turn(_last_player_text, cleaned_reply)
+	npc_reply_ready.emit(character_id, cleaned_reply)
+	return true
+
+
+var _last_player_text := ""
