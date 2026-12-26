@@ -199,6 +199,7 @@ func _build_settings() -> void:
 	var stack := _center_stack()
 	stack.position = Vector2(-440, -460)
 	stack.size = Vector2(880, 920)
+	stack.add_theme_constant_override("separation", 8)
 	stack.add_child(_label("SETTINGS", 46))
 	stack.add_child(_label("CONTROL LAYOUT", 20))
 	var joystick_label := _label("Movement control", 18, false)
