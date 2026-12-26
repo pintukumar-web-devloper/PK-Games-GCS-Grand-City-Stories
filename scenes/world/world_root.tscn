@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_root.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_character.tscn" id="2_player"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/world/gcs_jungle_wildlife.gd" id="23_wildlife"]
 [ext_resource type="Script" path="res://scripts/world/angel_valley_ocean_defence.gd" id="24_ocean_defence"]
 [ext_resource type="Script" path="res://scripts/world/gcs_department_dispatch.gd" id="25_dispatch"]
+[ext_resource type="Script" path="res://scripts/world/gcs_arrest_flow.gd" id="26_arrest"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -60,7 +61,6 @@ position = Vector3(0, 0, 0)
 [node name="AngelValleyRebuiltCity" parent="." instance=ExtResource("5_city")]
 position = Vector3(0, 0, 0)
 
-
 [node name="CityNPCCrowd" parent="." instance=ExtResource("11_npc_crowd")]
 
 [node name="CityVehicleFleet" parent="." instance=ExtResource("12_vehicle_fleet")]
@@ -91,6 +91,9 @@ script = ExtResource("23_wildlife")
 
 [node name="AngelValleyOceanNavyAirForce" type="Node3D" parent="."]
 script = ExtResource("24_ocean_defence")
+
+[node name="GCSArrestFlow" type="Node" parent="."]
+script = ExtResource("26_arrest")
 
 [node name="GCSDepartmentDispatch" type="Node" parent="."]
 script = ExtResource("25_dispatch")
