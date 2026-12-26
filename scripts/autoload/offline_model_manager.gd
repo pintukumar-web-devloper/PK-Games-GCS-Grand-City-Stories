@@ -38,7 +38,10 @@ func is_model_downloaded() -> bool:
         if not FileAccess.file_exists(path):
             return false
         var file := FileAccess.open(path, FileAccess.READ)
-        if file == null or file.get_length() <= 0:
+        if file == null:
+            return false
+        var minimum_bytes := int(item.get("expected_bytes", 1) * 0.90)
+        if file.get_length() < minimum_bytes:
             return false
     return true
 
@@ -100,8 +103,9 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
         return
 
     var file := FileAccess.open(local_path, FileAccess.READ)
-    if file == null or file.get_length() <= 0:
-        _fail_active("डाउनलोड की गई फाइल खाली या पढ़ने योग्य नहीं है।")
+    var minimum_bytes := int(_active_file.get("expected_bytes", 1) * 0.90)
+    if file == null or file.get_length() < minimum_bytes:
+        _fail_active("डाउनलोड की गई मॉडल फाइल अधूरी या पढ़ने योग्य नहीं है।")
         return
 
     download_finished.emit(file_name, local_path)
