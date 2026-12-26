@@ -129,6 +129,7 @@ func begin_conversation(character_id: String) -> bool:
 		ai_error.emit("इस NPC की बातचीत प्रोफ़ाइल उपलब्ध नहीं है।")
 		return false
 	_active_character_id = character_id
+	_last_player_text = ""
 	_conversation_history[character_id] = []
 	return true
 
