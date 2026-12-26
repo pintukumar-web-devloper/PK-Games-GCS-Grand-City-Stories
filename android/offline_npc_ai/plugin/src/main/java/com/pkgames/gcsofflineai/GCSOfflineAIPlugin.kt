@@ -26,8 +26,8 @@ import kotlin.concurrent.thread
 /**
  * GCS Android microphone capture bridge.
  *
- * This class captures a short, user-initiated mono PCM16 clip. It does not
- * upload audio or perform speech recognition, LLM inference, or TTS.
+ * This class captures a short, user-initiated mono PCM16 clip and runs local
+ * sherpa-onnx Whisper ASR. It does not upload audio or perform LLM inference/TTS.
  */
 class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
 
@@ -220,23 +220,26 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
                 if (!encoder.isFile || !decoder.isFile || !tokens.isFile) {
                     throw IllegalStateException("Hindi/Hinglish मॉडल फाइलें अभी डाउनलोड नहीं हुई हैं।")
                 }
-                val activeRecognizer = recognizer ?: OfflineRecognizer(
-                    config = OfflineRecognizerConfig(
-                        featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
-                        modelConfig = OfflineModelConfig(
-                            whisper = OfflineWhisperModelConfig(
-                                encoder = encoder.absolutePath,
-                                decoder = decoder.absolutePath,
-                                language = "hi",
-                                task = "transcribe"
-                            ),
-                            tokens = tokens.absolutePath,
-                            numThreads = 2,
-                            provider = "cpu"
-                        ),
-                        decodingMethod = "greedy_search"
-                    )
-                ).also { recognizer = it }
+                val activeRecognizer = recognizer ?: run {
+                    val whisper = OfflineWhisperModelConfig.builder()
+                        .setEncoder(encoder.absolutePath)
+                        .setDecoder(decoder.absolutePath)
+                        .setLanguage("hi")
+                        .setTask("transcribe")
+                        .build()
+                    val modelConfig = OfflineModelConfig.builder()
+                        .setWhisper(whisper)
+                        .setTokens(tokens.absolutePath)
+                        .setNumThreads(2)
+                        .setProvider("cpu")
+                        .setDebug(false)
+                        .build()
+                    val config = OfflineRecognizerConfig.builder()
+                        .setOfflineModelConfig(modelConfig)
+                        .setDecodingMethod("greedy_search")
+                        .build()
+                    OfflineRecognizer(config).also { recognizer = it }
+                }
 
                 val pcm = Base64.decode(audioBase64, Base64.DEFAULT)
                 if (pcm.size < 2) throw IllegalArgumentException("रिकॉर्डिंग खाली है।")
