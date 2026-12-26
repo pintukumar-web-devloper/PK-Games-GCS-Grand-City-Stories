@@ -78,6 +78,12 @@ func _ready() -> void:
 	_setup_live_mirrors()
 
 func _process(delta: float) -> void:
+	if _vehicle_driving and is_instance_valid(_mirror_vehicle):
+		if _mirror_vehicle.has_method("get_speed_kph"):
+			_vehicle_speed_kph = float(_mirror_vehicle.call("get_speed_kph"))
+		if _mirror_vehicle.has_method("get_gear"):
+			_vehicle_gear = int(_mirror_vehicle.call("get_gear"))
+		queue_redraw()
 	if not _vehicle_driving or not is_instance_valid(_mirror_vehicle):
 		for viewport in _mirror_viewports:
 			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
