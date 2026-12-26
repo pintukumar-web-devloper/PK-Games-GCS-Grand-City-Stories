@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "android/offline_npc_ai/**"
+      - "addons/GCSOfflineAI/**"
+      - "project.godot"
       - ".github/workflows/build-offline-npc-ai.yml"
 
 jobs:
@@ -16,6 +18,8 @@ jobs:
         with:
           sparse-checkout: |
             android/offline_npc_ai
+            addons/GCSOfflineAI
+            project.godot
             .github/workflows/build-offline-npc-ai.yml
 
       - name: Set up Java 17
@@ -47,9 +51,14 @@ jobs:
         working-directory: android/offline_npc_ai
         run: gradle :plugin:assembleRelease --no-daemon
 
-      - name: Upload plugin AAR
+      - name: Assemble Godot Android plugin package
+        run: |
+          mkdir -p addons/GCSOfflineAI/bin
+          cp android/offline_npc_ai/plugin/build/outputs/aar/GCSOfflineAI-release.aar addons/GCSOfflineAI/bin/GCSOfflineAI-release.aar
+
+      - name: Upload Godot Android plugin package
         uses: actions/upload-artifact@v4
         with:
-          name: GCSOfflineAI-release-aar
-          path: android/offline_npc_ai/plugin/build/outputs/aar/GCSOfflineAI-release.aar
+          name: GCSOfflineAI-GodotAddon
+          path: addons/GCSOfflineAI/
           if-no-files-found: error
