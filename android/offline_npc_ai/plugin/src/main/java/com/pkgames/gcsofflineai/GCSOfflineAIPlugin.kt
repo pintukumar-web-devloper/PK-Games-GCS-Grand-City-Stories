@@ -65,7 +65,7 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             return
         }
         pendingCharacterId = characterId
-        val activity = activity
+        val activity = getActivity()
         if (activity == null) {
             emitError("Android Activity उपलब्ध नहीं है।")
             return
@@ -128,7 +128,7 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             }
             recorder = audioRecord
             audioRecord.startRecording()
-            runOnUiThread { emitSignal(LISTENING_STARTED.name) }
+            getActivity()?.runOnUiThread { emitSignal(LISTENING_STARTED.name) }
 
             val output = ByteArrayOutputStream()
             val buffer = ByteArray(4096)
@@ -146,7 +146,7 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             val captured = output.toByteArray()
             if (captured.isNotEmpty()) {
                 val encoded = Base64.encodeToString(captured, Base64.NO_WRAP)
-                runOnUiThread {
+                getActivity()?.runOnUiThread {
                     emitSignal(
                         AUDIO_CAPTURED.name,
                         pendingCharacterId,
@@ -170,7 +170,7 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
             audioRecord?.release()
             recorder = null
             captureActive.set(false)
-            runOnUiThread { emitSignal(LISTENING_STOPPED.name) }
+            getActivity()?.runOnUiThread { emitSignal(LISTENING_STOPPED.name) }
         }
     }
 
@@ -188,6 +188,6 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     private fun emitError(message: String) {
-        runOnUiThread { emitSignal(AI_ERROR.name, message) }
+        getActivity()?.runOnUiThread { emitSignal(AI_ERROR.name, message) }
     }
 }
