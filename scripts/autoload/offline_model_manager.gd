@@ -15,7 +15,12 @@ const MODEL_BASE_URL := "https://huggingface.co/parismitaglobalsolutions/indicco
 const MODEL_FILES := [
     {"name": "encoder.int8.onnx", "expected_bytes": 29100000},
     {"name": "decoder.int8.onnx", "expected_bytes": 131000000},
-    {"name": "tokens.txt", "expected_bytes": 817000}
+    {"name": "tokens.txt", "expected_bytes": 817000},
+    {
+        "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "expected_bytes": 491000000,
+        "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf?download=true"
+    }
 ]
 
 var _queue: Array[Dictionary] = []
@@ -85,7 +90,7 @@ func _download_next() -> void:
     _active_request.request_completed.connect(_on_request_completed)
     download_started.emit(file_name)
 
-    var url := MODEL_BASE_URL + file_name + "?download=true"
+    var url := str(_active_file.get("url", MODEL_BASE_URL + file_name + "?download=true"))
     var error := _active_request.request(url)
     if error != OK:
         _fail_active("डाउनलोड अनुरोध शुरू नहीं हो सका: " + str(error))
