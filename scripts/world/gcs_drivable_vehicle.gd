@@ -12,9 +12,10 @@ signal gear_changed(gear: int)
 @export var electric_drive := false
 @export var engine_audio_enabled := true
 
-const FORWARD_ACCELERATION := 8.5
-const BRAKE_ACCELERATION := 25.0
-const ROLLING_DRAG := 1.8
+## Tunable game-side estimates; these are not a certified vehicle simulation.
+@export_range(1.0, 10.0, 0.1) var game_acceleration_mps2 := 4.0
+@export_range(4.0, 12.0, 0.1) var game_brake_deceleration_mps2 := 8.5
+@export_range(0.1, 1.5, 0.05) var game_rolling_drag_mps2 := 0.4
 const STEERING_RATE := 1.15
 const REVERSE_SPEED_KPH := 24.0
 const AUDIO_SAMPLE_RATE := 22050.0
@@ -102,16 +103,18 @@ func _physics_process(delta: float) -> void:
 	var high_speed_drift := not sport_bike and current_speed >= 18.0 and absf(steering_input) >= 0.22 and handbrake_requested
 	_drift_active = high_speed_drift
 	if brake_requested and not high_speed_drift:
-		forward_speed = move_toward(forward_speed, 0.0, BRAKE_ACCELERATION * delta)
+		forward_speed = move_toward(forward_speed, 0.0, game_brake_deceleration_mps2 * delta)
 	elif _throttle > 0.08:
-		forward_speed += FORWARD_ACCELERATION * _throttle * delta
+		var speed_ratio := clampf(absf(forward_speed) / maxf(top_speed, 0.01), 0.0, 1.0)
+			var power_factor := clampf(1.0 - pow(speed_ratio, 1.6) * 0.72, 0.28, 1.0)
+			forward_speed += game_acceleration_mps2 * _throttle * power_factor * delta
 	elif _throttle < -0.08:
 		if forward_speed > 0.5:
-			forward_speed = move_toward(forward_speed, 0.0, BRAKE_ACCELERATION * -_throttle * delta)
+			forward_speed = move_toward(forward_speed, 0.0, game_brake_deceleration_mps2 * -_throttle * delta)
 		else:
-			forward_speed -= FORWARD_ACCELERATION * -_throttle * delta
+			forward_speed -= game_acceleration_mps2 * -_throttle * delta
 	else:
-		forward_speed = move_toward(forward_speed, 0.0, ROLLING_DRAG * delta)
+		forward_speed = move_toward(forward_speed, 0.0, game_rolling_drag_mps2 * delta)
 
 	var top_speed := game_speed_limit_kph / 3.6
 	forward_speed = clampf(forward_speed, -REVERSE_SPEED_KPH / 3.6, top_speed)
