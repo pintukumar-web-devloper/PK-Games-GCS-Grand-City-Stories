@@ -99,7 +99,7 @@ func _setup_live_mirrors() -> void:
 	for index in range(2):
 		var viewport := SubViewport.new()
 		viewport.name = "Live_Side_Mirror_View_%d" % index
-		viewport.size = Vector2i(192, 108)
+		viewport.size = Vector2i(224, 126)
 		viewport.world_3d = get_viewport().world_3d
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(viewport)
@@ -115,14 +115,14 @@ func _setup_live_mirrors() -> void:
 		var frame := PanelContainer.new()
 		frame.name = "Side_Mirror_Frame_%d" % index
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.custom_minimum_size = Vector2(172.0, 104.0)
+		frame.custom_minimum_size = Vector2(240.0, 154.0)
 		frame.size = frame.custom_minimum_size
 		frame.visible = false
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.025, 0.04, 0.055, 0.96)
 		style.border_color = Color(0.82, 0.68, 0.44, 0.98)
 		style.set_border_width_all(2)
-		style.set_corner_radius_all(8)
+		style.set_corner_radius_all(12)
 		style.content_margin_left = 5.0
 		style.content_margin_right = 5.0
 		style.content_margin_top = 3.0
@@ -136,12 +136,12 @@ func _setup_live_mirrors() -> void:
 		title.text = "LEFT MIRROR" if index == 0 else "RIGHT MIRROR"
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		title.add_theme_font_size_override("font_size", 10)
+		title.add_theme_font_size_override("font_size", 12)
 		title.add_theme_color_override("font_color", Color(0.96, 0.84, 0.63))
 		stack.add_child(title)
 		var image := TextureRect.new()
 		image.texture = viewport.get_texture()
-		image.custom_minimum_size = Vector2(158.0, 78.0)
+		image.custom_minimum_size = Vector2(224.0, 126.0)
 		image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -160,10 +160,10 @@ func set_mirror_vehicle(vehicle: Node3D) -> void:
 func _position_mirror_frames() -> void:
 	if size.x <= 0.0:
 		return
-	var total_width := 352.0
-	var start_x := maxf(8.0, (size.x - total_width) * 0.5)
-	for index in range(_mirror_frames.size()):
-		_mirror_frames[index].position = Vector2(start_x + float(index) * 180.0, 12.0)
+	var frame_width := 240.0
+	var side_margin := 12.0
+	_mirror_frames[0].position = Vector2(side_margin, 12.0)
+	_mirror_frames[1].position = Vector2(maxf(side_margin, size.x - frame_width - side_margin), 12.0)
 
 func _refresh_weapon_availability() -> void:
 	_weapon_slot_available = [true, true, true, true, true, true]
