@@ -39,9 +39,10 @@ stop_cinematic_activity()
 
 ## Existing police and NPC support
 
-- Police rig builds Idle, Walk, Run, Talking and a set of alert/reaction/arrest poses for a compatible Bip01 rig.
-- NPC bridge uses imported idle/walk/run clips where available and can generate simple skeletal locomotion when a Skeleton3D exists.
+- Police rig builds Idle, Walk, Run, Talking, traffic stop/go/left/right signals, Salute, Radio Call, Write Ticket, Guide Pedestrian, Point Direction and Clipboard Check for a compatible Bip01 rig.
+- NPC bridge uses imported idle/walk/run clips where available and can generate skeletal locomotion when a Skeleton3D exists. It now also exposes `play_cinematic_activity(name)` and `stop_cinematic_activity()` for the shared daily-activity library.
 - Crowd scene still contains visual-only procedural pedestrians as well as imported model citizens; not every pedestrian is a fully rigged, individually animated character.
+- Imported wildlife now automatically plays a compatible embedded idle/walk/breath clip when the GLB contains an AnimationPlayer. Existing breathing and alert motion remains as fallback polish.
 
 ## Vehicle support
 
@@ -50,7 +51,9 @@ stop_cinematic_activity()
 - Vehicle fleet contains wheel, traffic, aircraft and helicopter movement helpers.
 - Existing catalogue entries are not all unique realistic vehicle assets; the current procedural catalogue must not be described as a finished high-detail vehicle animation library.
 
-## Important limitation
+## Scope boundary and important limitation
+
+This batch covers non-weapon, non-fighting character activity, public-service gestures, NPC daily life, imported wildlife clips and existing vehicle/camera motion helpers. Weapon handling, firing/reload choreography and fight choreography are deliberately left for the user to implement separately.
 
 The procedural clips are first-pass skeleton pose animation, not studio motion capture. A rig with different bone names or bone axes may need retarget adjustments. No Godot editor/runtime playback or Android performance test was run during this commit. The 35-file KinemIQ FBX archive is inventoried but not yet fully extracted, retargeted and wired into all character scenes.
 
@@ -69,3 +72,7 @@ The procedural clips are first-pass skeleton pose animation, not studio motion c
 
 - Procedural cinematic activities expanded: `723ebaf1261c1af168e48ea7dd57de81d2e71ff7`
 - Animation layer coordination: `1f5c10b87ba9d6ac333736a286d6f24df96a6ecb`
+- Civilian/service animation expansion: `e6b38b0e6592ab06fdad08de28588ebc12f0942c`
+- NPC cinematic activity integration: `8e573c01163874bf84e3f5a7ccf3764eee82025a`
+- Police public-service gesture expansion: `0276378a8aaafd9c143add5f064df97bc8b83b2f`
+- Imported wildlife clip playback: `ba01d579ebae72484f49f01c69fabe3179ddac69`
