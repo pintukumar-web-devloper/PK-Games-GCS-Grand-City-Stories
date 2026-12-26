@@ -222,23 +222,24 @@ class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
                     throw IllegalStateException("Hindi/Hinglish मॉडल फाइलें अभी डाउनलोड नहीं हुई हैं।")
                 }
                 val activeRecognizer = recognizer ?: run {
-                    val whisper = OfflineWhisperModelConfig.builder()
-                        .setEncoder(encoder.absolutePath)
-                        .setDecoder(decoder.absolutePath)
-                        .setLanguage("hi")
-                        .setTask("transcribe")
-                        .build()
-                    val modelConfig = OfflineModelConfig.builder()
-                        .setWhisper(whisper)
-                        .setTokens(tokens.absolutePath)
-                        .setNumThreads(2)
-                        .setProvider("cpu")
-                        .setDebug(false)
-                        .build()
-                    val config = OfflineRecognizerConfig.builder()
-                        .setOfflineModelConfig(modelConfig)
-                        .setDecodingMethod("greedy_search")
-                        .build()
+                    val whisper = OfflineWhisperModelConfig(
+                        encoder = encoder.absolutePath,
+                        decoder = decoder.absolutePath,
+                        language = "hi",
+                        task = "transcribe"
+                    )
+                    val modelConfig = OfflineModelConfig(
+                        whisper = whisper,
+                        tokens = tokens.absolutePath,
+                        numThreads = 2,
+                        provider = "cpu",
+                        debug = false
+                    )
+                    val config = OfflineRecognizerConfig(
+                        featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
+                        modelConfig = modelConfig,
+                        decodingMethod = "greedy_search"
+                    )
                     OfflineRecognizer(config).also { recognizer = it }
                 }
 
