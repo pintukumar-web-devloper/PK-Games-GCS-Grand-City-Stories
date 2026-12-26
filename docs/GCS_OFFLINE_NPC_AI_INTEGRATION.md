@@ -39,7 +39,7 @@ Signals exposed to GDScript:
 5. sherpa-onnx TTS synthesizes the reply using that NPC's selected speaker/model voice.
 6. Godot plays the generated PCM audio and updates the dialogue UI.
 
-## Godot-side conversation context (implemented in source)
+## Godot-side conversation flow (implemented in source)
 
 `scripts/autoload/offline_npc_ai.gd` now includes:
 - NPC conversation start/end tracking.
@@ -47,7 +47,7 @@ Signals exposed to GDScript:
 - A rolling history capped at four player/NPC turn pairs.
 - Per-utterance length limiting to keep future model prompts bounded.
 
-This is preparation code only. It does not record microphone audio, transcribe speech, generate an LLM response, or synthesize voice. The Android native methods remain explicit placeholders until their runtime dependencies are integrated.
+The Android plugin source now captures a user-started microphone clip and emits it to Godot as Base64 PCM16. The Godot bridge exposes `start_voice_conversation`, `submit_player_transcript`, `npc_prompt_ready`, `deliver_npc_reply`, and `stop_voice_conversation`. The `npc_prompt_ready` signal is intended for the local LLM adapter. This is still a staged pipeline: audio is not yet transcribed, no LLM inference runs, and no reply audio is synthesized.
 
 ## Performance safeguards
 - Start with one nearby conversational NPC; do not run a separate model per NPC.
@@ -57,8 +57,10 @@ This is preparation code only. It does not record microphone audio, transcribe s
 - Profile memory, heat, battery, and latency on the actual Android device before enabling crowds of AI NPCs.
 
 ## Not completed yet
-- The Android microphone capture source is now implemented (runtime permission request, bounded 16 kHz PCM16 capture, Base64 clip signal), but its AAR build and on-device behavior are not yet verified.
+- The Android microphone capture source is implemented (runtime permission request, bounded 16 kHz PCM16 capture, Base64 clip signal); its AAR build and on-device behavior are not yet verified.
+- The Godot-side voice-session and prompt hand-off API is implemented in source; it is not connected to an ASR or LLM engine yet.
 - sherpa-onnx Android binaries and Hindi ASR/TTS model assets have not been bundled.
 - The local LLM model has not been selected or bundled.
 - Microphone permission, capture behavior, and Godot-to-native audio signal have not been runtime-tested.
+- Audio endpoint detection/VAD, Hindi transcription, local response generation, Hindi speech playback, and dialogue UI integration remain outstanding.
 - Therefore the in-game AI is NOT live yet. The current commit adds only the Godot bridge scaffold and integration specification.
