@@ -57,8 +57,8 @@ This is preparation code only. It does not record microphone audio, transcribe s
 - Profile memory, heat, battery, and latency on the actual Android device before enabling crowds of AI NPCs.
 
 ## Not completed yet
-- The Android Gradle AAR/native bridge has not been built.
+- The Android microphone capture source is now implemented (runtime permission request, bounded 16 kHz PCM16 capture, Base64 clip signal), but its AAR build and on-device behavior are not yet verified.
 - sherpa-onnx Android binaries and Hindi ASR/TTS model assets have not been bundled.
 - The local LLM model has not been selected or bundled.
-- Microphone permissions, audio playback, and Godot-to-native signals have not been runtime-tested.
+- Microphone permission, capture behavior, and Godot-to-native audio signal have not been runtime-tested.
 - Therefore the in-game AI is NOT live yet. The current commit adds only the Godot bridge scaffold and integration specification.
