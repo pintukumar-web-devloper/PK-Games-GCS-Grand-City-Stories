@@ -62,7 +62,14 @@ func start_model_download() -> bool:
     _queue.clear()
     for item in MODEL_FILES:
         var local_path := MODEL_DIRECTORY + str(item["name"])
-        if not FileAccess.file_exists(local_path):
+        var complete := false
+        if FileAccess.file_exists(local_path):
+            var existing := FileAccess.open(local_path, FileAccess.READ)
+            var minimum_bytes := int(item.get("expected_bytes", 1) * 0.90)
+            complete = existing != null and existing.get_length() >= minimum_bytes
+        if not complete:
+            if FileAccess.file_exists(local_path):
+                DirAccess.remove_absolute(ProjectSettings.globalize_path(local_path))
             _queue.append(item)
 
     if _queue.is_empty():
