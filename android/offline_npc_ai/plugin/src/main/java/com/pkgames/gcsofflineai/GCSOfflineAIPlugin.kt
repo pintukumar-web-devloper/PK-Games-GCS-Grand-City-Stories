@@ -28,6 +28,7 @@ import kotlin.concurrent.thread
  *
  * This class captures a short, user-initiated mono PCM16 clip and runs local
  * sherpa-onnx Whisper ASR. It does not upload audio or perform LLM inference/TTS.
+ * Recognition runs on a worker thread; model files are kept in app-private storage.
  */
 class GCSOfflineAIPlugin(godot: Godot) : GodotPlugin(godot) {
 
