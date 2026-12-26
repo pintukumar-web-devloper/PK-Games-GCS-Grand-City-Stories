@@ -13,7 +13,8 @@ const CLIP_NAMES := [
 	"Idle_Breathing", "Walk_Cinematic", "Run_Cinematic", "Talk_Gesture",
 	"Salute", "Lookout", "Helm_Operate", "Pilot_Operate", "Deck_Work",
 	"Swim_Cinematic", "Climb_Cinematic", "Hit_React", "Knockdown_Recovery",
-	"Rescue_Assist"
+	"Rescue_Assist", "March_Ceremonial", "Guard_Stand", "Radio_Communicate",
+	"Signal_Flag", "Cabin_Crew"
 ]
 
 var animation_player: AnimationPlayer
@@ -136,6 +137,27 @@ func _build_all_clips() -> void:
 	_add_action("Rescue_Assist", 1.4, {
 		"spine": [Vector3.RIGHT, 0.24], "left_arm": [Vector3.RIGHT, -0.52],
 		"right_arm": [Vector3.RIGHT, -0.52], "neck": [Vector3.RIGHT, 0.08]
+	})
+	_add_cycle("March_Ceremonial", 1.0, {
+		"left_leg": [Vector3.RIGHT, 0.62], "right_leg": [Vector3.RIGHT, -0.62],
+		"left_arm": [Vector3.RIGHT, -0.48], "right_arm": [Vector3.RIGHT, 0.48],
+		"chest": [Vector3.RIGHT, 0.025]
+	})
+	_add_cycle("Guard_Stand", 3.0, {
+		"spine": [Vector3.RIGHT, 0.012], "chest": [Vector3.RIGHT, 0.018],
+		"neck": [Vector3.UP, 0.018]
+	})
+	_add_cycle("Radio_Communicate", 2.1, {
+		"right_arm": [Vector3.RIGHT, -0.48], "right_forearm": [Vector3.UP, 0.58],
+		"neck": [Vector3.UP, 0.04], "chest": [Vector3.FORWARD, 0.025]
+	})
+	_add_cycle("Signal_Flag", 1.5, {
+		"right_arm": [Vector3.RIGHT, -0.82], "right_forearm": [Vector3.FORWARD, 0.45],
+		"left_arm": [Vector3.RIGHT, -0.25], "chest": [Vector3.UP, 0.04]
+	})
+	_add_cycle("Cabin_Crew", 2.0, {
+		"left_arm": [Vector3.RIGHT, -0.18], "right_arm": [Vector3.RIGHT, -0.18],
+		"right_forearm": [Vector3.UP, 0.16], "neck": [Vector3.UP, 0.035]
 	})
 
 func _add_cycle(label: String, duration: float, roles: Dictionary) -> void:
