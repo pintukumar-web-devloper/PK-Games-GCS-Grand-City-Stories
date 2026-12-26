@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "android/offline_npc_ai/**"
+      - ".github/workflows/build-offline-npc-ai.yml"
 
 jobs:
   build-plugin:
@@ -19,14 +20,25 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android native build tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.31.6"
+
+      - name: Fetch llama.cpp native inference source
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git android/offline_npc_ai/third_party/llama.cpp
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.2"
+          gradle-version: "8.9"
 
       - name: Build Android plugin AAR
         working-directory: android/offline_npc_ai
-        run: gradle :plugin:assembleRelease
+        run: gradle :plugin:assembleRelease --no-daemon
 
       - name: Upload plugin AAR
         uses: actions/upload-artifact@v4
