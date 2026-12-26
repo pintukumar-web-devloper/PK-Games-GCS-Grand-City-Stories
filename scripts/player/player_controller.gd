@@ -47,6 +47,7 @@ var _nearby_vehicle: CharacterBody3D
 var _vehicle_action_animator: Node
 var _vehicle_transitioning := false
 var _cinematic_camera_director: Node
+var _cinematic_activity_animator: Node
 
 func _ready() -> void:
 	camera_yaw = rotation.y
@@ -58,6 +59,7 @@ func _ready() -> void:
 	_setup_weapon_animation_bridge()
 	_setup_mobile_hud()
 	_setup_cinematic_camera_director()
+	_setup_cinematic_activity_animator()
 	_equip_weapon(0)
 
 func _setup_extra_animations() -> void:
@@ -137,6 +139,31 @@ func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	var played: bool = bool(extra_animation_director.call("play_animation", clip_name, blend))
 	if played:
 		current_animation = state_name
+	return played
+
+func _setup_cinematic_activity_animator() -> void:
+	var animator_script := load("res://scripts/animation/gcs_cinematic_activity_animator.gd") as Script
+	if animator_script == null:
+		push_warning("GCS cinematic activity animator could not be loaded.")
+		return
+	_cinematic_activity_animator = Node.new()
+	_cinematic_activity_animator.name = "GCSCinematicActivityAnimator"
+	_cinematic_activity_animator.set_script(animator_script)
+	_cinematic_activity_animator.set("visual_path", NodePath("../HeroVisual"))
+	add_child(_cinematic_activity_animator)
+
+func play_cinematic_activity(activity_name: String, blend: float = 0.22) -> bool:
+	if _cinematic_activity_animator == null:
+		return false
+	if animation_player != null:
+		animation_player.stop()
+	if extra_animation_director != null:
+		extra_animation_director.call("stop_animation")
+	if action_animation_rig != null and action_animation_rig.has_method("stop_all"):
+		action_animation_rig.call("stop_all")
+	var played := bool(_cinematic_activity_animator.call("play_activity", activity_name, blend))
+	if played:
+		current_animation = "cinematic:" + activity_name
 	return played
 
 func _setup_cinematic_camera_director() -> void:
