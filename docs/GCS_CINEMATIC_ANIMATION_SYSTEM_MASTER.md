@@ -80,5 +80,6 @@ The rig mapper now recognizes additional common naming patterns (including Mixam
 - Police public-service gesture expansion: `0276378a8aaafd9c143add5f064df97bc8b83b2f`
 - Imported wildlife clip playback: `ba01d579ebae72484f49f01c69fabe3179ddac69`
 - Rig-name compatibility and diagnostics: `784809d2d20cbf2f83dd0e05ed6e3b66c7c8edf6`
+- Limb-side detection refinement: `82a83225b7f096f669e0b108e3380a78a341d643`
 - NPC rig diagnostics API: `a209122647bc7fa3d6f46efcba6d96d7ef3b30e9`
 - Hero rig diagnostics API: `7109744e65c35b21891c5112cfd75a4ea6c93524`
