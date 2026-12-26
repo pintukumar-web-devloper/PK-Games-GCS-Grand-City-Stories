@@ -87,6 +87,7 @@ func _spawn_wildlife() -> void:
 		var scale_factor: float = entry[2]
 		animal.scale = Vector3.ONE * scale_factor
 		add_child(animal)
+		_start_imported_animal_animation(animal)
 		_living_animals.append({
 			"animal": animal,
 			"species": species,
@@ -97,3 +98,30 @@ func _spawn_wildlife() -> void:
 	# Remove the temporary templates after all independent instances are created.
 	for template in templates.values():
 		(template as Node3D).free()
+
+func _start_imported_animal_animation(animal: Node) -> bool:
+	var player := _find_animation_player(animal)
+	if player == null:
+		return false
+	var candidates: Array[String] = []
+	for clip_name in player.get_animation_list():
+		if clip_name.to_upper() == "RESET":
+			continue
+		candidates.append(clip_name)
+		var normalized := clip_name.to_lower()
+		if normalized.contains("idle") or normalized.contains("walk") or normalized.contains("breath"):
+			player.play(clip_name)
+			return true
+	if not candidates.is_empty():
+		player.play(candidates[0])
+		return true
+	return false
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
