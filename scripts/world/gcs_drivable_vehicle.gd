@@ -103,14 +103,15 @@ func _physics_process(delta: float) -> void:
 	var right := global_transform.basis.x
 	var forward_speed := velocity.dot(forward)
 	var current_speed := velocity.length()
+	var top_speed := game_speed_limit_kph / 3.6
 	var high_speed_drift := not sport_bike and current_speed >= 18.0 and absf(steering_input) >= 0.22 and handbrake_requested
 	_drift_active = high_speed_drift
 	if brake_requested and not high_speed_drift:
 		forward_speed = move_toward(forward_speed, 0.0, game_brake_deceleration_mps2 * delta)
 	elif _throttle > 0.08:
 		var speed_ratio := clampf(absf(forward_speed) / maxf(top_speed, 0.01), 0.0, 1.0)
-			var power_factor := clampf(1.0 - pow(speed_ratio, 1.6) * 0.72, 0.28, 1.0)
-			forward_speed += game_acceleration_mps2 * _throttle * power_factor * delta
+		var power_factor := clampf(1.0 - pow(speed_ratio, 1.6) * 0.72, 0.28, 1.0)
+		forward_speed += game_acceleration_mps2 * _throttle * power_factor * delta
 	elif _throttle < -0.08:
 		if forward_speed > 0.5:
 			forward_speed = move_toward(forward_speed, 0.0, game_brake_deceleration_mps2 * -_throttle * delta)
@@ -119,7 +120,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		forward_speed = move_toward(forward_speed, 0.0, game_rolling_drag_mps2 * delta)
 
-	var top_speed := game_speed_limit_kph / 3.6
 	forward_speed = clampf(forward_speed, -REVERSE_SPEED_KPH / 3.6, top_speed)
 	var steer_factor := clampf(absf(forward_speed) / 4.0, 0.0, 1.0)
 	if absf(forward_speed) > 0.12:
