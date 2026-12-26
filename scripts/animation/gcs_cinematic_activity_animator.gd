@@ -17,7 +17,16 @@ const CLIP_NAMES := [
 	"Signal_Flag", "Cabin_Crew", "Crouch_Idle", "Stand_From_Crouch",
 	"Sit_Down", "Stand_Up", "Pick_Up", "Jump_Takeoff", "Jump_Land",
 	"Turn_Left", "Turn_Right", "Start_Walk", "Stop_Walk", "Interact_Object",
-	"Point_Direction", "Inspect_Object"
+	"Point_Direction", "Inspect_Object", "Wave_Greeting", "Phone_Call",
+	"Text_On_Phone", "Handshake", "Open_Door", "Close_Door", "Knock_Door",
+	"Carry_Box", "Push_Cart", "Pull_Object", "Drink_Cup", "Eat_Meal",
+	"Sleep_Standing", "Wake_Up", "Kneel_Down", "Kneel_Idle", "Stand_From_Kneel",
+	"Climb_Stairs", "Walk_Carrying", "Look_Around", "Greet_Customer",
+	"Browse_Shelf", "Work_Console", "Applause", "Laugh_Gesture",
+	"Think_Gesture", "Listen_Attentive", "Hands_On_Hips", "Stretch_Body",
+	"Check_Wristwatch", "Cross_Arms", "Guide_Person", "Offer_Item",
+	"Receive_Item", "Sweep_Floor", "Mop_Floor", "Water_Plants",
+	"Take_Photo", "Use_Binoculars", "Read_Document", "Write_Clipboard"
 ]
 
 var animation_player: AnimationPlayer
@@ -232,6 +241,186 @@ func _build_all_clips() -> void:
 	_add_cycle("Inspect_Object", 1.8, {
 		"spine": [Vector3.RIGHT, 0.12], "neck": [Vector3.RIGHT, 0.14],
 		"right_arm": [Vector3.RIGHT, -0.30], "right_forearm": [Vector3.RIGHT, -0.22]
+	})
+
+	# Everyday civilian, shop, service, travel and cinematic background actions.
+	_add_action("Wave_Greeting", 0.85, {
+		"right_arm": [Vector3.RIGHT, -1.05], "right_forearm": [Vector3.FORWARD, 0.35],
+		"neck": [Vector3.UP, 0.05], "chest": [Vector3.RIGHT, 0.025]
+	})
+	_add_cycle("Phone_Call", 3.0, {
+		"right_arm": [Vector3.RIGHT, -0.72], "right_forearm": [Vector3.UP, 0.62],
+		"neck": [Vector3.RIGHT, 0.12], "chest": [Vector3.FORWARD, 0.025]
+	})
+	_add_cycle("Text_On_Phone", 2.2, {
+		"left_arm": [Vector3.RIGHT, -0.42], "right_arm": [Vector3.RIGHT, -0.42],
+		"left_forearm": [Vector3.UP, 0.30], "right_forearm": [Vector3.UP, 0.30],
+		"neck": [Vector3.RIGHT, 0.18]
+	})
+	_add_action("Handshake", 0.95, {
+		"right_arm": [Vector3.RIGHT, -0.48], "right_forearm": [Vector3.UP, 0.18],
+		"chest": [Vector3.FORWARD, 0.06]
+	})
+	_add_action("Open_Door", 0.82, {
+		"right_arm": [Vector3.RIGHT, -0.58], "right_forearm": [Vector3.UP, 0.22],
+		"spine": [Vector3.UP, 0.12], "neck": [Vector3.UP, 0.05]
+	})
+	_add_action("Close_Door", 0.72, {
+		"right_arm": [Vector3.RIGHT, -0.42], "right_forearm": [Vector3.UP, -0.18],
+		"spine": [Vector3.UP, -0.08]
+	})
+	_add_action("Knock_Door", 0.75, {
+		"right_arm": [Vector3.RIGHT, -0.70], "right_forearm": [Vector3.UP, 0.48],
+		"neck": [Vector3.UP, 0.08]
+	})
+	_add_cycle("Carry_Box", 1.7, {
+		"left_arm": [Vector3.RIGHT, -0.52], "right_arm": [Vector3.RIGHT, -0.52],
+		"left_forearm": [Vector3.UP, 0.22], "right_forearm": [Vector3.UP, 0.22],
+		"spine": [Vector3.RIGHT, -0.035]
+	})
+	_add_cycle("Push_Cart", 1.4, {
+		"left_arm": [Vector3.RIGHT, -0.72], "right_arm": [Vector3.RIGHT, -0.72],
+		"left_forearm": [Vector3.UP, 0.18], "right_forearm": [Vector3.UP, 0.18],
+		"spine": [Vector3.RIGHT, 0.06]
+	})
+	_add_cycle("Pull_Object", 1.5, {
+		"left_arm": [Vector3.RIGHT, -0.42], "right_arm": [Vector3.RIGHT, -0.42],
+		"left_forearm": [Vector3.UP, -0.28], "right_forearm": [Vector3.UP, -0.28],
+		"spine": [Vector3.RIGHT, -0.12]
+	})
+	_add_cycle("Drink_Cup", 2.0, {
+		"right_arm": [Vector3.RIGHT, -0.32], "right_forearm": [Vector3.UP, 0.72],
+		"neck": [Vector3.RIGHT, 0.12]
+	})
+	_add_cycle("Eat_Meal", 1.8, {
+		"right_arm": [Vector3.RIGHT, -0.28], "right_forearm": [Vector3.UP, 0.62],
+		"neck": [Vector3.RIGHT, 0.08]
+	})
+	_add_cycle("Sleep_Standing", 3.5, {
+		"spine": [Vector3.RIGHT, -0.10], "neck": [Vector3.RIGHT, 0.22],
+		"left_arm": [Vector3.RIGHT, 0.12], "right_arm": [Vector3.RIGHT, 0.12]
+	})
+	_add_action("Wake_Up", 1.15, {
+		"spine": [Vector3.RIGHT, 0.20], "neck": [Vector3.RIGHT, -0.12],
+		"left_arm": [Vector3.RIGHT, -0.18], "right_arm": [Vector3.RIGHT, -0.18]
+	})
+	_add_action("Kneel_Down", 0.85, {
+		"spine": [Vector3.RIGHT, 0.14], "left_leg": [Vector3.RIGHT, 0.88],
+		"right_leg": [Vector3.RIGHT, 0.88], "left_arm": [Vector3.RIGHT, -0.10],
+		"right_arm": [Vector3.RIGHT, -0.10]
+	})
+	_add_cycle("Kneel_Idle", 2.4, {
+		"spine": [Vector3.RIGHT, 0.08], "left_leg": [Vector3.RIGHT, 0.78],
+		"right_leg": [Vector3.RIGHT, 0.78], "neck": [Vector3.UP, 0.025]
+	})
+	_add_action("Stand_From_Kneel", 0.95, {
+		"spine": [Vector3.RIGHT, -0.10], "left_leg": [Vector3.RIGHT, -0.70],
+		"right_leg": [Vector3.RIGHT, -0.70], "left_arm": [Vector3.RIGHT, 0.12],
+		"right_arm": [Vector3.RIGHT, 0.12]
+	})
+	_add_cycle("Climb_Stairs", 0.92, {
+		"left_leg": [Vector3.RIGHT, 0.62], "right_leg": [Vector3.RIGHT, -0.62],
+		"left_arm": [Vector3.RIGHT, -0.34], "right_arm": [Vector3.RIGHT, 0.34],
+		"spine": [Vector3.RIGHT, 0.07]
+	})
+	_add_cycle("Walk_Carrying", 1.12, {
+		"left_leg": [Vector3.RIGHT, 0.42], "right_leg": [Vector3.RIGHT, -0.42],
+		"left_arm": [Vector3.RIGHT, -0.52], "right_arm": [Vector3.RIGHT, -0.52],
+		"left_forearm": [Vector3.UP, 0.18], "right_forearm": [Vector3.UP, 0.18]
+	})
+	_add_cycle("Look_Around", 2.8, {
+		"neck": [Vector3.UP, 0.22], "chest": [Vector3.UP, 0.07],
+		"spine": [Vector3.UP, -0.04]
+	})
+	_add_action("Greet_Customer", 0.9, {
+		"right_arm": [Vector3.RIGHT, -0.68], "right_forearm": [Vector3.UP, 0.18],
+		"chest": [Vector3.FORWARD, 0.06]
+	})
+	_add_cycle("Browse_Shelf", 2.3, {
+		"right_arm": [Vector3.RIGHT, -0.54], "right_forearm": [Vector3.UP, 0.24],
+		"neck": [Vector3.RIGHT, 0.14], "spine": [Vector3.RIGHT, 0.08]
+	})
+	_add_cycle("Work_Console", 1.8, {
+		"left_arm": [Vector3.RIGHT, -0.38], "right_arm": [Vector3.RIGHT, -0.38],
+		"left_forearm": [Vector3.UP, 0.20], "right_forearm": [Vector3.UP, 0.20],
+		"neck": [Vector3.RIGHT, 0.08]
+	})
+	_add_cycle("Applause", 0.72, {
+		"left_arm": [Vector3.RIGHT, -0.72], "right_arm": [Vector3.RIGHT, -0.72],
+		"left_forearm": [Vector3.UP, 0.52], "right_forearm": [Vector3.UP, 0.52],
+		"chest": [Vector3.RIGHT, 0.025]
+	})
+	_add_cycle("Laugh_Gesture", 2.0, {
+		"spine": [Vector3.RIGHT, -0.12], "chest": [Vector3.RIGHT, -0.10],
+		"neck": [Vector3.RIGHT, 0.08], "right_arm": [Vector3.RIGHT, -0.24]
+	})
+	_add_cycle("Think_Gesture", 2.8, {
+		"right_arm": [Vector3.RIGHT, -0.58], "right_forearm": [Vector3.UP, 0.72],
+		"neck": [Vector3.RIGHT, 0.12], "spine": [Vector3.RIGHT, 0.04]
+	})
+	_add_cycle("Listen_Attentive", 2.5, {
+		"neck": [Vector3.UP, 0.12], "chest": [Vector3.FORWARD, 0.04],
+		"spine": [Vector3.RIGHT, 0.02]
+	})
+	_add_cycle("Hands_On_Hips", 2.6, {
+		"left_arm": [Vector3.RIGHT, 0.28], "right_arm": [Vector3.RIGHT, 0.28],
+		"left_forearm": [Vector3.UP, 0.42], "right_forearm": [Vector3.UP, -0.42]
+	})
+	_add_action("Stretch_Body", 1.25, {
+		"left_arm": [Vector3.RIGHT, -1.05], "right_arm": [Vector3.RIGHT, -1.05],
+		"chest": [Vector3.RIGHT, 0.12], "spine": [Vector3.RIGHT, -0.08]
+	})
+	_add_action("Check_Wristwatch", 0.9, {
+		"left_arm": [Vector3.RIGHT, -0.38], "left_forearm": [Vector3.UP, 0.50],
+		"neck": [Vector3.RIGHT, 0.18]
+	})
+	_add_cycle("Cross_Arms", 2.8, {
+		"left_arm": [Vector3.RIGHT, -0.28], "right_arm": [Vector3.RIGHT, -0.28],
+		"left_forearm": [Vector3.UP, 0.72], "right_forearm": [Vector3.UP, -0.72]
+	})
+	_add_action("Guide_Person", 0.85, {
+		"right_arm": [Vector3.RIGHT, -0.95], "right_forearm": [Vector3.UP, 0.12],
+		"neck": [Vector3.UP, 0.05]
+	})
+	_add_action("Offer_Item", 0.95, {
+		"right_arm": [Vector3.RIGHT, -0.48], "right_forearm": [Vector3.UP, -0.18],
+		"spine": [Vector3.FORWARD, 0.08]
+	})
+	_add_action("Receive_Item", 0.82, {
+		"left_arm": [Vector3.RIGHT, -0.48], "right_arm": [Vector3.RIGHT, -0.48],
+		"left_forearm": [Vector3.UP, 0.18], "right_forearm": [Vector3.UP, 0.18]
+	})
+	_add_cycle("Sweep_Floor", 1.6, {
+		"spine": [Vector3.RIGHT, 0.18], "left_arm": [Vector3.RIGHT, -0.32],
+		"right_arm": [Vector3.RIGHT, -0.58], "right_forearm": [Vector3.UP, 0.18]
+	})
+	_add_cycle("Mop_Floor", 1.8, {
+		"spine": [Vector3.RIGHT, 0.20], "left_arm": [Vector3.RIGHT, -0.30],
+		"right_arm": [Vector3.RIGHT, -0.52], "right_forearm": [Vector3.UP, 0.12]
+	})
+	_add_cycle("Water_Plants", 2.0, {
+		"spine": [Vector3.RIGHT, 0.12], "right_arm": [Vector3.RIGHT, -0.58],
+		"right_forearm": [Vector3.UP, 0.38], "neck": [Vector3.RIGHT, 0.10]
+	})
+	_add_action("Take_Photo", 0.9, {
+		"left_arm": [Vector3.RIGHT, -0.52], "right_arm": [Vector3.RIGHT, -0.52],
+		"left_forearm": [Vector3.UP, 0.32], "right_forearm": [Vector3.UP, 0.32],
+		"neck": [Vector3.UP, 0.08]
+	})
+	_add_cycle("Use_Binoculars", 2.4, {
+		"left_arm": [Vector3.RIGHT, -0.48], "right_arm": [Vector3.RIGHT, -0.48],
+		"left_forearm": [Vector3.UP, 0.52], "right_forearm": [Vector3.UP, 0.52],
+		"neck": [Vector3.UP, 0.10]
+	})
+	_add_cycle("Read_Document", 2.8, {
+		"left_arm": [Vector3.RIGHT, -0.34], "right_arm": [Vector3.RIGHT, -0.34],
+		"left_forearm": [Vector3.UP, 0.22], "right_forearm": [Vector3.UP, 0.22],
+		"neck": [Vector3.RIGHT, 0.15]
+	})
+	_add_cycle("Write_Clipboard", 2.2, {
+		"left_arm": [Vector3.RIGHT, -0.30], "right_arm": [Vector3.RIGHT, -0.40],
+		"left_forearm": [Vector3.UP, 0.18], "right_forearm": [Vector3.UP, 0.38],
+		"neck": [Vector3.RIGHT, 0.12]
 	})
 
 func _add_cycle(label: String, duration: float, roles: Dictionary) -> void:
