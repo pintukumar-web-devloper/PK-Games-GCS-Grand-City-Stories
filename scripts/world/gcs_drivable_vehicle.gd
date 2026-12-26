@@ -150,7 +150,7 @@ func _update_wheel_dust(delta: float, speed: float) -> void:
 		_surface_check_elapsed = 0.0
 		var dust_color := Color(0.28, 0.31, 0.33, 0.22) if _is_on_paved_road() else Color(0.52, 0.42, 0.29, 0.48)
 		_dust_material.color = dust_color
-	var should_emit := speed > 2.5
+	var should_emit := speed > 4.0 and not _is_on_paved_road()
 	for emitter in _dust_emitters:
 		emitter.emitting = should_emit
 
@@ -185,10 +185,10 @@ func _setup_wheel_dust() -> void:
 	_dust_material.direction = Vector3(0.0, 0.25, 1.0)
 	_dust_material.spread = 32.0
 	_dust_material.initial_velocity_min = 0.45
-	_dust_material.initial_velocity_max = 1.5
+	_dust_material.initial_velocity_max = 2.0
 	_dust_material.gravity = Vector3(0.0, -1.3, 0.0)
-	_dust_material.scale_min = 0.45
-	_dust_material.scale_max = 1.35
+	_dust_material.scale_min = 0.55
+	_dust_material.scale_max = 1.65
 	_dust_material.color = Color(0.48, 0.39, 0.27, 0.42)
 	var dust_mesh := SphereMesh.new()
 	dust_mesh.radius = 0.12
@@ -202,8 +202,8 @@ func _setup_wheel_dust() -> void:
 		var particles := GPUParticles3D.new()
 		particles.name = "Rear_Wheel_Dust"
 		particles.position = Vector3(side * 0.72, 0.22, 1.55)
-		particles.amount = 18
-		particles.lifetime = 0.9
+		particles.amount = 28
+		particles.lifetime = 1.15
 		particles.local_coords = false
 		particles.emitting = false
 		particles.visibility_aabb = AABB(Vector3(-5.0, -1.0, -2.0), Vector3(10.0, 6.0, 12.0))
