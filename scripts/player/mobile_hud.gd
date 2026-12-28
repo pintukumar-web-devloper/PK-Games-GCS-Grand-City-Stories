@@ -57,17 +57,22 @@ var _mirror_viewports: Array[SubViewport] = []
 var _mirror_frames: Array[PanelContainer] = []
 var _mirror_elapsed := 0.0
 const IMPORTED_CARS := [
-	{"name":"Range Rover Sport 2018", "path":"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb"},
-	{"name":"Mercedes-Benz GLS 580", "path":"res://Mercedes_Benz_GLS_580.glb"},
-	{"name":"Black Car", "path":"res://assets/vehicles/cars/black-car.glb"},
-	{"name":"Luxury Limousine", "path":"res://assets/vehicles/cars/luxury-limousine.glb"},
-	{"name":"GT Race Car", "path":"res://gt-race-car.glb"},
-	{"name":"Supercar", "path":"res://supercar.glb"}
+	{
+		"name": "Range Rover Sport 2018",
+		"path":
+		"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb"
+	},
+	{"name": "Mercedes-Benz GLS 580", "path": "res://Mercedes_Benz_GLS_580.glb"},
+	{"name": "Black Car", "path": "res://assets/vehicles/cars/black-car.glb"},
+	{"name": "Luxury Limousine", "path": "res://assets/vehicles/cars/luxury-limousine.glb"},
+	{"name": "GT Race Car", "path": "res://gt-race-car.glb"},
+	{"name": "Supercar", "path": "res://supercar.glb"}
 ]
 const IMPORTED_AIRCRAFT := [
-	{"name":"ORCA Fighter Jet", "path":"res://converted_assets/ORCA_4.5GEN_JET.glb"}
+	{"name": "ORCA Fighter Jet", "path": "res://converted_assets/ORCA_4.5GEN_JET.glb"}
 ]
 const JOY_RADIUS := 76.0
+
 
 func _ready() -> void:
 	_refresh_weapon_availability()
@@ -76,6 +81,7 @@ func _ready() -> void:
 	queue_redraw()
 	_build_phone_ui()
 	_setup_live_mirrors()
+
 
 func _process(delta: float) -> void:
 	if _vehicle_driving and is_instance_valid(_mirror_vehicle):
@@ -104,6 +110,7 @@ func _process(delta: float) -> void:
 		var rear_direction := (vehicle_basis * local_direction).normalized()
 		camera.look_at(camera.global_position + rear_direction * 32.0, Vector3.UP)
 		_mirror_viewports[index].render_target_update_mode = SubViewport.UPDATE_ONCE
+
 
 func _setup_live_mirrors() -> void:
 	for index in range(2):
@@ -161,11 +168,13 @@ func _setup_live_mirrors() -> void:
 		add_child(frame)
 		_mirror_frames.append(frame)
 
+
 func set_mirror_vehicle(vehicle: Node3D) -> void:
 	_mirror_vehicle = vehicle
 	for frame in _mirror_frames:
 		frame.visible = is_instance_valid(vehicle)
 	_position_mirror_frames()
+
 
 func _position_mirror_frames() -> void:
 	if size.x <= 0.0:
@@ -175,6 +184,7 @@ func _position_mirror_frames() -> void:
 	_mirror_frames[0].position = Vector2(side_margin, 12.0)
 	_mirror_frames[1].position = Vector2(maxf(side_margin, size.x - frame_width - side_margin), 12.0)
 
+
 func _refresh_weapon_availability() -> void:
 	_weapon_slot_available = [true, true, true, true, true, true]
 	for slot in WEAPON_SCENE_PATHS.keys():
@@ -183,25 +193,32 @@ func _refresh_weapon_availability() -> void:
 				_weapon_slot_available[int(slot)] = true
 				break
 
+
 func _run_rect() -> Rect2:
 	return Rect2(size.x - 190.0, size.y - 185.0, 150.0, 150.0)
+
 
 func _jump_rect() -> Rect2:
 	return Rect2(size.x - 350.0, size.y - 150.0, 112.0, 112.0)
 
+
 func _fire_rect() -> Rect2:
 	return Rect2(size.x - 150.0, size.y - 330.0, 112.0, 112.0)
 
+
 func _reload_rect() -> Rect2:
 	return Rect2(size.x - 280.0, size.y - 285.0, 82.0, 82.0)
+
 
 func _weapon_cycle_rect() -> Rect2:
 	# Keep the inventory selector in the upper-right HUD area so it cannot
 	# overlap FIRE or RELOAD on short landscape phone screens.
 	return Rect2(size.x - 132.0, 12.0, 112.0, 56.0)
 
+
 func _weapon_wheel_center() -> Vector2:
 	return Vector2(size.x - 245.0, size.y - 180.0)
+
 
 func _select_weapon_from_wheel(pos: Vector2) -> void:
 	var offset := pos - _weapon_wheel_center()
@@ -210,7 +227,9 @@ func _select_weapon_from_wheel(pos: Vector2) -> void:
 		queue_redraw()
 		return
 	var angle := fposmod(offset.angle() + TAU, TAU)
-	var sector := int(floor(angle / (TAU / float(WEAPON_SLOT_NAMES.size())))) % WEAPON_SLOT_NAMES.size()
+	var sector := (
+		int(floor(angle / (TAU / float(WEAPON_SLOT_NAMES.size())))) % WEAPON_SLOT_NAMES.size()
+	)
 	if not bool(_weapon_slot_available[sector]):
 		_weapon_wheel_open = false
 		queue_redraw()
@@ -219,6 +238,7 @@ func _select_weapon_from_wheel(pos: Vector2) -> void:
 	weapon_selected.emit(_selected_weapon_slot)
 	_weapon_wheel_open = false
 	queue_redraw()
+
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -235,6 +255,7 @@ func _gui_input(event: InputEvent) -> void:
 			_end_touch(999)
 	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		_move_touch(999, event.position, event.relative)
+
 
 func _begin_touch(index: int, pos: Vector2) -> void:
 	if _weapon_wheel_open:
@@ -273,6 +294,7 @@ func _begin_touch(index: int, pos: Vector2) -> void:
 		_camera_id = index
 	queue_redraw()
 
+
 func _move_touch(index: int, pos: Vector2, relative: Vector2) -> void:
 	if index == _joy_id:
 		_update_joystick(pos)
@@ -284,6 +306,7 @@ func _move_touch(index: int, pos: Vector2, relative: Vector2) -> void:
 			_run_down = inside
 			run_changed.emit(inside)
 	queue_redraw()
+
 
 func _end_touch(index: int) -> void:
 	if index == _joy_id:
@@ -305,6 +328,7 @@ func _end_touch(index: int) -> void:
 		run_changed.emit(false)
 	queue_redraw()
 
+
 func _update_joystick(pos: Vector2) -> void:
 	var offset := pos - _joy_origin
 	if offset.length() > JOY_RADIUS:
@@ -312,6 +336,7 @@ func _update_joystick(pos: Vector2) -> void:
 	_joy_value = Vector2(offset.x / JOY_RADIUS, offset.y / JOY_RADIUS)
 	move_changed.emit(_joy_value)
 	queue_redraw()
+
 
 func _draw() -> void:
 	if size.x < 10.0 or size.y < 10.0:
@@ -323,9 +348,21 @@ func _draw() -> void:
 	draw_circle(thumb, 34.0, Color(0.82, 0.63, 0.35, 0.72))
 	draw_arc(thumb, 34.0, 0.0, TAU, 32, Color(1.0, 0.91, 0.72, 0.9), 2.0)
 	var run_center := _run_rect().get_center()
-	draw_circle(run_center, 61.0, Color(0.36, 0.19, 0.07, 0.78) if _run_down else Color(0.04, 0.07, 0.10, 0.62))
+	draw_circle(
+		run_center,
+		61.0,
+		Color(0.36, 0.19, 0.07, 0.78) if _run_down else Color(0.04, 0.07, 0.10, 0.62)
+	)
 	draw_arc(run_center, 61.0, 0.0, TAU, 48, Color(1.0, 0.78, 0.40, 0.9), 3.0)
-	draw_string(ThemeDB.fallback_font, run_center + Vector2(-29, 7), "RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.83))
+	draw_string(
+		ThemeDB.fallback_font,
+		run_center + Vector2(-29, 7),
+		"RUN",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		22,
+		Color(1.0, 0.95, 0.83)
+	)
 	var jump_center := _jump_rect().get_center()
 	draw_circle(jump_center, 48.0, Color(0.04, 0.07, 0.10, 0.62))
 	draw_arc(jump_center, 48.0, 0.0, TAU, 40, Color(0.48, 0.78, 0.98, 0.9), 3.0)
@@ -373,6 +410,7 @@ func set_vehicle_context(can_enter: bool, driving: bool, speed_kph: float = 0.0,
 		_weapon_wheel_open = false
 	queue_redraw()
 
+
 func _draw_weapon_wheel() -> void:
 	var center := _weapon_wheel_center()
 	var radius := 145.0
@@ -392,16 +430,35 @@ func _draw_weapon_wheel() -> void:
 		draw_colored_polygon(points, tint)
 		draw_arc(center, radius, start_angle, end_angle, 24, Color(0.94, 0.78, 0.48, 0.95), 2.0)
 		var mid := (start_angle + end_angle) * 0.5
-		var label := WEAPON_SLOT_NAMES[i] if available else WEAPON_SLOT_NAMES[i] + " •"
+		var label: String = WEAPON_SLOT_NAMES[i] if available else WEAPON_SLOT_NAMES[i] + " •"
 		var font_size := 13 if label.length() > 6 else 15
 		var label_pos := center + Vector2(cos(mid), sin(mid)) * 91.0
-		var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		draw_string(ThemeDB.fallback_font, label_pos - Vector2(width * 0.5, -5.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 0.96, 0.86))
+		var width := (
+			ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		)
+		draw_string(
+			ThemeDB.fallback_font,
+			label_pos - Vector2(width * 0.5, -5.0),
+			label,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			font_size,
+			Color(1.0, 0.96, 0.86)
+		)
 	draw_circle(center, 30.0, Color(0.05, 0.08, 0.11, 0.98))
 	draw_arc(center, 30.0, 0.0, TAU, 32, Color(0.96, 0.80, 0.48), 2.0)
-	var current := WEAPON_SLOT_NAMES[_selected_weapon_slot]
+	var current: String = WEAPON_SLOT_NAMES[_selected_weapon_slot]
 	var width := ThemeDB.fallback_font.get_string_size(current, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	draw_string(ThemeDB.fallback_font, center - Vector2(width * 0.5, -4.0), current, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	draw_string(
+		ThemeDB.fallback_font,
+		center - Vector2(width * 0.5, -4.0),
+		current,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		11,
+		Color.WHITE
+	)
+
 
 func set_weapon_slot_available(slot: int, available: bool) -> void:
 	if slot < 0 or slot >= _weapon_slot_available.size():
@@ -409,8 +466,10 @@ func set_weapon_slot_available(slot: int, available: bool) -> void:
 	_weapon_slot_available[slot] = available
 	queue_redraw()
 
+
 func get_selected_weapon_name() -> String:
 	return WEAPON_SLOT_NAMES[_selected_weapon_slot]
+
 
 func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
 	var center := rect.get_center()
@@ -418,8 +477,18 @@ func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
 	draw_circle(center, radius, tint)
 	draw_arc(center, radius, 0.0, TAU, 40, Color(0.95, 0.82, 0.60, 0.9), 2.5)
 	var font_size := 16 if caption.length() <= 5 else 12
-	var text_width := ThemeDB.fallback_font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(ThemeDB.fallback_font, center + Vector2(-text_width * 0.5, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 0.96, 0.88))
+	var text_width := (
+		ThemeDB.fallback_font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	)
+	draw_string(
+		ThemeDB.fallback_font,
+		center + Vector2(-text_width * 0.5, 5),
+		caption,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		Color(1.0, 0.96, 0.88)
+	)
 
 
 func _build_phone_ui() -> void:
@@ -428,8 +497,8 @@ func _build_phone_ui() -> void:
 	_phone_button.position = Vector2(size.x - 156.0, size.y - 82.0)
 	_phone_button.size = Vector2(132.0, 56.0)
 	_phone_button.add_theme_font_size_override("font_size", 20)
-	_phone_button.add_theme_color_override("font_color", Color(1.0,0.91,0.72))
-	_phone_button.add_theme_stylebox_override("normal", _phone_style(Color(0.08,0.12,0.18,0.92)))
+	_phone_button.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72))
+	_phone_button.add_theme_stylebox_override("normal", _phone_style(Color(0.08, 0.12, 0.18, 0.92)))
 	_phone_button.pressed.connect(_toggle_phone)
 	add_child(_phone_button)
 
@@ -438,7 +507,7 @@ func _build_phone_ui() -> void:
 	_phone_panel.position = Vector2(maxf(8.0, size.x - 390.0), 12.0)
 	_phone_panel.size = Vector2(374.0, minf(330.0, size.y - 24.0))
 	_phone_panel.visible = false
-	_phone_panel.add_theme_stylebox_override("panel", _phone_style(Color(0.025,0.045,0.07,0.97)))
+	_phone_panel.add_theme_stylebox_override("panel", _phone_style(Color(0.025, 0.045, 0.07, 0.97)))
 	add_child(_phone_panel)
 
 	var shell := VBoxContainer.new()
@@ -448,13 +517,13 @@ func _build_phone_ui() -> void:
 	heading.text = "ANGEL VALLEY  •  PHONE"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 19)
-	heading.add_theme_color_override("font_color", Color(0.96,0.77,0.43))
+	heading.add_theme_color_override("font_color", Color(0.96, 0.77, 0.43))
 	shell.add_child(heading)
 	_phone_status = Label.new()
 	_phone_status.text = "Connected  •  Choose an app"
 	_phone_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phone_status.add_theme_font_size_override("font_size", 12)
-	_phone_status.add_theme_color_override("font_color", Color(0.75,0.82,0.88))
+	_phone_status.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88))
 	shell.add_child(_phone_status)
 	_phone_content = VBoxContainer.new()
 	_phone_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -466,10 +535,11 @@ func _build_phone_ui() -> void:
 	close.pressed.connect(_toggle_phone)
 	shell.add_child(close)
 
+
 func _phone_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.border_color = Color(0.72,0.55,0.30,0.95)
+	style.border_color = Color(0.72, 0.55, 0.30, 0.95)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(14)
 	style.content_margin_left = 12.0
@@ -478,9 +548,11 @@ func _phone_style(color: Color) -> StyleBoxFlat:
 	style.content_margin_bottom = 8.0
 	return style
 
+
 func _clear_phone_content() -> void:
 	for child in _phone_content.get_children():
 		child.queue_free()
+
 
 func _phone_app_button(parent: Control, caption: String, action: Callable) -> void:
 	var button := Button.new()
@@ -488,11 +560,12 @@ func _phone_app_button(parent: Control, caption: String, action: Callable) -> vo
 	button.custom_minimum_size = Vector2(0, 62)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 16)
-	button.add_theme_color_override("font_color", Color(0.94,0.95,0.97))
-	button.add_theme_stylebox_override("normal", _phone_style(Color(0.10,0.15,0.21,0.98)))
-	button.add_theme_stylebox_override("hover", _phone_style(Color(0.20,0.28,0.35,0.98)))
+	button.add_theme_color_override("font_color", Color(0.94, 0.95, 0.97))
+	button.add_theme_stylebox_override("normal", _phone_style(Color(0.10, 0.15, 0.21, 0.98)))
+	button.add_theme_stylebox_override("hover", _phone_style(Color(0.20, 0.28, 0.35, 0.98)))
 	button.pressed.connect(action)
 	parent.add_child(button)
+
 
 func _phone_action_button(parent: Control, caption: String, action: Callable) -> void:
 	var button := Button.new()
@@ -502,6 +575,7 @@ func _phone_action_button(parent: Control, caption: String, action: Callable) ->
 	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(action)
 	parent.add_child(button)
+
 
 func _show_phone_home() -> void:
 	_clear_phone_content()
@@ -519,8 +593,10 @@ func _show_phone_home() -> void:
 	_phone_app_button(grid, "♟  Bodyguards", _show_bodyguards)
 	_phone_app_button(grid, "⌖  Map", _show_map)
 
+
 func _add_back_button() -> void:
 	_phone_action_button(_phone_content, "← HOME", _show_phone_home)
+
 
 func _show_dialer() -> void:
 	_clear_phone_content()
@@ -536,17 +612,12 @@ func _show_dialer() -> void:
 	_phone_action_button(_phone_content, "CALL / SPAWN", _call_dial_code)
 	_add_back_button()
 
+
 func _call_dial_code() -> void:
 	if _dial_input == null:
 		return
 	var code := _dial_input.text.strip_edges()
-	var imported_code_map := {
-		"1000": 0,
-		"1001": 1,
-		"1002": 2,
-		"1003": 3,
-		"1004": 4
-	}
+	var imported_code_map := {"1000": 0, "1001": 1, "1002": 2, "1003": 3, "1004": 4}
 	if imported_code_map.has(code):
 		var item: Dictionary = IMPORTED_CARS[int(imported_code_map[code])]
 		_spawn_imported_car(str(item.path), str(item.name))
@@ -579,17 +650,26 @@ func _call_dial_code() -> void:
 func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label: String, is_bike: bool = false) -> void:
 	if label.contains("Helicopter") or label.contains("Jet"):
 		fleet.add_child(vehicle)
-		vehicle.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		vehicle.global_position = (
+			hero.global_position
+			- hero.global_transform.basis.z * 5.0
+			+ hero.global_transform.basis.x * 3.0
+		)
 		vehicle.global_rotation = hero.global_rotation
 		_last_spawned_vehicle = vehicle
 		_phone_status.text = label + " delivered"
 		return
 	var drivable := _make_drivable_vehicle(vehicle, label, is_bike)
 	fleet.add_child(drivable)
-	drivable.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+	drivable.global_position = (
+		hero.global_position
+		- hero.global_transform.basis.z * 5.0
+		+ hero.global_transform.basis.x * 3.0
+	)
 	drivable.global_rotation = hero.global_rotation
 	_last_spawned_vehicle = drivable
 	_phone_status.text = label + " delivered"
+
 
 func _show_cars() -> void:
 	_clear_phone_content()
@@ -606,6 +686,7 @@ func _show_cars() -> void:
 		_phone_content.add_child(button)
 	_add_back_button()
 
+
 func _show_aircraft() -> void:
 	_clear_phone_content()
 	var title := Label.new()
@@ -621,6 +702,7 @@ func _show_aircraft() -> void:
 		_phone_content.add_child(button)
 	_add_back_button()
 
+
 func _spawn_imported_car(path: String, label: String) -> void:
 	var packed := load(path) as PackedScene
 	var hero := _get_hero()
@@ -633,13 +715,21 @@ func _spawn_imported_car(path: String, label: String) -> void:
 		return
 	if label.contains("Jet"):
 		get_tree().current_scene.add_child(car)
-		car.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		car.global_position = (
+			hero.global_position
+			- hero.global_transform.basis.z * 5.0
+			+ hero.global_transform.basis.x * 3.0
+		)
 		car.global_rotation = hero.global_rotation
 		_last_spawned_vehicle = car
 	else:
 		var drivable := _make_drivable_vehicle(car, label)
 		get_tree().current_scene.add_child(drivable)
-		drivable.global_position = hero.global_position - hero.global_transform.basis.z * 5.0 + hero.global_transform.basis.x * 3.0
+		drivable.global_position = (
+			hero.global_position
+			- hero.global_transform.basis.z * 5.0
+			+ hero.global_transform.basis.x * 3.0
+		)
 		drivable.global_rotation = hero.global_rotation
 		_last_spawned_vehicle = drivable
 	_phone_status.text = label + " delivered"
@@ -720,6 +810,7 @@ func _make_drivable_vehicle(model: Node3D, label: String, is_bike_override: bool
 	vehicle.add_child(model)
 	return vehicle
 
+
 func _show_settings() -> void:
 	_clear_phone_content()
 	var title := Label.new()
@@ -737,12 +828,14 @@ func _show_settings() -> void:
 	_phone_content.add_child(note)
 	_add_back_button()
 
+
 func _apply_vehicle_paint(color: Color) -> void:
 	if not is_instance_valid(_last_spawned_vehicle):
 		_phone_status.text = "First spawn a car from Cars or Dialer"
 		return
 	_repaint_node(_last_spawned_vehicle, color)
 	_phone_status.text = "Vehicle paint updated"
+
 
 func _repaint_node(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:
@@ -755,17 +848,22 @@ func _repaint_node(node: Node, color: Color) -> void:
 	for child in node.get_children():
 		_repaint_node(child, color)
 
+
 func _paint_red() -> void:
-	_apply_vehicle_paint(Color(0.72,0.035,0.025))
+	_apply_vehicle_paint(Color(0.72, 0.035, 0.025))
+
 
 func _paint_blue() -> void:
-	_apply_vehicle_paint(Color(0.025,0.16,0.62))
+	_apply_vehicle_paint(Color(0.025, 0.16, 0.62))
+
 
 func _paint_black() -> void:
-	_apply_vehicle_paint(Color(0.025,0.03,0.04))
+	_apply_vehicle_paint(Color(0.025, 0.03, 0.04))
+
 
 func _paint_white() -> void:
-	_apply_vehicle_paint(Color(0.88,0.89,0.86))
+	_apply_vehicle_paint(Color(0.88, 0.89, 0.86))
+
 
 func _show_gallery() -> void:
 	_clear_phone_content()
@@ -779,6 +877,7 @@ func _show_gallery() -> void:
 	_phone_content.add_child(note)
 	_add_back_button()
 
+
 func _show_bodyguards() -> void:
 	_clear_phone_content()
 	var title := Label.new()
@@ -789,6 +888,7 @@ func _show_bodyguards() -> void:
 	_phone_action_button(_phone_content, "Call bodyguard team", _call_bodyguards)
 	_add_back_button()
 
+
 func _show_map() -> void:
 	_clear_phone_content()
 	var note := Label.new()
@@ -798,9 +898,11 @@ func _show_map() -> void:
 	_phone_content.add_child(note)
 	_add_back_button()
 
+
 func _toggle_phone() -> void:
 	_phone_panel.visible = not _phone_panel.visible
 	_phone_button.text = "CLOSE" if _phone_panel.visible else "PHONE"
+
 
 func _get_world_node(node_name: String) -> Node:
 	var world := get_tree().current_scene
@@ -808,8 +910,10 @@ func _get_world_node(node_name: String) -> Node:
 		return null
 	return world.get_node_or_null(node_name)
 
+
 func _get_hero() -> Node3D:
 	return get_parent() as Node3D
+
 
 func _upgrade_bodyguards() -> void:
 	var guards := _get_world_node("PlayerBodyguardEscort")
@@ -818,7 +922,10 @@ func _upgrade_bodyguards() -> void:
 		return
 	_bodyguard_level = mini(_bodyguard_level + 1, 6)
 	guards.call("set_guard_level", _bodyguard_level)
-	_phone_status.text = "Bodyguards active: " + str(guards.call("get_active_guard_count")) + " / 20"
+	_phone_status.text = (
+		"Bodyguards active: " + str(guards.call("get_active_guard_count")) + " / 20"
+	)
+
 
 func _call_bodyguards() -> void:
 	var guards := _get_world_node("PlayerBodyguardEscort")

@@ -52,6 +52,7 @@ const MISSING_ASSETS := [
 
 var audit_report: Dictionary = {}
 
+
 func _ready() -> void:
 	audit_report = {
 		"villa": _audit_paths(VILLA_ASSETS),
@@ -65,10 +66,12 @@ func _ready() -> void:
 	for category in audit_report:
 		print("  ", category, ":", audit_report[category])
 
+
 func get_audit_report() -> Dictionary:
 	return audit_report
 
-func _audit_paths(paths: Array[String]) -> Dictionary:
+
+func _audit_paths(paths: Array) -> Dictionary:
 	var report := {"present": [], "missing": []}
 	for path in paths:
 		if ResourceLoader.exists(path):

@@ -4,4 +4,4 @@
 
 [node name="AngelValleyRebuiltCity" type="Node3D"]
 script = ExtResource("1_city")
-detail_tier = 3
+detail_tier = 2

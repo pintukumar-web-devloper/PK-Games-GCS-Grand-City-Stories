@@ -49,9 +49,11 @@ var _vehicle_transitioning := false
 var _cinematic_camera_director: Node
 var _cinematic_activity_animator: Node
 
+
 func _ready() -> void:
 	camera_yaw = rotation.y
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_setup_runtime_hero_model()
 	_setup_hero_animations()
 	_setup_extra_animations()
 	_setup_vehicle_action_animator()
@@ -61,6 +63,27 @@ func _ready() -> void:
 	_setup_cinematic_camera_director()
 	_setup_cinematic_activity_animator()
 	_equip_weapon(0)
+
+
+func _setup_runtime_hero_model() -> void:
+	if visual == null or visual.find_child("HumanForge", true, false) != null:
+		return
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := document.append_from_file("res://assets/characters/hero/HumanForge.glb", state)
+	if error != OK:
+		push_warning("GCS hero model could not be runtime-imported.")
+		return
+	var scene := document.generate_scene(state)
+	if not scene is Node3D:
+		push_warning("GCS hero model did not generate a Node3D scene.")
+		return
+	var model := scene as Node3D
+	model.name = "HumanForge"
+	model.position = Vector3(0.0, -0.9, 0.0)
+	model.scale = Vector3.ONE
+	visual.add_child(model)
+
 
 func _setup_extra_animations() -> void:
 	var director_script := load("res://scripts/animation/gcs_animation_director.gd") as Script
@@ -74,8 +97,11 @@ func _setup_extra_animations() -> void:
 	add_child(director)
 	extra_animation_director = director
 
+
 func _setup_vehicle_action_animator() -> void:
-	var animator_script := load("res://scripts/animation/gcs_vehicle_character_animator.gd") as Script
+	var animator_script := (
+		load("res://scripts/animation/gcs_vehicle_character_animator.gd") as Script
+	)
 	if animator_script == null:
 		push_warning("GCS vehicle character animator could not be loaded.")
 		return
@@ -84,6 +110,7 @@ func _setup_vehicle_action_animator() -> void:
 	_vehicle_action_animator.set_script(animator_script)
 	_vehicle_action_animator.set("visual_path", NodePath("../HeroVisual"))
 	add_child(_vehicle_action_animator)
+
 
 func _setup_action_animation_rig() -> void:
 	var rig_script := load("res://scripts/animation/gcs_police_animation_rig.gd") as Script
@@ -97,6 +124,7 @@ func _setup_action_animation_rig() -> void:
 	action_animation_rig.set("initial_animation", "Idle")
 	visual.add_child(action_animation_rig)
 
+
 func _setup_weapon_animation_bridge() -> void:
 	var bridge_script := load("res://scripts/animation/gcs_npc_animation_bridge.gd") as Script
 	if bridge_script == null:
@@ -107,6 +135,7 @@ func _setup_weapon_animation_bridge() -> void:
 	_weapon_animation_bridge.set_script(bridge_script)
 	_weapon_animation_bridge.set("visual_path", NodePath(".."))
 	visual.add_child(_weapon_animation_bridge)
+
 
 func play_gameplay_action(action_name: String, blend: float = 0.12) -> bool:
 	if action_animation_rig == null:
@@ -144,8 +173,10 @@ func set_swimming(active: bool) -> void:
 	else:
 		current_animation = ""
 
+
 func play_character_activity(clip_name: String, blend: float = 0.18) -> bool:
 	return play_extra_animation(clip_name, blend)
+
 
 func play_extra_animation(clip_name: String, blend: float = 0.18) -> bool:
 	if extra_animation_director == null:
@@ -211,6 +242,7 @@ func _setup_mobile_hud() -> void:
 	hud.weapon_selected.connect(_equip_weapon)
 	hud.weapon_fire_pressed.connect(_play_visual_recoil)
 
+
 func _process(_delta: float) -> void:
 	if _vehicle_transitioning:
 		_mobile_hud.call("set_vehicle_context", false, false)
@@ -220,7 +252,13 @@ func _process(_delta: float) -> void:
 		visual.visible = true
 		$CollisionShape3D.set_deferred("disabled", false)
 	if _driving_vehicle != null:
-		_mobile_hud.call("set_vehicle_context", false, true, _driving_vehicle.call("get_speed_kph"), _driving_vehicle.call("get_gear"))
+		_mobile_hud.call(
+			"set_vehicle_context",
+			false,
+			true,
+			_driving_vehicle.call("get_speed_kph"),
+			_driving_vehicle.call("get_gear")
+		)
 		_mobile_hud.call("set_mirror_vehicle", _driving_vehicle)
 		return
 	_mobile_hud.call("set_mirror_vehicle", null)
@@ -238,6 +276,7 @@ func _process(_delta: float) -> void:
 			_nearby_vehicle = vehicle
 	_mobile_hud.call("set_vehicle_context", _nearby_vehicle != null, false)
 
+
 func _toggle_vehicle_interaction() -> void:
 	if _vehicle_transitioning:
 		return
@@ -246,8 +285,14 @@ func _toggle_vehicle_interaction() -> void:
 	elif is_instance_valid(_nearby_vehicle):
 		_enter_vehicle(_nearby_vehicle)
 
+
 func _enter_vehicle(vehicle: CharacterBody3D) -> void:
-	if _vehicle_transitioning or vehicle == null or not is_instance_valid(vehicle) or not vehicle.has_method("set_driver"):
+	if (
+		_vehicle_transitioning
+		or vehicle == null
+		or not is_instance_valid(vehicle)
+		or not vehicle.has_method("set_driver")
+	):
 		return
 	if vehicle.call("get_driver") != null or float(vehicle.call("get_speed_kph")) > 2.0:
 		return
@@ -259,8 +304,15 @@ func _enter_vehicle(vehicle: CharacterBody3D) -> void:
 	if _vehicle_action_animator != null:
 		_vehicle_action_animator.call("begin_enter")
 	_play_animation("walk")
-	var approach_position := vehicle.global_position - vehicle_basis.x * 1.35 + vehicle_basis.z * 0.15
-	var seat_position := vehicle.global_position - vehicle_basis.x * 0.42 - vehicle_basis.z * 0.12 + Vector3.UP * 0.28
+	var approach_position := (
+		vehicle.global_position - vehicle_basis.x * 1.35 + vehicle_basis.z * 0.15
+	)
+	var seat_position := (
+		vehicle.global_position
+		- vehicle_basis.x * 0.42
+		- vehicle_basis.z * 0.12
+		+ Vector3.UP * 0.28
+	)
 	var enter_tween := create_tween()
 	enter_tween.set_trans(Tween.TRANS_CUBIC)
 	enter_tween.set_ease(Tween.EASE_IN_OUT)
@@ -289,9 +341,15 @@ func _enter_vehicle(vehicle: CharacterBody3D) -> void:
 		_vehicle_action_animator.call("begin_driving")
 	current_animation = "vehicle:driving"
 	var camera_tween := create_tween()
-	camera_tween.tween_property(camera_arm, "spring_length", 3.35, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	(
+		camera_tween
+		. tween_property(camera_arm, "spring_length", 3.35, 0.6)
+		. set_trans(Tween.TRANS_SINE)
+		. set_ease(Tween.EASE_IN_OUT)
+	)
 	_mobile_hud.call("set_mirror_vehicle", vehicle)
 	_vehicle_transitioning = false
+
 
 func _exit_vehicle() -> void:
 	if _vehicle_transitioning or not is_instance_valid(_driving_vehicle):
@@ -335,16 +393,24 @@ func _exit_vehicle() -> void:
 	current_animation = ""
 	_play_animation("idle")
 	var camera_tween := create_tween()
-	camera_tween.tween_property(camera_arm, "spring_length", 4.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	(
+		camera_tween
+		. tween_property(camera_arm, "spring_length", 4.0, 0.55)
+		. set_trans(Tween.TRANS_SINE)
+		. set_ease(Tween.EASE_IN_OUT)
+	)
 	_mobile_hud.call("set_mirror_vehicle", null)
+
 
 func _on_vehicle_gear_changed(_gear: int) -> void:
 	if _vehicle_action_animator != null:
 		_vehicle_action_animator.call("play_gear_shift")
 
+
 func _set_vehicle_brake(pressed: bool) -> void:
 	if is_instance_valid(_driving_vehicle):
 		_driving_vehicle.call("set_brake_pressed", pressed)
+
 
 func _equip_weapon(slot: int) -> void:
 	if slot < 0 or slot >= WEAPON_TYPES.size():
@@ -364,7 +430,9 @@ func _equip_weapon(slot: int) -> void:
 		return
 	var hand_index := _find_weapon_hand(skeleton)
 	if hand_index < 0:
-		push_warning("GCS weapon equip: player skeleton has no right-hand bone; weapon remains hidden.")
+		push_warning(
+			"GCS weapon equip: player skeleton has no right-hand bone; weapon remains hidden."
+		)
 		return
 	_weapon_attachment = BoneAttachment3D.new()
 	_weapon_attachment.name = "GCSPlayerWeaponAttachment"
@@ -386,6 +454,7 @@ func _equip_weapon(slot: int) -> void:
 	if _equipped_weapon == null:
 		_equipped_weapon = _make_weapon_placeholder(slot)
 		_weapon_attachment.add_child(_equipped_weapon)
+
 
 func _configure_weapon_transform(weapon: Node3D, slot: int) -> void:
 	match slot:
@@ -410,6 +479,7 @@ func _configure_weapon_transform(weapon: Node3D, slot: int) -> void:
 			weapon.position = Vector3(0.0, -0.025, -0.035)
 			weapon.rotation_degrees = Vector3.ZERO
 
+
 func _make_weapon_placeholder(slot: int) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GCSWeaponFallback"
@@ -424,12 +494,26 @@ func _make_weapon_placeholder(slot: int) -> Node3D:
 	root.add_child(body)
 	return root
 
+
 func _find_weapon_hand(skeleton: Skeleton3D) -> int:
 	for index in range(skeleton.get_bone_count()):
-		var bone := skeleton.get_bone_name(index).to_lower().replace("_", "").replace(".", "").replace(" ", "")
-		if bone == "mixamorig:righthand" or bone == "righthand" or bone.ends_with("righthand") or bone == "handr":
+		var bone := (
+			skeleton
+			. get_bone_name(index)
+			. to_lower()
+			. replace("_", "")
+			. replace(".", "")
+			. replace(" ", "")
+		)
+		if (
+			bone == "mixamorig:righthand"
+			or bone == "righthand"
+			or bone.ends_with("righthand")
+			or bone == "handr"
+		):
 			return index
 	return -1
+
 
 func _play_visual_recoil() -> void:
 	if _selected_weapon_slot == 0 or _selected_weapon_slot == 5:
@@ -443,20 +527,28 @@ func _play_visual_recoil() -> void:
 	var origin := _equipped_weapon.position
 	var original_rotation := _equipped_weapon.rotation
 	_recoil_tween = create_tween()
-	_recoil_tween.tween_property(_equipped_weapon, "position", origin + Vector3(0.0, 0.0, 0.045), 0.055)
-	_recoil_tween.parallel().tween_property(_equipped_weapon, "rotation", original_rotation + Vector3(-0.09, 0.0, 0.0), 0.055)
+	_recoil_tween.tween_property(
+		_equipped_weapon, "position", origin + Vector3(0.0, 0.0, 0.045), 0.055
+	)
+	_recoil_tween.parallel().tween_property(
+		_equipped_weapon, "rotation", original_rotation + Vector3(-0.09, 0.0, 0.0), 0.055
+	)
 	_recoil_tween.tween_property(_equipped_weapon, "position", origin, 0.12)
 	_recoil_tween.parallel().tween_property(_equipped_weapon, "rotation", original_rotation, 0.12)
+
 
 func _on_mobile_camera_drag(delta: Vector2) -> void:
 	camera_yaw -= delta.x * camera_sensitivity
 	camera_pitch = clampf(camera_pitch - delta.y * camera_sensitivity, -0.75, 0.25)
 	_update_camera()
 
+
 func _setup_hero_animations() -> void:
 	var skeleton := _find_skeleton(visual)
 	if skeleton == null:
-		push_warning("GCS Hero: no Skeleton3D found; movement will work without skeletal animation.")
+		push_warning(
+			"GCS Hero: no Skeleton3D found; movement will work without skeletal animation."
+		)
 		return
 	animation_player = AnimationPlayer.new()
 	animation_player.name = "GCSAnimationPlayer"
@@ -477,7 +569,10 @@ func _setup_hero_animations() -> void:
 	else:
 		push_warning("GCS found no compatible bone tracks in the supplied animation GLBs.")
 
-func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePath, library: AnimationLibrary) -> int:
+
+func _import_clip(
+	path: String, clip_name: String, target_skeleton_path: NodePath, library: AnimationLibrary
+) -> int:
 	if not ResourceLoader.exists(path):
 		push_warning("GCS animation file missing: " + path)
 		return 0
@@ -509,16 +604,24 @@ func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePat
 	var compatible_tracks := 0
 	for track_index in range(clip.get_track_count()):
 		var track_type := clip.track_get_type(track_index)
-		if track_type != Animation.TYPE_POSITION_3D and track_type != Animation.TYPE_ROTATION_3D and track_type != Animation.TYPE_SCALE_3D:
+		if (
+			track_type != Animation.TYPE_POSITION_3D
+			and track_type != Animation.TYPE_ROTATION_3D
+			and track_type != Animation.TYPE_SCALE_3D
+		):
 			continue
 		var source_track_path := clip.track_get_path(track_index)
 		if source_track_path.get_subname_count() < 1:
 			continue
-		var source_bone_name := source_track_path.get_subname(source_track_path.get_subname_count() - 1)
+		var source_bone_name := source_track_path.get_subname(
+			source_track_path.get_subname_count() - 1
+		)
 		var target_bone_name := _find_bone_name(source_bone_name)
 		if target_bone_name.is_empty():
 			continue
-		clip.track_set_path(track_index, NodePath(str(target_skeleton_path) + ":" + target_bone_name))
+		clip.track_set_path(
+			track_index, NodePath(str(target_skeleton_path) + ":" + target_bone_name)
+		)
 		compatible_tracks += 1
 	source_root.queue_free()
 	if compatible_tracks == 0:
@@ -527,6 +630,7 @@ func _import_clip(path: String, clip_name: String, target_skeleton_path: NodePat
 	library.add_animation(clip_name, clip)
 	print("GCS imported ", clip_name, " animation with ", compatible_tracks, " bone tracks.")
 	return 1
+
 
 func _find_bone_name(wanted: String) -> String:
 	var skeleton := _find_skeleton(visual)
@@ -541,6 +645,7 @@ func _find_bone_name(wanted: String) -> String:
 			return actual
 	return ""
 
+
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:
 		return node as Skeleton3D
@@ -550,6 +655,7 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 			return found
 	return null
 
+
 func _find_animation_player(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:
 		return node as AnimationPlayer
@@ -558,6 +664,7 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 		if found != null:
 			return found
 	return null
+
 
 func _play_animation(animation_name: String) -> void:
 	if animation_player == null or not animation_player.has_animation("gcs/" + animation_name):
@@ -583,6 +690,7 @@ func _play_animation(animation_name: String) -> void:
 		return
 	animation_player.play("gcs/" + animation_name, 0.18)
 
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_camera(event.relative)
@@ -593,13 +701,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+
 func _rotate_camera(delta: Vector2) -> void:
 	camera_yaw -= delta.x * camera_sensitivity
 	camera_pitch = clampf(camera_pitch - delta.y * camera_sensitivity, -0.75, 0.25)
 	_update_camera()
 
+
 func _update_camera() -> void:
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
+
 
 func _physics_process(delta: float) -> void:
 	if _vehicle_transitioning:
@@ -664,7 +775,9 @@ func _physics_process(delta: float) -> void:
 		if _landing_animation_lock > 0.0:
 			return
 	if direction.length_squared() > 0.01:
-		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), delta * 10.0)
+		visual.rotation.y = lerp_angle(
+			visual.rotation.y, atan2(direction.x, direction.z), delta * 10.0
+		)
 		_play_animation("run" if running else "walk")
 	else:
 		_play_animation("idle")
