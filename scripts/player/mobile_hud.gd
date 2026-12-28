@@ -65,7 +65,7 @@ const IMPORTED_CARS := [
 	{"name":"Supercar", "path":"res://supercar.glb"}
 ]
 const IMPORTED_AIRCRAFT := [
-	{"name":"ORCA Fighter Jet", "path":"res://converted_assets/ORCA_fighter_jet.glb"}
+	{"name":"ORCA Fighter Jet", "path":"res://converted_assets/ORCA_4.5GEN_JET.glb"}
 ]
 const JOY_RADIUS := 76.0
 
@@ -572,7 +572,7 @@ func _call_dial_code() -> void:
 		"3001":
 			_spawn_procedural_vehicle(fleet, hero, fleet.call("create_aircraft", 0), "Private Jet")
 		"3002":
-			_spawn_imported_car("res://converted_assets/ORCA_fighter_jet.glb", "ORCA Fighter Jet")
+			_spawn_imported_car("res://converted_assets/ORCA_4.5GEN_JET.glb", "ORCA Fighter Jet")
 		_:
 			_phone_status.text = "Invalid Number"
 

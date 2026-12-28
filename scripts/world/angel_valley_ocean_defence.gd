@@ -158,7 +158,7 @@ func _build_missouri_flight_deck() -> void:
 		_build_missouri_flight_deck_ship(i + 1, ship_positions[i])
 
 func _build_missouri_flight_deck_ship(ship_number: int, world_position: Vector3) -> void:
-	var ship_scene := load("res://Missouri2.fbx") as PackedScene
+	var ship_scene := load("res://converted_assets/Missouri2.glb") as PackedScene
 	if ship_scene == null:
 		push_warning("USS Missouri model could not be loaded; fleet copy skipped.")
 		return
@@ -202,12 +202,12 @@ func _build_missouri_flight_deck_ship(ship_number: int, world_position: Vector3)
 			var mark := _box(deck_body, "Aircraft_Parking_Bay", Vector3(side * deck_width * 0.29, 0.53, z), Vector3(deck_width * 0.24, 0.04, 0.22), navy_trim)
 			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Aircraft are parked as static visual props; no weapon or combat behaviour is added.
-	_add_parked_aircraft(ship, "res://ORCA_4.5GEN_JET.fbx", "ORCA_Fighter_Jet", deck_center, deck_width, deck_length, -1)
-	_add_parked_aircraft(ship, "res://f104starfighterexport.fbx", "F104_Starfighter", deck_center, deck_width, deck_length, 1)
+	_add_parked_aircraft(ship, "res://converted_assets/ORCA_4.5GEN_JET.glb", "ORCA_Fighter_Jet", deck_center, deck_width, deck_length, -1)
+	_add_parked_aircraft(ship, "res://converted_assets/f104starfighterexport.glb", "F104_Starfighter", deck_center, deck_width, deck_length, 1)
 	var crew_director := Node3D.new()
 	crew_director.name = "Navy_Crew_Spawner"
 	crew_director.set_script(load("res://scripts/world/gcs_navy_ship_crew.gd"))
-	crew_director.set("crew_scene", load("res://privage+military+contractor.fbx"))
+	crew_director.set("crew_scene", load("res://converted_assets/privage_military_contractor.glb"))
 	crew_director.set("crew_count", 32)
 	crew_director.set("deck_width", deck_width)
 	crew_director.set("deck_length", deck_length)

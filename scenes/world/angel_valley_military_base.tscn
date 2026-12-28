@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/gcs_military_presence_director.gd" id="1_military_ai"]
-[ext_resource type="PackedScene" path="res://privage+military+contractor.fbx" id="2_commando"]
+[ext_resource type="PackedScene" path="res://converted_assets/privage_military_contractor.glb" id="2_commando"]
 
 [node name="AngelValleyMilitaryBase" type="Node3D"]
 metadata/description = "28 shared commando character instances are stationed at separate inner-gate, perimeter, courtyard and rear-base posts. Uniform star insignia is attached to each character. Godot visual/runtime validation remains pending."

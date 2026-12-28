@@ -25,8 +25,8 @@ Every external or user-created asset must be recorded here before it is integrat
 | Free Brutalist automotive scene | `Free+Brutalist+Automotive+3D+Scene+v01.obj` + companion MTL | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source environment scene present with companion MTL | Multi-object scene, not a single drivable car; import and placement unverified |
 
 
-| USS Missouri battleship | `Missouri2.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended as offshore Navy vessel. Deck/runway coordinates, scale, orientation, materials, collision and interior/detention layout must be inspected before positioning gameplay objects. |
-| F-104 Starfighter | `f104starfighterexport.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended to be parked on the upper deck/runway of the Missouri ship. Exact deck mount transform, scale, textures and animation are pending visual import validation. |
+| USS Missouri battleship | `Missouri2.fbx`, `converted_assets/Missouri2.glb` | User-uploaded FBX | Confirm original source/license before release | Converted GLB now used by the Ocean Defence system; runtime scale, materials, collision and deck alignment remain pending | Intended as offshore Navy vessel. Deck/runway coordinates, scale, orientation, materials, collision and interior/detention layout must be inspected before positioning gameplay objects. |
+| F-104 Starfighter | `f104starfighterexport.fbx`, `converted_assets/f104starfighterexport.glb` | User-uploaded FBX | Confirm original source/license before release | Converted GLB now used by the Ocean Defence system; runtime scale, materials and deck mount remain pending | Intended to be parked on the upper deck/runway of the Missouri ship. Exact deck mount transform, scale, textures and animation are pending visual import validation. |
 
 ## Required checks for every 3D model
 
@@ -249,7 +249,7 @@ Do not mark an asset as release-ready until its source/license and import checks
 
 | Asset | Repository path | Status | Integration |
 |---|---|---|---|
-| ORCA fighter jet | `ORCA_4.5GEN_JET.fbx` | FBX source present (11.8 MB); conversion requested to `converted_assets/ORCA_fighter_jet.glb` | Added to phone Aircraft app after conversion; visual aircraft only |
+| ORCA fighter jet | `ORCA_4.5GEN_JET.fbx`, `converted_assets/ORCA_4.5GEN_JET.glb` | FBX source and converted GLB present | Phone and Ocean Defence references now use `converted_assets/ORCA_4.5GEN_JET.glb`; runtime scale, materials and flight behavior remain unverified |
 | RPG-7 visual prop | `RPG-7_fbx.rar` | RAR archive present (3.4 MB); conversion requested to `converted_assets/RPG7_visual.glb` | Visual-only prop; no firing, aiming or projectile behaviour |
 | V-07 armored utility vehicle | `V-07_Armored_Vehicle_obj.zip` | ZIP archive present (1.4 MB); conversion requested to `converted_assets/V07_Armored_Vehicle.glb` | Added to phone Aircraft/Special Vehicles list after conversion; display/spawn only until vehicle controls are implemented |
 | Range Rover Sport 2018 | `Range+Rover+Sports+2018+(.FBX).zip` | ZIP archive present (23.9 MB); conversion requested to `converted_assets/Range_Rover_Sport_2018.glb` | Added to phone Cars list and ambient traffic rotation after conversion |

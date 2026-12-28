@@ -4,7 +4,7 @@ extends Node3D
 ## Existing imported landmark scenes are kept separate and remain connected in WorldRoot.
 
 @export var build_on_ready := true
-@export_range(1, 3) var detail_tier := 2
+@export_range(1, 3) var detail_tier := 3
 
 var asphalt: Material
 var concrete: StandardMaterial3D
@@ -119,9 +119,16 @@ void fragment() {
 	vec3 base = vec3(0.052, 0.060, 0.067);
 	vec3 asphalt_color = base * surface_tone + vec3(faded + repair_patch);
 	ALBEDO = asphalt_color;
-	ROUGHNESS = 0.91 + aggregate * 0.07;
+	NORMAL_MAP = normalize(vec3(
+		(grain - 0.5) * 0.10 + (aggregate - 0.5) * 0.16,
+		(fine_grit - 0.5) * 0.10 + (wear - 0.5) * 0.12,
+		1.0
+	)) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.22;
+	ROUGHNESS = 0.82 + aggregate * 0.16;
+	AO = 0.9 + patch_edge * 0.1;
 	METALLIC = 0.01;
-	SPECULAR = 0.16;
+	SPECULAR = 0.24;
 }
 """
 	var asphalt_material := ShaderMaterial.new()
@@ -151,13 +158,19 @@ void fragment() {
 	float long_ripples = sin(UV.x * 92.0 + TIME * 0.72) * 0.5 + 0.5;
 	float cross_ripples = cos(UV.y * 118.0 - TIME * 0.86) * 0.5 + 0.5;
 	float fine_ripples = sin((UV.x + UV.y) * 310.0 + TIME * 1.7) * 0.5 + 0.5;
+	float normal_x = cos(UV.x * 92.0 + TIME * 0.72) * 0.5
+		+ cos((UV.x + UV.y) * 310.0 + TIME * 1.7) * 0.16;
+	float normal_y = sin(UV.y * 118.0 - TIME * 0.86) * 0.5
+		+ cos((UV.x + UV.y) * 310.0 + TIME * 1.7) * 0.16;
 	float wave_detail = long_ripples * 0.10 + cross_ripples * 0.07 + fine_ripples * 0.025;
 	float horizon = clamp(view_fresnel * 0.72 + wave_detail, 0.0, 0.82);
 	vec3 water_color = mix(deep_color, shallow_color, horizon);
 	float sun_glint = smoothstep(0.88, 0.99, fine_ripples + long_ripples * 0.08) * 0.18;
 	ALBEDO = water_color + vec3(0.42, 0.58, 0.57) * sun_glint;
+	NORMAL_MAP = normalize(vec3(normal_x, normal_y, 1.0)) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.42;
 	METALLIC = 0.16;
-	ROUGHNESS = 0.23;
+	ROUGHNESS = 0.19 + fine_ripples * 0.09;
 	SPECULAR = 0.62;
 	ALPHA = 0.97;
 }
@@ -236,6 +249,8 @@ void fragment() {
 	float broad = noise21(uv * vec2(34.0, 26.0));
 	float fine = noise21(uv * vec2(420.0, 310.0));
 	float streak = noise21(vec2(uv.x * 115.0, uv.y * 8.0));
+	float bump_x = sin(uv.x * 310.0 + broad * 4.0);
+	float bump_y = cos(uv.y * 280.0 + fine * 5.0);
 	float variation = (broad - 0.5) * 0.105 + (fine - 0.5) * 0.045;
 	if (surface_kind == 3) {
 		float strata = noise21(vec2(uv.x * 18.0, uv.y * 5.5));
@@ -244,19 +259,27 @@ void fragment() {
 		float crack_lines = smoothstep(0.76, 0.91, noise21(vec2(uv.x * 145.0, uv.y * 38.0)));
 		float rock_shade = 0.72 + strata * 0.30 + fracture * 0.12 + chips * 0.06 - crack_lines * 0.13;
 		ALBEDO = base_tint.rgb * rock_shade;
-		ROUGHNESS = 0.97;
+		ROUGHNESS = 0.82 + fracture * 0.16;
+		NORMAL_MAP = normalize(vec3(bump_x * 0.34, bump_y * 0.34, 1.0)) * 0.5 + 0.5;
+		NORMAL_MAP_DEPTH = 0.48;
 	} else if (surface_kind == 0) {
 		float weathering = smoothstep(0.52, 0.92, streak) * (1.0 - uv.y) * 0.11;
 		float pores = noise21(uv * vec2(190.0, 160.0));
 		ALBEDO = base_tint.rgb * (1.0 + variation - weathering + (pores - 0.5) * 0.035);
-		ROUGHNESS = 0.91;
+		ROUGHNESS = 0.78 + pores * 0.18;
+		NORMAL_MAP = normalize(vec3(bump_x * 0.13, bump_y * 0.13, 1.0)) * 0.5 + 0.5;
+		NORMAL_MAP_DEPTH = 0.24;
 	} else {
 		vec2 tile_uv = uv * vec2(18.0, 24.0);
 		float grout = step(0.94, fract(tile_uv.x)) + step(0.94, fract(tile_uv.y));
 		float tile_shade = 0.92 + broad * 0.12 - min(grout, 1.0) * 0.12;
 		ALBEDO = base_tint.rgb * tile_shade * (1.0 + variation);
-		ROUGHNESS = 0.84;
+		ROUGHNESS = 0.72 + broad * 0.22;
+		NORMAL_MAP = normalize(vec3(bump_x * 0.19, bump_y * 0.19, 1.0)) * 0.5 + 0.5;
+		NORMAL_MAP_DEPTH = 0.32;
 	}
+	AO = clamp(0.91 + (broad - 0.5) * 0.16, 0.72, 1.0);
+	SPECULAR = 0.28;
 }
 """
 	var material := ShaderMaterial.new()
@@ -337,7 +360,7 @@ func _build_terrain() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Higher tessellation reduces the broad, visibly faceted valley-floor appearance.
-	var divisions := 192
+	var divisions := 192 if detail_tier < 3 else 224
 	var extent := 2100.0
 	for z in range(divisions):
 		for x in range(divisions):
@@ -372,10 +395,24 @@ func _build_terrain() -> void:
 shader_type spatial;
 uniform vec3 grass_dark : source_color = vec3(0.10, 0.17, 0.075);
 uniform vec3 grass_light : source_color = vec3(0.23, 0.29, 0.12);
+varying vec3 terrain_normal;
+void vertex() {
+	terrain_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
 void fragment() {
-	float grain = fract(sin(dot(floor(UV * 900.0), vec2(127.1, 311.7))) * 43758.5453);
-	ALBEDO = mix(grass_dark, grass_light, grain * 0.28 + 0.12);
-	ROUGHNESS = 0.98;
+	float broad = fract(sin(dot(floor(UV * 125.0), vec2(127.1, 311.7))) * 43758.5453);
+	float fine = fract(sin(dot(floor(UV * 1800.0), vec2(269.5, 183.3))) * 43758.5453);
+	float slope = 1.0 - clamp(terrain_normal.y, 0.0, 1.0);
+	float grass_mix = clamp(0.14 + broad * 0.42 + fine * 0.13 - slope * 0.8, 0.0, 1.0);
+	vec3 soil = vec3(0.18, 0.145, 0.095);
+	vec3 rock = vec3(0.29, 0.28, 0.25);
+	vec3 ground = mix(grass_dark, grass_light, grass_mix);
+	ground = mix(ground, soil, smoothstep(0.22, 0.62, broad) * 0.24);
+	ALBEDO = mix(ground, rock, smoothstep(0.48, 0.86, slope));
+	NORMAL_MAP = normalize(vec3((fine - 0.5) * 0.2, (broad - 0.5) * 0.2, 1.0)) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.24;
+	ROUGHNESS = 0.9 + fine * 0.09;
+	AO = clamp(0.88 + broad * 0.12, 0.78, 1.0);
 }
 """
 	var terrain_material := ShaderMaterial.new()
@@ -1062,19 +1099,46 @@ func _flush_tree_instances() -> void:
 	trunk_mesh.bottom_radius = 0.32
 	trunk_mesh.top_radius = 0.22
 	trunk_mesh.height = 4.8
-	trunk_mesh.radial_segments = 10
+	trunk_mesh.radial_segments = 18 if detail_tier >= 3 else 12
+	var branch_mesh := CylinderMesh.new()
+	branch_mesh.bottom_radius = 0.16
+	branch_mesh.top_radius = 0.045
+	branch_mesh.height = 1.0
+	branch_mesh.radial_segments = 10 if detail_tier >= 3 else 7
 	var trunk_transforms: Array[Transform3D] = []
+	var branch_transforms: Array[Transform3D] = []
 	var foliage_transforms: Array = [[], [], [], []]
 	for tree_index in range(_tree_positions.size()):
 		var p := _tree_positions[tree_index]
 		var scale_factor := _tree_scales[tree_index]
+		var seed := int(absf(p.x * 13.0 + p.z * 7.0))
 		trunk_transforms.append(
 			Transform3D(
 				Basis().scaled(Vector3.ONE * scale_factor),
 				p + Vector3(0, 2.4 * scale_factor, 0)
 			)
 		)
-		var seed := int(absf(p.x * 13.0 + p.z * 7.0))
+		for branch_index in range(5):
+			var angle := float((seed + branch_index * 137) % 360) * PI / 180.0
+			var branch_length := (1.35 + float(branch_index % 3) * 0.22) * scale_factor
+			var branch_direction := Vector3(
+				cos(angle) * 0.78,
+				0.48 + float(branch_index % 2) * 0.12,
+				sin(angle) * 0.78
+			).normalized()
+			var branch_basis := Basis(Quaternion(Vector3.UP, branch_direction))
+			branch_basis = branch_basis.scaled(
+				Vector3(0.82 * scale_factor, branch_length, 0.82 * scale_factor)
+			)
+			var branch_origin := p + Vector3(
+				0, (2.35 + float(branch_index % 2) * 0.55) * scale_factor, 0
+			)
+			branch_transforms.append(
+				Transform3D(
+					branch_basis,
+					branch_origin + branch_direction * branch_length * 0.5
+				)
+			)
 		for tier in range(3):
 			var radius := (2.0 - float(tier) * 0.32) * scale_factor
 			var y := (4.0 + float(tier) * 1.05) * scale_factor
@@ -1096,9 +1160,10 @@ func _flush_tree_instances() -> void:
 	var canopy_mesh := SphereMesh.new()
 	canopy_mesh.radius = 1.0
 	canopy_mesh.height = 2.0
-	canopy_mesh.radial_segments = 16 if detail_tier == 1 else 24
-	canopy_mesh.rings = 8 if detail_tier == 1 else 12
+	canopy_mesh.radial_segments = 28 if detail_tier >= 3 else (20 if detail_tier == 2 else 16)
+	canopy_mesh.rings = 14 if detail_tier >= 3 else (10 if detail_tier == 2 else 8)
 	_add_multimesh_instances("Tree_Trunks", trunk_mesh, bark, trunk_transforms)
+	_add_multimesh_instances("Tree_Branches", branch_mesh, bark, branch_transforms)
 	for material_index in range(foliage.size()):
 		var transforms: Array[Transform3D] = []
 		for transform_variant in foliage_transforms[material_index]:
@@ -1200,12 +1265,12 @@ func _build_dense_forest_belts() -> void:
 	trunk_mesh.top_radius = 0.22
 	trunk_mesh.bottom_radius = 0.42
 	trunk_mesh.height = 8.0
-	trunk_mesh.radial_segments = 10
+	trunk_mesh.radial_segments = 16 if detail_tier >= 3 else 10
 	var canopy_mesh := SphereMesh.new()
 	canopy_mesh.radius = 3.8
 	canopy_mesh.height = 9.0
-	canopy_mesh.radial_segments = 14
-	canopy_mesh.rings = 8
+	canopy_mesh.radial_segments = 22 if detail_tier >= 3 else 14
+	canopy_mesh.rings = 12 if detail_tier >= 3 else 8
 	var trunks := MultiMesh.new()
 	trunks.transform_format = MultiMesh.TRANSFORM_3D
 	trunks.mesh = trunk_mesh
@@ -1262,17 +1327,17 @@ func _build_cinematic_jungle_biome() -> void:
 	giant_trunk_mesh.top_radius = 0.72
 	giant_trunk_mesh.bottom_radius = 1.65
 	giant_trunk_mesh.height = 22.0
-	giant_trunk_mesh.radial_segments = 9
+	giant_trunk_mesh.radial_segments = 18 if detail_tier >= 3 else 9
 	var giant_crown_mesh := SphereMesh.new()
 	giant_crown_mesh.radius = 8.5
 	giant_crown_mesh.height = 17.0
-	giant_crown_mesh.radial_segments = 9
-	giant_crown_mesh.rings = 6
+	giant_crown_mesh.radial_segments = 20 if detail_tier >= 3 else 12
+	giant_crown_mesh.rings = 12 if detail_tier >= 3 else 8
 	var shrub_mesh := SphereMesh.new()
 	shrub_mesh.radius = 1.0
 	shrub_mesh.height = 1.4
-	shrub_mesh.radial_segments = 7
-	shrub_mesh.rings = 4
+	shrub_mesh.radial_segments = 14 if detail_tier >= 3 else 8
+	shrub_mesh.rings = 8 if detail_tier >= 3 else 5
 	var giant_trunks := MultiMesh.new()
 	giant_trunks.transform_format = MultiMesh.TRANSFORM_3D
 	giant_trunks.mesh = giant_trunk_mesh
@@ -1703,7 +1768,7 @@ func _build_rock_peak(label: String,p: Vector3,width: float,height: float,materi
 	# Layered irregular rock rings create broken cliff faces instead of a simple cone.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sides := 18
+	var sides := 28 if detail_tier >= 3 else 18
 	var phase := float(abs(hash(label))%1000)*0.006
 	var ring_levels := [0.0, 0.16, 0.39, 0.66, 0.88, 1.0]
 	var ring_radii := [0.92, 1.02, 0.76, 0.61, 0.34, 0.10]
