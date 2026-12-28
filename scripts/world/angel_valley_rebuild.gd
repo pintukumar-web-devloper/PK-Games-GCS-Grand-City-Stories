@@ -4590,7 +4590,13 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		_add_city_display_box(tower, "Tower_Podium", Vector3(10.0, 1.0, 8.0), Vector3(0.0, 0.5, 0.0), base_mat)
 		_add_city_display_box(tower, "Tower_Mast", Vector3(0.9, 12.0, 0.9), Vector3(0.0, 7.0, 0.0), frame_mat)
 		_add_city_display_box(tower, "Display_Frame", Vector3(13.5, 8.2, 0.85), Vector3(0.0, 13.0, -0.7), frame_mat)
-		_add_city_display_box(tower, "Update_Display", Vector3(12.7, 7.4, 0.18), Vector3(0.0, 13.0, -1.18), screen_mat)
+		var update_display := _add_city_display_box(
+			tower,
+			"Update_Display",
+			Vector3(12.7, 7.4, 0.18),
+			Vector3(0.0, 13.0, -1.18),
+			screen_mat
+		)
 		var title := Label3D.new()
 		title.name = "Update_Tower_Title"
 		title.text = "GCS UPDATE\nCOMMUNITY VOTE"
@@ -4601,6 +4607,9 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		title.outline_size = 8
 		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		tower.add_child(title)
+		_attach_city_media_screen(
+			tower, "gcs_update_tower_%02d" % (i + 1), update_display, title
+		)
 		var subtitle := Label3D.new()
 		subtitle.text = "COME CLOSE TO VOTE"
 		subtitle.position = Vector3(0.0, 8.25, -1.28)
@@ -4653,7 +4662,13 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		_add_city_display_box(ad, "Media_Building_Base", Vector3(18.0, 5.0, 9.0), Vector3(0.0, 2.5, 0.0), concrete_mat)
 		_add_city_display_box(ad, "Media_Building_Tower", Vector3(13.0, 11.0, 7.0), Vector3(0.0, 10.5, 0.0), steel_mat)
 		_add_city_display_box(ad, "LED_Advertising_Frame", Vector3(18.0, 10.0, 0.8), Vector3(0.0, 13.0, -4.0), steel_mat)
-		_add_city_display_box(ad, "LED_Advertising_Screen", Vector3(17.0, 9.0, 0.16), Vector3(0.0, 13.0, -4.48), led_mat)
+		var led_screen := _add_city_display_box(
+			ad,
+			"LED_Advertising_Screen",
+			Vector3(17.0, 9.0, 0.16),
+			Vector3(0.0, 13.0, -4.48),
+			led_mat
+		)
 		var ad_label := Label3D.new()
 		ad_label.name = "Advertising_Message"
 		ad_label.text = ad_lines[i]
@@ -4663,8 +4678,32 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		ad_label.modulate = Color(0.92, 0.96, 1.0)
 		ad_label.outline_size = 10
 		ad.add_child(ad_label)
+		_attach_city_media_screen(ad, "roadside_led_%02d" % (i + 1), led_screen, ad_label)
 
-func _add_city_display_box(parent: Node3D, label: String, dimensions: Vector3, local_position: Vector3, material: Material) -> void:
+
+func _attach_city_media_screen(
+	parent: Node3D, screen_id: String, surface: MeshInstance3D, label: Label3D
+) -> void:
+	var media_script := load("res://scripts/world/gcs_city_media_screen.gd") as Script
+	if media_script == null:
+		push_error("GCS city media screen controller is missing.")
+		return
+	var controller := Node3D.new()
+	controller.name = "CityMediaScreen"
+	controller.set_script(media_script)
+	controller.set("screen_id", screen_id)
+	controller.set("surface_path", NodePath("../" + str(surface.name)))
+	controller.set("label_path", NodePath("../" + str(label.name)))
+	parent.add_child(controller)
+
+
+func _add_city_display_box(
+	parent: Node3D,
+	label: String,
+	dimensions: Vector3,
+	local_position: Vector3,
+	material: Material
+) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	var visual := MeshInstance3D.new()
@@ -4673,3 +4712,4 @@ func _add_city_display_box(parent: Node3D, label: String, dimensions: Vector3, l
 	visual.material_override = material
 	visual.position = local_position
 	parent.add_child(visual)
+	return visual

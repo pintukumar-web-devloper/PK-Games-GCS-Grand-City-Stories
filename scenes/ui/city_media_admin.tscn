@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gcs_city_media_admin.gd" id="1_admin"]
+
+[node name="GCSCityMediaAdmin" type="CanvasLayer"]
+script = ExtResource("1_admin")

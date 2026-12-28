@@ -111,4 +111,4 @@ script = ExtResource("24_ocean_defence")
 script = ExtResource("25_dispatch")
 
 [node name="GCSRealisticAssetDirector" type="Node3D" parent="."]
-script = ExtResource("26_realistic_assets")
+script = ExtResource("27_realistic_assets")

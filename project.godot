@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 GameState="*res://scripts/autoload/game_state.gd"
 SceneFlow="*res://scripts/autoload/scene_flow.gd"
+GCSCityMedia="*res://scripts/world/gcs_city_media_manager.gd"
 
 [display]
 window/size/viewport_width=1920
