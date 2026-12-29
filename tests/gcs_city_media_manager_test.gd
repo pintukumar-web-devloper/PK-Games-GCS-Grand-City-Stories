@@ -56,6 +56,15 @@ func _run() -> void:
 		push_error("GCSCityMedia autoload is unavailable in the test project.")
 		quit(1)
 		return
+	var screen_ids: Array = manager.call("get_screen_ids")
+	_check(
+		screen_ids.has("gcs_update_tower_01") and screen_ids.has("roadside_led_04"),
+		"the original city media screen IDs remain available"
+	)
+	_check(
+		screen_ids.has("downtown_led_01") and screen_ids.has("waterfront_led_01"),
+		"new downtown and waterfront campaign screens are registered"
+	)
 
 	manager.campaigns.clear()
 	manager.playback_logs.clear()

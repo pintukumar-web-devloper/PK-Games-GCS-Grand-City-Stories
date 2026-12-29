@@ -5,6 +5,7 @@ Every external or user-created asset must be recorded here before it is integrat
 | Asset | Repository path / source URL | Creator/source | License/permission | Status | Integration notes |
 |---|---|---|---|---|---|
 | Hero model | `assets/characters/hero/HumanForge.glb` | User-provided HumanForge export | Confirm source/license before release | In repository and referenced by player scene; Godot import/device validation pending | Check scale, forward axis, skeleton, materials, textures, and animation compatibility |
+| Clothing boutique | `clothing-boutique.glb` | “Clothing Boutique” by vinish.dev; source: https://vinish.dev/free-3d-models/ | CC BY 4.0; retain attribution | Present at repository root; active city generator runtime-imports and reuses it at ten locations; Godot runtime import not yet verified | GLB metadata: 48 nodes, 32 meshes, 60 embedded images; model includes neighbors, trees and road; inspect final scale, collision, frontage and Android draw cost |
 | Villa exterior | `villa_exterior.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; loaded by `scripts/world/villa_home_assembly.gd` | Script currently applies scale 10; verify scale, orientation and placement in Godot |
 | Villa interior blockout | `villa_interior_blockout.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; loaded by `scripts/world/villa_home_assembly.gd` | Script rotates source Z-up layout and adds broad floor collision; verify spawn and room alignment in Godot |
 | Pool and swing area | `pool_and_swing_area.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; detected by villa assembly script but not positioned | Do not place until orientation and alignment are visually checked |
@@ -166,10 +167,10 @@ Do not mark an asset as release-ready until its source/license and import checks
 
 ## Real 3D landmark preservation — 2026-12-24
 
-- Reconnected `scenes/world/city_boutique_district.tscn` to the active `WorldRoot`. Its seven named shopping locations instantiate the existing `clothing-boutique.glb` model; the source GLB and district scene were preserved unchanged.
+- Historical correction: the current checkout does not contain `scenes/world/city_boutique_district.tscn`; the earlier note claiming it was reconnected and had seven placements was inaccurate for this repository state.
 - Kept `VillaHomeAssembly` and `VillaCourtyard` active in `WorldRoot`; `villa_exterior.glb`, `villa_interior_blockout.glb` and `pool_and_swing_area.glb` were not removed or overwritten.
 - The rebuilt procedural city remains an additional environment layer; it is not permission to delete authored 3D buildings or other uploaded models. Any future asset cleanup must first verify scene references and model contents.
-- The seven boutique instances are real GLB placements, not newly generated box substitutes. Their scale, collision, exact road clearance and Android rendering still require the agreed final Godot/device validation.
+- The active city generator now imports the root-level boutique GLB once and reuses its shared geometry/material resources in ten named placements. Each placement adds a separate shop interaction and sign; Godot loading, fit/collision, road clearance and Android rendering remain unverified.
 
 
 ## Angel Valley expansion pass — 2026-12-24

@@ -17,6 +17,14 @@ const SCREEN_IDS := [
 	"roadside_led_02",
 	"roadside_led_03",
 	"roadside_led_04",
+	"downtown_led_01",
+	"business_district_led_01",
+	"shopping_capital_led_01",
+	"angel_grand_mall_led_01",
+	"north_highway_led_01",
+	"waterfront_led_01",
+	"industrial_gate_led_01",
+	"marina_drive_led_01",
 ]
 
 var feature_state := "DEVELOPMENT"

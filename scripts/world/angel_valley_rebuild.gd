@@ -3811,15 +3811,142 @@ func _build_clothing_boutique() -> void:
 	if interaction_script == null:
 		push_error("Could not load clothing boutique interaction script.")
 		return
-	var boutique := Node3D.new()
-	boutique.name = "Angel_Valley_Clothing_Boutique"
-	boutique.position = Vector3(760.0, 0.0, 175.0)
-	boutique.add_child(model)
-	var interaction := Node3D.new()
-	interaction.name = "BoutiqueInteriorAndFittingRoom"
-	interaction.set_script(interaction_script)
-	boutique.add_child(interaction)
-	add_child(boutique)
+	var shop_sites := [
+		{
+			"id": "AV-S01",
+			"name": "PK FASHION HOUSE",
+			"district": "Royal Heights",
+			"p": Vector3(925, 0, -300),
+			"color": Color(0.76, 0.55, 0.24)
+		},
+		{
+			"id": "AV-S02",
+			"name": "ROYAL STYLE",
+			"district": "Shopping Capital",
+			"p": Vector3(1400, 0, -1000),
+			"color": Color(0.52, 0.30, 0.72)
+		},
+		{
+			"id": "AV-S03",
+			"name": "ANGEL FASHION",
+			"district": "Angel Valley Downtown",
+			"p": Vector3(-330, 0, -200),
+			"color": Color(0.24, 0.52, 0.75)
+		},
+		{
+			"id": "AV-S04",
+			"name": "LUXURY CLOSET",
+			"district": "Marina Bay",
+			"p": Vector3(-650, 0, 1000),
+			"color": Color(0.70, 0.59, 0.35)
+		},
+		{
+			"id": "AV-S05",
+			"name": "VALLEY COLLECTION",
+			"district": "Green Valley",
+			"p": Vector3(-1300, 0, -400),
+			"color": Color(0.26, 0.56, 0.39)
+		},
+		{
+			"id": "AV-S06",
+			"name": "STREET STYLE",
+			"district": "Old Angel Town",
+			"p": Vector3(700, 0, 1050),
+			"color": Color(0.76, 0.34, 0.25)
+		},
+		{
+			"id": "AV-S07",
+			"name": "IMPERIAL FASHION",
+			"district": "Grand Business District",
+			"p": Vector3(280, 0, 300),
+			"color": Color(0.60, 0.43, 0.30)
+		},
+		{
+			"id": "AV-S08",
+			"name": "CITY TREND",
+			"district": "Airport City",
+			"p": Vector3(-1400, 0, 90),
+			"color": Color(0.20, 0.57, 0.64)
+		},
+		{
+			"id": "AV-S09",
+			"name": "DIAMOND FASHION",
+			"district": "Ocean Drive",
+			"p": Vector3(800, 0, 1500),
+			"color": Color(0.66, 0.34, 0.53)
+		},
+		{
+			"id": "AV-S10",
+			"name": "URBAN OUTFITS",
+			"district": "Railway Quarter",
+			"p": Vector3(500, 0, -760),
+			"color": Color(0.42, 0.48, 0.55)
+		}
+	]
+	for index in range(shop_sites.size()):
+		var site: Dictionary = shop_sites[index]
+		var shop_name := str(site["name"])
+		var boutique := Node3D.new()
+		boutique.name = "%s_%s" % [site["id"], shop_name.replace(" ", "_")]
+		boutique.position = site["p"]
+		boutique.set_meta("location_id", str(site["id"]))
+		boutique.set_meta("district", str(site["district"]))
+		boutique.set_meta("shop_name", shop_name)
+		boutique.add_to_group("city_boutique")
+
+		var model_instance := model.duplicate() as Node3D
+		if model_instance == null:
+			push_error("Could not duplicate imported boutique model for %s." % shop_name)
+			continue
+		model_instance.name = "Imported_Clothing_Boutique"
+		boutique.add_child(model_instance)
+		for geometry_node in model_instance.find_children("*", "GeometryInstance3D", true, false):
+			var geometry := geometry_node as GeometryInstance3D
+			if geometry == null:
+				continue
+			geometry.visibility_range_end = 1250.0
+			geometry.visibility_range_end_margin = 120.0
+			geometry.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+		var sign_panel_mesh := BoxMesh.new()
+		sign_panel_mesh.size = Vector3(8.2, 1.15, 0.18)
+		var sign_panel := MeshInstance3D.new()
+		sign_panel.name = str(site["id"]) + "_Sign_Panel"
+		sign_panel.mesh = sign_panel_mesh
+		var panel_material := StandardMaterial3D.new()
+		panel_material.albedo_color = site["color"]
+		panel_material.emission_enabled = true
+		panel_material.emission = site["color"]
+		panel_material.emission_energy_multiplier = 0.55
+		panel_material.roughness = 0.42
+		sign_panel.material_override = panel_material
+		sign_panel.position = Vector3(0.0, 3.65, -5.82)
+		boutique.add_child(sign_panel)
+
+		var sign := Label3D.new()
+		sign.name = str(site["id"]) + "_Visible_Name_Sign"
+		sign.text = shop_name
+		sign.font_size = 34
+		sign.pixel_size = 0.012
+		sign.outline_size = 6
+		sign.modulate = Color(1.0, 0.95, 0.82)
+		var sign_material := StandardMaterial3D.new()
+		sign_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sign_material.albedo_color = sign.modulate
+		sign_material.emission_enabled = true
+		sign_material.emission = site["color"]
+		sign_material.emission_energy_multiplier = 1.0
+		sign.material_override = sign_material
+		sign.position = Vector3(0.0, 3.7, -5.94)
+		boutique.add_child(sign)
+
+		var interaction := Node3D.new()
+		interaction.name = "BoutiqueInteraction"
+		interaction.set_script(interaction_script)
+		interaction.set("outfit_visuals_controller", index == 0)
+		boutique.add_child(interaction)
+		add_child(boutique)
+	model.free()
 
 
 func _build_skyline_helipads_and_bypass() -> void:
@@ -3848,11 +3975,59 @@ func _build_skyline_helipads_and_bypass() -> void:
 		Vector3(820, 0, 1360),
 		Vector3(1370, 0, 1360)
 	]
+	var landmark_names := [
+		"ANGEL ONE TOWER",
+		"PK GRAND TOWER",
+		"SKYLINE INTERNATIONAL",
+		"ROYAL EMPIRE TOWER",
+		"DIAMOND BUSINESS TOWER",
+		"OCEAN VIEW TOWER",
+		"IMPERIAL HEIGHTS",
+		"GRAND CENTRAL TOWER",
+		"ANGEL FINANCIAL CENTRE",
+		"CRYSTAL SKY TOWER",
+		"MARINA CROWN TOWER",
+		"VALLEY INTERNATIONAL TOWER"
+	]
+	var landmark_heights := [
+		136.0, 184.0, 118.0, 160.0, 196.0, 128.0, 104.0, 210.0, 172.0, 144.0, 188.0, 124.0
+	]
+	var landmark_radii := [18.0, 22.0, 17.0, 20.0, 24.0, 16.0, 19.0, 23.0, 21.0, 17.0, 25.0, 20.0]
 	for i in range(tower_sites.size()):
 		var p: Vector3 = tower_sites[i]
 		var height := 48.0 + float((i * 17) % 8) * 13.0
 		var radius := 16.0 + float(i % 4) * 3.0
-		_build_tower("Angel_Valley_Skyline_Tower_%02d" % i, p, radius, height, i + 31)
+		if i < landmark_names.size():
+			height = landmark_heights[i]
+			radius = landmark_radii[i]
+		var tower_depth := radius * (1.5 if (i + 31) % 3 == 0 else 1.72)
+		var tower_label := "Angel_Valley_Skyline_Tower_%02d" % i
+		if i < landmark_names.size():
+			tower_label = "AV-T%02d_%s" % [i + 1, str(landmark_names[i]).replace(" ", "_")]
+		_build_tower(tower_label, p, radius, height, i + 31)
+		if i < landmark_names.size():
+			_add_named_tower_rooftop(i, tower_label, p, radius, height)
+			var tower_sign := Label3D.new()
+			tower_sign.name = tower_label + "_Visible_Name_Sign"
+			tower_sign.text = str(landmark_names[i])
+			tower_sign.font_size = 28
+			tower_sign.pixel_size = 0.02
+			tower_sign.outline_size = 6
+			tower_sign.modulate = Color(0.94, 0.88, 0.68)
+			var tower_sign_material := StandardMaterial3D.new()
+			tower_sign_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			tower_sign_material.albedo_color = Color(0.94, 0.88, 0.68)
+			tower_sign_material.emission_enabled = true
+			tower_sign_material.emission = Color(0.72, 0.63, 0.42)
+			tower_sign_material.emission_energy_multiplier = 1.15
+			tower_sign.material_override = tower_sign_material
+			tower_sign.position = p + Vector3(
+				0.0, 4.5 + height + 1.5, -tower_depth * 0.5 - 0.1
+			)
+			tower_sign.add_to_group("city_landmark_tower")
+			tower_sign.set_meta("location_id", "AV-T%02d" % (i + 1))
+			tower_sign.set_meta("map_position", Vector2(p.x, p.z))
+			add_child(tower_sign)
 		# Selected towers receive a clearly marked rooftop helipad.
 		if i % 3 == 0:
 			var pad_y := p.y + height + 7.8
@@ -3967,43 +4142,277 @@ func _build_skyline_helipads_and_bypass() -> void:
 		_tree(Vector3(x, _terrain_height(x, z), z), 0.85 + float(i % 5) * 0.12)
 
 
+func _add_named_tower_rooftop(
+	index: int, label: String, p: Vector3, radius: float, height: float
+) -> void:
+	var roof_y := p.y + 4.5 + height + 8.0
+	var steel := _mat(Color(0.28, 0.34, 0.39), 0.76, 0.28)
+	var glass_roof := _mat(Color(0.08, 0.24, 0.32), 0.62, 0.16)
+	match index:
+		0:
+			_cylinder(
+				label + "_Single_Apex_Spire",
+				1.15,
+				0.08,
+				22.0,
+				Vector3(p.x, roof_y + 11.0, p.z),
+				steel,
+				12
+			)
+		1:
+			for side in [-1.0, 1.0]:
+				_cylinder(
+					label + "_Twin_Crown_Spire",
+					0.85,
+					0.08,
+					17.0,
+					Vector3(p.x + side * radius * 0.38, roof_y + 8.5, p.z),
+					steel,
+					10
+				)
+		2:
+			_architectural_shell(
+				label + "_Wide_Skyline_Crown",
+				Vector3(p.x, roof_y - 1.0, p.z),
+				radius * 1.45,
+				radius * 1.2,
+				4.0,
+				glass_roof
+			)
+			_cylinder(label + "_Beacon_Mast", 0.45, 0.06, 14.0, Vector3(p.x, roof_y + 9.0, p.z), steel, 10)
+		3:
+			_sphere(
+				label + "_Imperial_Crown",
+				1.0,
+				Vector3(p.x, roof_y + 2.5, p.z),
+				glass_roof,
+				Vector3(radius * 0.72, 4.0, radius * 0.72)
+			)
+		4:
+			for fin in range(3):
+				var fin_x := p.x + (float(fin) - 1.0) * radius * 0.42
+				var fin_height := 12.0 + float(fin) * 4.0
+				_cylinder(
+					label + "_Diamond_Crown_Fin",
+					0.55,
+					0.06,
+					fin_height,
+					Vector3(fin_x, roof_y + fin_height * 0.5, p.z),
+					steel,
+					8
+				)
+		5:
+			_architectural_shell(
+				label + "_Ocean_View_Penthouse",
+				Vector3(p.x, roof_y, p.z),
+				radius * 1.15,
+				radius * 0.9,
+				3.0,
+				glass_roof
+			)
+		6:
+			for step in range(3):
+				var step_scale := 1.0 - float(step) * 0.22
+				_architectural_shell(
+					label + "_Imperial_Setback_%d" % step,
+					Vector3(p.x, roof_y + float(step) * 3.0, p.z),
+					radius * step_scale,
+					radius * step_scale,
+					2.0,
+					steel
+				)
+		7:
+			_architectural_shell(
+				label + "_Central_Crown",
+				Vector3(p.x, roof_y, p.z),
+				radius * 1.2,
+				radius * 1.2,
+				4.0,
+				glass_roof
+			)
+			_sphere(
+				label + "_Glass_Crown_Dome",
+				1.0,
+				Vector3(p.x, roof_y + 4.0, p.z),
+				glass_roof,
+				Vector3(radius * 0.58, 5.0, radius * 0.58)
+			)
+		8:
+			for side in [-1.0, 1.0]:
+				_cylinder(
+					label + "_Financial_Mast",
+					0.65,
+					0.05,
+					24.0,
+					Vector3(p.x + side * radius * 0.30, roof_y + 12.0, p.z),
+					steel,
+					9
+				)
+			_architectural_shell(
+				label + "_Financial_Crown_Beam",
+				Vector3(p.x, roof_y + 2.0, p.z),
+				radius * 1.5,
+				radius * 0.7,
+				2.2,
+				steel
+			)
+		9:
+			_cylinder(
+				label + "_Crystal_Pyramid",
+				radius * 0.48,
+				0.0,
+				12.0,
+				Vector3(p.x, roof_y + 6.0, p.z),
+				glass_roof,
+				4
+			)
+		10:
+			for spike in range(5):
+				var angle := float(spike) * TAU / 5.0
+				var spike_height := 10.0 + float((spike * 3) % 5) * 3.0
+				var spike_position := Vector3(
+					p.x + cos(angle) * radius * 0.35,
+					roof_y + spike_height * 0.5,
+					p.z + sin(angle) * radius * 0.35
+				)
+				_cylinder(label + "_Marina_Crown_Spire", 0.6, 0.04, spike_height, spike_position, steel, 8)
+		11:
+			_architectural_shell(
+				label + "_Valley_Crown_Pavilion",
+				Vector3(p.x - radius * 0.22, roof_y, p.z),
+				radius * 1.1,
+				radius * 0.9,
+				3.0,
+				glass_roof
+			)
+			_cylinder(
+				label + "_Asymmetric_Observation_Mast",
+				0.75,
+				0.05,
+				18.0,
+				Vector3(p.x + radius * 0.36, roof_y + 9.0, p.z),
+				steel,
+				10
+			)
+
+
 func _build_named_city_malls() -> void:
-	# Twelve distinct multi-level mall landmarks built from custom facade meshes.
+	# Ten distinct multi-level mall landmarks built from custom facade meshes.
 	# The repository currently has a boutique GLB, but no separate mall GLB asset;
 	# these are purpose-built mall structures, not falsely relabelled boutique models.
 	var mall_sites := [
-		{"name": "Angel Grand Mall", "p": Vector3(-1080, 0, -760), "w": 112.0, "d": 76.0},
-		{"name": "Royal Crown Shopping Centre", "p": Vector3(0, 0, -760), "w": 104.0, "d": 72.0},
-		{"name": "Skyline Galleria", "p": Vector3(1080, 0, -760), "w": 116.0, "d": 78.0},
-		{"name": "Riverfront Plaza Mall", "p": Vector3(-1080, 0, 760), "w": 108.0, "d": 74.0},
-		{"name": "Marina Bay Mall", "p": Vector3(0, 0, 760), "w": 116.0, "d": 80.0},
-		{"name": "Old Town City Centre", "p": Vector3(1080, 0, 760), "w": 102.0, "d": 72.0},
-		{"name": "Emerald Square Mall", "p": Vector3(-760, 0, 0), "w": 98.0, "d": 70.0},
-		{"name": "Central Metro Mall", "p": Vector3(760, 0, 0), "w": 110.0, "d": 74.0},
-		{"name": "Horizon Business Mall", "p": Vector3(-1480, 0, -420), "w": 108.0, "d": 74.0},
-		{"name": "Angel Bay Lifestyle Centre", "p": Vector3(1480, 0, -420), "w": 112.0, "d": 76.0},
-		{"name": "Greenfield Mega Mall", "p": Vector3(-1480, 0, 420), "w": 106.0, "d": 72.0},
-		{"name": "Imperial Avenue Mall", "p": Vector3(1480, 0, 420), "w": 114.0, "d": 78.0}
+		{
+			"id": "AV-M01",
+			"district": "Airport City",
+			"name": "ANGEL GRAND MALL",
+			"p": Vector3(-930, 0, 60),
+			"w": 112.0,
+			"d": 76.0
+		},
+		{
+			"id": "AV-M02",
+			"district": "Royal Heights",
+			"name": "ROYAL CROWN MALL",
+			"p": Vector3(650, 0, -300),
+			"w": 104.0,
+			"d": 72.0
+		},
+		{
+			"id": "AV-M03",
+			"district": "Shopping Capital",
+			"name": "SKYLINE GALLERIA",
+			"p": Vector3(1080, 0, -760),
+			"w": 116.0,
+			"d": 78.0
+		},
+		{
+			"id": "AV-M04",
+			"district": "Marina Bay",
+			"name": "OCEAN PEARL MALL",
+			"p": Vector3(-400, 0, 820),
+			"w": 108.0,
+			"d": 74.0
+		},
+		{
+			"id": "AV-M05",
+			"district": "Old Angel Town",
+			"name": "IMPERIAL PLAZA",
+			"p": Vector3(420, 0, 820),
+			"w": 116.0,
+			"d": 80.0
+		},
+		{
+			"id": "AV-M06",
+			"district": "Angel Valley Downtown",
+			"name": "CITY CENTRE MALL",
+			"p": Vector3(300, 0, -300),
+			"w": 102.0,
+			"d": 72.0
+		},
+		{
+			"id": "AV-M07",
+			"district": "Grand Business District",
+			"name": "LUXURY AVENUE MALL",
+			"p": Vector3(760, 0, 0),
+			"w": 98.0,
+			"d": 70.0
+		},
+		{
+			"id": "AV-M08",
+			"district": "Green Valley",
+			"name": "GREEN VALLEY MALL",
+			"p": Vector3(-900, 0, -450),
+			"w": 110.0,
+			"d": 74.0
+		},
+		{
+			"id": "AV-M09",
+			"district": "Grand Business District",
+			"name": "DIAMOND SQUARE",
+			"p": Vector3(-760, 0, 0),
+			"w": 108.0,
+			"d": 74.0
+		},
+		{
+			"id": "AV-M10",
+			"district": "Railway Quarter",
+			"name": "GRAND METRO MALL",
+			"p": Vector3(-500, 0, -1050),
+			"w": 112.0,
+			"d": 76.0
+		}
 	]
 	var mall_glass_styles: Array[Material] = [
 		_mat(Color(0.035, 0.20, 0.27), 0.52, 0.16),
 		_mat(Color(0.055, 0.16, 0.22), 0.62, 0.13),
 		_mat(Color(0.10, 0.24, 0.27), 0.42, 0.2),
-		_mat(Color(0.08, 0.18, 0.30), 0.55, 0.17)
+		_mat(Color(0.08, 0.18, 0.30), 0.55, 0.17),
+		_mat(Color(0.12, 0.22, 0.26), 0.48, 0.19),
+		_mat(Color(0.035, 0.15, 0.24), 0.66, 0.14),
+		_mat(Color(0.08, 0.25, 0.25), 0.38, 0.22),
+		_mat(Color(0.11, 0.18, 0.31), 0.58, 0.16),
+		_mat(Color(0.04, 0.22, 0.32), 0.50, 0.18),
+		_mat(Color(0.14, 0.20, 0.23), 0.44, 0.20)
 	]
+	var atrium_width_scales := [0.82, 0.68, 0.90, 0.74, 0.92, 0.62, 0.78, 0.86, 0.70, 0.96]
+	var atrium_depth_scales := [0.82, 0.90, 0.68, 0.76, 0.58, 0.94, 0.84, 0.64, 0.98, 0.72]
+	var pavilion_width_scales := [0.48, 0.34, 0.58, 0.42, 0.64, 0.30, 0.52, 0.70, 0.38, 0.56]
+	var pavilion_depth_scales := [0.48, 0.58, 0.34, 0.42, 0.62, 0.36, 0.72, 0.44, 0.60, 0.30]
+	var canopy_width_scales := [0.42, 0.52, 0.36, 0.46, 0.60, 0.32, 0.56, 0.40, 0.48, 0.68]
 	var mall_stone := _mat(Color(0.62, 0.61, 0.56), 0.08, 0.72)
 	var mall_trim := _mat(Color(0.78, 0.57, 0.29), 0.35, 0.38)
 	var parking_mark := _mat(Color(0.88, 0.84, 0.68), 0.0, 0.88)
 	for i in range(mall_sites.size()):
 		var site: Dictionary = mall_sites[i]
-		var label := str(site["name"]).replace(" ", "_")
+		var location_id := str(site["id"])
+		var label := location_id + "_" + str(site["name"]).replace(" ", "_")
 		var p: Vector3 = site["p"]
 		var w: float = site["w"]
 		var d: float = site["d"]
 		var facade_glass: Material = mall_glass_styles[i % mall_glass_styles.size()]
-		var facade_variant := i % 4
-		var atrium_width_scale: float = [0.82, 0.68, 0.9, 0.74][facade_variant]
-		var atrium_depth_scale: float = [0.82, 0.9, 0.68, 0.76][facade_variant]
+		var facade_variant := i
+		var atrium_width_scale: float = atrium_width_scales[facade_variant]
+		var atrium_depth_scale: float = atrium_depth_scales[facade_variant]
 		var mall_window_glass := SurfaceTool.new()
 		var mall_window_frames := SurfaceTool.new()
 		var parking_markings := SurfaceTool.new()
@@ -4021,8 +4430,8 @@ func _build_named_city_malls() -> void:
 		_architectural_shell(
 			label + "_Roof_Pavilion",
 			p + Vector3(0, 28.0, 0),
-			w * ([0.48, 0.34, 0.58, 0.42][facade_variant]),
-			d * ([0.48, 0.58, 0.34, 0.42][facade_variant]),
+			w * pavilion_width_scales[facade_variant],
+			d * pavilion_depth_scales[facade_variant],
 			4.0 + float(facade_variant % 2) * 1.5,
 			roof_mat
 		)
@@ -4075,7 +4484,7 @@ func _build_named_city_malls() -> void:
 		_plane(
 			label + "_Grand_Entrance_Canopy",
 			Vector2(
-				w * ([0.42, 0.52, 0.36, 0.46][facade_variant]),
+				w * canopy_width_scales[facade_variant],
 				8.0 + float(facade_variant % 2) * 2.0
 			),
 			p + Vector3(0, 11.4, -d * 0.5 - 5.5),
@@ -4153,6 +4562,16 @@ func _build_named_city_malls() -> void:
 		sign.position = p + Vector3(0, 23.0, -d * 0.5 - 0.8)
 		sign.modulate = Color(1.0, 0.88, 0.62)
 		sign.pixel_size = 0.012
+		var sign_material := StandardMaterial3D.new()
+		sign_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sign_material.albedo_color = sign.modulate
+		sign_material.emission_enabled = true
+		sign_material.emission = Color(0.8, 0.62, 0.32)
+		sign_material.emission_energy_multiplier = 1.1
+		sign.material_override = sign_material
+		sign.add_to_group("city_landmark_mall")
+		sign.set_meta("location_id", location_id)
+		sign.set_meta("map_position", Vector2(p.x, p.z))
 		add_child(sign)
 
 
@@ -4587,9 +5006,19 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		screen_mat.emission_enabled = true
 		screen_mat.emission = Color(0.025, 0.16, 0.24)
 		screen_mat.emission_energy_multiplier = 1.4
-		_add_city_display_box(tower, "Tower_Podium", Vector3(10.0, 1.0, 8.0), Vector3(0.0, 0.5, 0.0), base_mat)
-		_add_city_display_box(tower, "Tower_Mast", Vector3(0.9, 12.0, 0.9), Vector3(0.0, 7.0, 0.0), frame_mat)
-		_add_city_display_box(tower, "Display_Frame", Vector3(13.5, 8.2, 0.85), Vector3(0.0, 13.0, -0.7), frame_mat)
+		_add_city_display_box(
+			tower, "Tower_Podium", Vector3(10.0, 1.0, 8.0), Vector3(0.0, 0.5, 0.0), base_mat
+		)
+		_add_city_display_box(
+			tower, "Tower_Mast", Vector3(0.9, 12.0, 0.9), Vector3(0.0, 7.0, 0.0), frame_mat
+		)
+		_add_city_display_box(
+			tower,
+			"Display_Frame",
+			Vector3(13.5, 8.2, 0.85),
+			Vector3(0.0, 13.0, -0.7),
+			frame_mat
+		)
 		var update_display := _add_city_display_box(
 			tower,
 			"Update_Display",
@@ -4638,18 +5067,64 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		Vector3(-820.0, 0.0, -250.0),
 		Vector3(820.0, 0.0, -250.0),
 		Vector3(-820.0, 0.0, 650.0),
-		Vector3(820.0, 0.0, 650.0)
+		Vector3(820.0, 0.0, 650.0),
+		Vector3(-220.0, 0.0, -820.0),
+		Vector3(500.0, 0.0, 250.0),
+		Vector3(1380.0, 0.0, -1000.0),
+		Vector3(-1080.0, 0.0, -650.0),
+		Vector3(-1700.0, 0.0, -1840.0),
+		Vector3(930.0, 0.0, 1040.0),
+		Vector3(1640.0, 0.0, 460.0),
+		Vector3(-650.0, 0.0, 700.0)
 	]
 	var ad_lines := [
 		"ANGEL VALLEY\nCITY LIFE",
 		"GCS\nGRAND CITY STORIES",
 		"DISCOVER\nANGEL VALLEY",
-		"PK GAMES\nCITY MEDIA"
+		"PK GAMES\nCITY MEDIA",
+		"DOWNTOWN\nANGEL VALLEY",
+		"GRAND BUSINESS\nDISTRICT",
+		"SHOPPING\nCAPITAL",
+		"ANGEL GRAND\nMALL",
+		"ANGEL VALLEY\nNORTH GATE",
+		"MARINA BAY\nWATERFRONT",
+		"INDUSTRIAL\nVALLEY",
+		"OCEAN DRIVE\nMARINA"
+	]
+	var ad_screen_ids := [
+		"roadside_led_01",
+		"roadside_led_02",
+		"roadside_led_03",
+		"roadside_led_04",
+		"downtown_led_01",
+		"business_district_led_01",
+		"shopping_capital_led_01",
+		"angel_grand_mall_led_01",
+		"north_highway_led_01",
+		"waterfront_led_01",
+		"industrial_gate_led_01",
+		"marina_drive_led_01"
+	]
+	var screen_widths := [17.0, 14.0, 16.0, 18.0, 15.0, 17.0, 13.0, 16.0, 18.0, 14.0, 17.0, 12.0]
+	var screen_heights := [9.0, 8.0, 9.0, 10.0, 8.5, 9.0, 8.0, 9.0, 10.0, 8.0, 9.0, 7.5]
+	var led_colors := [
+		Color(0.02, 0.18, 0.27),
+		Color(0.20, 0.07, 0.025),
+		Color(0.04, 0.16, 0.09),
+		Color(0.15, 0.06, 0.19),
+		Color(0.025, 0.12, 0.25),
+		Color(0.15, 0.08, 0.025),
+		Color(0.02, 0.19, 0.17),
+		Color(0.18, 0.035, 0.075),
+		Color(0.06, 0.10, 0.25),
+		Color(0.02, 0.15, 0.19),
+		Color(0.15, 0.07, 0.025),
+		Color(0.09, 0.06, 0.20)
 	]
 	for i in range(ad_sites.size()):
 		var site: Vector3 = ad_sites[i]
 		var ad := Node3D.new()
-		ad.name = "Angel_Valley_Advertising_Display_Building_%02d" % (i + 1)
+		ad.name = "GCS_City_Media_Display_%02d" % (i + 1)
 		ad.position = site
 		add_child(ad)
 		var concrete_mat := _mat(Color(0.24, 0.27, 0.29), 0.28, 0.72)
@@ -4657,15 +5132,35 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		var led_mat := StandardMaterial3D.new()
 		led_mat.albedo_color = Color(0.012, 0.025, 0.04)
 		led_mat.emission_enabled = true
-		led_mat.emission = [Color(0.02,0.18,0.27),Color(0.20,0.07,0.025),Color(0.04,0.16,0.09),Color(0.15,0.06,0.19)][i]
+		led_mat.emission = led_colors[i]
 		led_mat.emission_energy_multiplier = 1.6
-		_add_city_display_box(ad, "Media_Building_Base", Vector3(18.0, 5.0, 9.0), Vector3(0.0, 2.5, 0.0), concrete_mat)
-		_add_city_display_box(ad, "Media_Building_Tower", Vector3(13.0, 11.0, 7.0), Vector3(0.0, 10.5, 0.0), steel_mat)
-		_add_city_display_box(ad, "LED_Advertising_Frame", Vector3(18.0, 10.0, 0.8), Vector3(0.0, 13.0, -4.0), steel_mat)
+		_add_city_display_box(
+			ad,
+			"Media_Building_Base",
+			Vector3(18.0, 5.0, 9.0),
+			Vector3(0.0, 2.5, 0.0),
+			concrete_mat
+		)
+		_add_city_display_box(
+			ad,
+			"Media_Building_Tower",
+			Vector3(13.0, 11.0, 7.0),
+			Vector3(0.0, 10.5, 0.0),
+			steel_mat
+		)
+		var screen_width: float = screen_widths[i]
+		var screen_height: float = screen_heights[i]
+		_add_city_display_box(
+			ad,
+			"LED_Advertising_Frame",
+			Vector3(screen_width + 1.0, screen_height + 1.0, 0.8),
+			Vector3(0.0, 13.0, -4.0),
+			steel_mat
+		)
 		var led_screen := _add_city_display_box(
 			ad,
 			"LED_Advertising_Screen",
-			Vector3(17.0, 9.0, 0.16),
+			Vector3(screen_width, screen_height, 0.16),
 			Vector3(0.0, 13.0, -4.48),
 			led_mat
 		)
@@ -4678,7 +5173,7 @@ func _build_city_update_towers_and_ad_screens() -> void:
 		ad_label.modulate = Color(0.92, 0.96, 1.0)
 		ad_label.outline_size = 10
 		ad.add_child(ad_label)
-		_attach_city_media_screen(ad, "roadside_led_%02d" % (i + 1), led_screen, ad_label)
+		_attach_city_media_screen(ad, ad_screen_ids[i], led_screen, ad_label)
 
 
 func _attach_city_media_screen(
