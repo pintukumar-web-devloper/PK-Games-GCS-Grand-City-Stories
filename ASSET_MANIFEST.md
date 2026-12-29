@@ -5,6 +5,7 @@ Every external or user-created asset must be recorded here before it is integrat
 | Asset | Repository path / source URL | Creator/source | License/permission | Status | Integration notes |
 |---|---|---|---|---|---|
 | Hero model | `assets/characters/hero/HumanForge.glb` | User-provided HumanForge export | Confirm source/license before release | In repository and referenced by player scene; Godot import/device validation pending | Check scale, forward axis, skeleton, materials, textures, and animation compatibility |
+| Clothing boutique | `clothing-boutique.glb` | “Clothing Boutique” by vinish.dev; source: https://vinish.dev/free-3d-models/ | CC BY 4.0; retain attribution | Present at repository root; active city generator runtime-imports and reuses it at ten locations; Godot runtime import not yet verified | GLB metadata: 48 nodes, 32 meshes, 60 embedded images; model includes neighbors, trees and road; inspect final scale, collision, frontage and Android draw cost |
 | Villa exterior | `villa_exterior.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; loaded by `scripts/world/villa_home_assembly.gd` | Script currently applies scale 10; verify scale, orientation and placement in Godot |
 | Villa interior blockout | `villa_interior_blockout.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; loaded by `scripts/world/villa_home_assembly.gd` | Script rotates source Z-up layout and adds broad floor collision; verify spawn and room alignment in Godot |
 | Pool and swing area | `pool_and_swing_area.glb` | User-provided/recovered GCS asset | Verify original source/license before release | Present at repository root; detected by villa assembly script but not positioned | Do not place until orientation and alignment are visually checked |
@@ -23,10 +24,11 @@ Every external or user-created asset must be recorded here before it is integrat
 | Texture archive | `textures.rar` | User-uploaded RAR | Confirm source/license before release | Archive present; contents not fully inspected | Do not delete until contents and dependencies are verified |
 | R8 source model | `r8.obj` + `r8.mtl` | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source model and fallback material slots present | Original textures are missing; material colours are approximate; import and scale unverified |
 | Free Brutalist automotive scene | `Free+Brutalist+Automotive+3D+Scene+v01.obj` + companion MTL | User-uploaded OBJ; fallback MTL authored for GCS | Confirm original source/license before release | Source environment scene present with companion MTL | Multi-object scene, not a single drivable car; import and placement unverified |
+| Wildlife model pack | `wildlife.zip` | vinish.dev wildlife pack | CC BY 4.0; attribution required | Packed models present and loaded by `scripts/world/gcs_jungle_wildlife.gd` | Live instances include lion, elephant, giraffe, zebra, rhino, hippo and fox GLBs; archive declares Idle, Walk and Run clips. Runtime import, skeleton/bone compatibility and Android draw-cost verification remain pending |
 
 
-| USS Missouri battleship | `Missouri2.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended as offshore Navy vessel. Deck/runway coordinates, scale, orientation, materials, collision and interior/detention layout must be inspected before positioning gameplay objects. |
-| F-104 Starfighter | `f104starfighterexport.fbx` | User-uploaded FBX | Confirm original source/license before release | Binary FBX source is present in repository; not yet imported/visually validated in Godot | Intended to be parked on the upper deck/runway of the Missouri ship. Exact deck mount transform, scale, textures and animation are pending visual import validation. |
+| USS Missouri battleship | `Missouri2.fbx`, `converted_assets/Missouri2.glb` | User-uploaded FBX | Confirm original source/license before release | Converted GLB now used by the Ocean Defence system; runtime scale, materials, collision and deck alignment remain pending | Intended as offshore Navy vessel. Deck/runway coordinates, scale, orientation, materials, collision and interior/detention layout must be inspected before positioning gameplay objects. |
+| F-104 Starfighter | `f104starfighterexport.fbx`, `converted_assets/f104starfighterexport.glb` | User-uploaded FBX | Confirm original source/license before release | Converted GLB now used by the Ocean Defence system; runtime scale, materials and deck mount remain pending | Intended to be parked on the upper deck/runway of the Missouri ship. Exact deck mount transform, scale, textures and animation are pending visual import validation. |
 
 ## Required checks for every 3D model
 
@@ -165,10 +167,10 @@ Do not mark an asset as release-ready until its source/license and import checks
 
 ## Real 3D landmark preservation — 2026-12-24
 
-- Reconnected `scenes/world/city_boutique_district.tscn` to the active `WorldRoot`. Its seven named shopping locations instantiate the existing `clothing-boutique.glb` model; the source GLB and district scene were preserved unchanged.
+- Historical correction: the current checkout does not contain `scenes/world/city_boutique_district.tscn`; the earlier note claiming it was reconnected and had seven placements was inaccurate for this repository state.
 - Kept `VillaHomeAssembly` and `VillaCourtyard` active in `WorldRoot`; `villa_exterior.glb`, `villa_interior_blockout.glb` and `pool_and_swing_area.glb` were not removed or overwritten.
 - The rebuilt procedural city remains an additional environment layer; it is not permission to delete authored 3D buildings or other uploaded models. Any future asset cleanup must first verify scene references and model contents.
-- The seven boutique instances are real GLB placements, not newly generated box substitutes. Their scale, collision, exact road clearance and Android rendering still require the agreed final Godot/device validation.
+- The active city generator now imports the root-level boutique GLB once and reuses its shared geometry/material resources in ten named placements. Each placement adds a separate shop interaction and sign; Godot loading, fit/collision, road clearance and Android rendering remain unverified.
 
 
 ## Angel Valley expansion pass — 2026-12-24
@@ -249,7 +251,7 @@ Do not mark an asset as release-ready until its source/license and import checks
 
 | Asset | Repository path | Status | Integration |
 |---|---|---|---|
-| ORCA fighter jet | `ORCA_4.5GEN_JET.fbx` | FBX source present (11.8 MB); conversion requested to `converted_assets/ORCA_fighter_jet.glb` | Added to phone Aircraft app after conversion; visual aircraft only |
+| ORCA fighter jet | `ORCA_4.5GEN_JET.fbx`, `converted_assets/ORCA_4.5GEN_JET.glb` | FBX source and converted GLB present | Phone and Ocean Defence references now use `converted_assets/ORCA_4.5GEN_JET.glb`; runtime scale, materials and flight behavior remain unverified |
 | RPG-7 visual prop | `RPG-7_fbx.rar` | RAR archive present (3.4 MB); conversion requested to `converted_assets/RPG7_visual.glb` | Visual-only prop; no firing, aiming or projectile behaviour |
 | V-07 armored utility vehicle | `V-07_Armored_Vehicle_obj.zip` | ZIP archive present (1.4 MB); conversion requested to `converted_assets/V07_Armored_Vehicle.glb` | Added to phone Aircraft/Special Vehicles list after conversion; display/spawn only until vehicle controls are implemented |
 | Range Rover Sport 2018 | `Range+Rover+Sports+2018+(.FBX).zip` | ZIP archive present (23.9 MB); conversion requested to `converted_assets/Range_Rover_Sport_2018.glb` | Added to phone Cars list and ambient traffic rotation after conversion |
