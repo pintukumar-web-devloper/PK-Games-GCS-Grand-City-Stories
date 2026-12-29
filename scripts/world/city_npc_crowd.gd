@@ -521,8 +521,6 @@ func _spawn_model_citizens() -> void:
 			var start_index := (model_index + copy_index * 2) % route.size()
 			var root := Node3D.new()
 			root.name = "City_Citizen_%02d_%02d" % [model_index + 1, copy_index + 1]
-			if _weapon_rng.randf() < 0.2:
-				root.set_meta("gcs_weapon_type", "glock17")
 			root.position = route[start_index] + Vector3(0.0, 0.0, float(copy_index % 2) * 1.4)
 			var model: Node3D = model_template.duplicate() as Node3D
 			if model == null:
