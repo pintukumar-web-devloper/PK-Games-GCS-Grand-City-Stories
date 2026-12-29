@@ -82,10 +82,15 @@ const CAR_NAMES := [
 	"Concept GT"
 ]
 const AMBIENT_CAR_MODELS := [
-	"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb",
 	"res://Mercedes_Benz_GLS_580.glb",
+	"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb",
 	"res://gt-race-car.glb",
-	"res://supercar.glb"
+	"res://supercar.glb",
+	"res://converted_assets/r8.glb",
+	"res://converted_assets/Free_Brutalist_Automotive_3D_Scene_v01.glb",
+	"res://converted_assets/Ford_Crown_Victoria_Police_Interceptor.glb",
+	"res://assets/vehicles/cars/black-car.glb",
+	"res://assets/vehicles/cars/luxury-limousine.glb"
 ]
 const AMBIENT_BIKE_MODELS := ["res://race-sport-bike.glb"]
 
@@ -1006,6 +1011,11 @@ func _spawn_aircraft() -> void:
 
 
 func _make_plane(index: int) -> Node3D:
+	var imported := _load_runtime_vehicle("res://converted_assets/f104starfighterexport.glb")
+	if imported != null:
+		imported.name = "Imported_F104_Aircraft"
+		imported.scale = Vector3.ONE * 0.72
+		return imported
 	var root := Node3D.new()
 	var paint: Material = _palette[(index * 4 + 2) % _palette.size()]
 	var fuselage := _sphere_part(root, "Fuselage", 1.0, Vector3.ZERO, paint)

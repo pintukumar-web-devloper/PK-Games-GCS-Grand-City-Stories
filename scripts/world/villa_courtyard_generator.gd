@@ -26,6 +26,7 @@ func build_courtyard() -> void:
 	_make_compound_boundary()
 	_mount_pool_and_swing_asset()
 	_make_garage()
+	_mount_mercedes_in_garage()
 	_make_garden()
 	_make_lights()
 
@@ -119,6 +120,28 @@ func _make_garage() -> void:
 	sign.modulate = Color(1.0, 0.87, 0.66)
 	sign.pixel_size = 0.012
 	_root.add_child(sign)
+
+
+func _mount_mercedes_in_garage() -> void:
+	var asset_path := "res://Mercedes_Benz_GLS_580.glb"
+	if not FileAccess.file_exists(asset_path):
+		push_warning("Villa garage Mercedes model is missing: " + asset_path)
+		return
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var import_error := document.append_from_file(asset_path, state)
+	if import_error != OK:
+		push_error("Could not runtime-import Mercedes for villa garage: " + asset_path)
+		return
+	var scene := document.generate_scene(state)
+	if not scene is Node3D:
+		push_error("Mercedes garage model root is not Node3D: " + asset_path)
+		return
+	var vehicle := scene as Node3D
+	vehicle.name = "VillaAttachedGarage_MercedesBenzGLS580"
+	vehicle.position = Vector3(-23.65, 0.08, -6.0)
+	vehicle.rotation.y = PI
+	_root.add_child(vehicle)
 
 
 func _make_materials() -> void:
