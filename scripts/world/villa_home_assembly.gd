@@ -31,12 +31,19 @@ func _ready() -> void:
 
 
 func _mount_exterior() -> void:
-	if not FileAccess.file_exists(exterior_path):
-		push_warning("GCS villa exterior GLB missing: " + exterior_path)
-		return
-	var model := _load_runtime_glb(exterior_path)
+	var selected_path := exterior_path
+	if not FileAccess.file_exists(selected_path):
+		# Keep the home scene loadable while the uploaded Building 04 archive is being extracted.
+		var existing_fallback := "res://villa_exterior.glb"
+		if FileAccess.file_exists(existing_fallback):
+			push_warning("GCS villa: preferred exterior missing; using existing villa_exterior.glb until Building 04 is available.")
+			selected_path = existing_fallback
+		else:
+			push_warning("GCS villa exterior GLB missing: " + selected_path)
+			return
+	var model := _load_runtime_glb(selected_path)
 	if model == null:
-		push_error("Villa exterior scene root is not Node3D: " + exterior_path)
+		push_error("Villa exterior scene root is not Node3D: " + selected_path)
 		return
 	model.name = "VillaExterior"
 	model.scale = exterior_scale
