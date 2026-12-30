@@ -35,13 +35,25 @@ sky_material = SubResource("SkyMaterial_AngelValley")
 background_mode = 2
 sky = SubResource("Sky_AngelValley")
 ambient_light_source = 3
-ambient_light_color = Color(0.88, 0.76, 0.62, 1)
-ambient_light_energy = 0.72
+ambient_light_color = Color(0.82, 0.87, 1, 1)
+ambient_light_energy = 0.82
+ambient_light_sky_contribution = 0.78
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.08
+tonemap_white = 6.0
 fog_enabled = true
-fog_light_color = Color(0.62, 0.47, 0.38, 1)
-fog_density = 0.00055
+fog_light_color = Color(0.66, 0.70, 0.78, 1)
+fog_density = 0.00032
+fog_sun_scatter = 0.12
 glow_enabled = true
-glow_intensity = 0.32
+glow_intensity = 0.24
+glow_bloom = 0.10
+glow_hdr_threshold = 1.25
+adjustment_enabled = true
+adjustment_brightness = 1.04
+adjustment_contrast = 1.08
+adjustment_saturation = 1.12
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(4200, 0.2, 4200)
@@ -54,9 +66,13 @@ environment = SubResource("Environment_sky")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-18, -32, 0)
-light_color = Color(1, 0.79, 0.61, 1)
-light_energy = 1.25
+light_color = Color(1, 0.86, 0.72, 1)
+light_energy = 1.38
 shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 1.6
+directional_shadow_max_distance = 220.0
+directional_shadow_fade_start = 0.82
 
 [node name="Ground" type="StaticBody3D" parent="."]
 position = Vector3(0, -0.12, 0)
