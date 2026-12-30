@@ -141,31 +141,63 @@ func _build_intro_loading() -> void:
 
 func _build_menu() -> void:
 	_add_background(BG_CITY)
-	_add_shade(0.30)
-	var title := _label("GRAND CITY STORIES", 54)
+	_add_shade(0.43)
+
+	var title := _label("GRAND CITY STORIES", 52)
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	title.offset_top = 42
-	title.offset_bottom = 120
+	title.offset_top = 38
+	title.offset_bottom = 112
 	add_child(title)
-	var subtitle := _label("ANGEL VALLEY  •  THE CITY NEVER SLEEPS", 20)
+
+	var subtitle := _label("ANGEL VALLEY  •  THE CITY NEVER SLEEPS", 19)
 	subtitle.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	subtitle.offset_top = 120
-	subtitle.offset_bottom = 165
+	subtitle.offset_top = 108
+	subtitle.offset_bottom = 151
 	add_child(subtitle)
+
+	var menu_panel := PanelContainer.new()
+	menu_panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	menu_panel.position = Vector2(76, -250)
+	menu_panel.size = Vector2(510, 520)
+	menu_panel.add_theme_stylebox_override("panel", _panel_style())
+	menu_panel.modulate.a = 0.0
+	add_child(menu_panel)
+
 	var stack := VBoxContainer.new()
-	stack.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	stack.position = Vector2(90, -145)
-	stack.size = Vector2(390, 430)
-	stack.add_theme_constant_override("separation", 18)
-	add_child(stack)
-	stack.add_child(_button("PLAY", func(): SceneFlow.show_city_loading()))
-	stack.add_child(_button("MISSIONS", func(): SceneFlow.go_to_missions()))
-	stack.add_child(_button("SETTINGS", func(): SceneFlow.go_to_settings()))
-	var credit := _label("PK GAMES  •  CREATED BY PINTU KUMAR", 16)
-	credit.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	credit.offset_top = -55
-	credit.offset_bottom = -18
-	add_child(credit)
+	stack.add_theme_constant_override("separation", 16)
+	menu_panel.add_child(stack)
+	stack.add_child(_label("WELCOME TO ANGEL VALLEY", 25))
+	stack.add_child(_label("YOUR CITY. YOUR STORY.", 16))
+	var divider := HSeparator.new()
+	stack.add_child(divider)
+	stack.add_child(_button("PLAY", func(): SceneFlow.show_city_loading(), 420))
+	stack.add_child(_button("MISSIONS", func(): SceneFlow.go_to_missions(), 420))
+	stack.add_child(_button("SETTINGS", func(): SceneFlow.go_to_settings(), 420))
+	stack.add_child(_label("PK GAMES  •  CREATED BY PINTU KUMAR", 14))
+
+	var feature := PanelContainer.new()
+	feature.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	feature.position = Vector2(-590, -105)
+	feature.size = Vector2(490, 210)
+	feature.add_theme_stylebox_override("panel", _panel_style())
+	add_child(feature)
+	var feature_stack := VBoxContainer.new()
+	feature_stack.add_theme_constant_override("separation", 10)
+	feature.add_child(feature_stack)
+	feature_stack.add_child(_label("THE CITY NEVER SLEEPS", 25))
+	feature_stack.add_child(_label("Explore the skyline, open roads and the wide blue bay.", 17))
+	feature_stack.add_child(_label("A GRAND CITY STORIES EXPERIENCE", 14))
+
+	var footer := _label("PK STUDIO  •  ANGEL VALLEY", 14)
+	footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_top = -48
+	footer.offset_bottom = -14
+	add_child(footer)
+
+	var entrance := create_tween()
+	entrance.set_parallel(true)
+	entrance.tween_property(menu_panel, "modulate:a", 1.0, 0.7)
+	entrance.tween_property(feature, "modulate:a", 1.0, 0.9).from(0.0)
 
 func _build_missions() -> void:
 	_add_background(BG_CITY)
@@ -257,17 +289,58 @@ func _build_settings() -> void:
 
 func _build_city_loading() -> void:
 	_add_background(BG_DRIVE)
-	_add_shade(0.30)
-	var stack := _center_stack()
-	stack.add_child(_label("ENTERING ANGEL VALLEY", 42))
-	stack.add_child(_label("Preparing the city...", 20))
+	_add_shade(0.48)
+
+	var loading_panel := PanelContainer.new()
+	loading_panel.set_anchors_preset(Control.PRESET_CENTER)
+	loading_panel.position = Vector2(-350, -205)
+	loading_panel.size = Vector2(700, 410)
+	loading_panel.add_theme_stylebox_override("panel", _panel_style())
+	loading_panel.modulate.a = 0.0
+	add_child(loading_panel)
+
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 18)
+	loading_panel.add_child(stack)
+	stack.add_child(_label("ANGEL VALLEY", 44))
+	stack.add_child(_label("ENTERING GRAND CITY STORIES", 20))
+	var divider := HSeparator.new()
+	stack.add_child(divider)
+
+	status_label = _label("Preparing the city...", 17)
+	stack.add_child(status_label)
+
 	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(440, 20)
+	progress_bar.custom_minimum_size = Vector2(620, 24)
 	progress_bar.max_value = 100
+	progress_bar.show_percentage = false
 	stack.add_child(progress_bar)
+
+	var percent_label := _label("0%", 16)
+	stack.add_child(percent_label)
+	stack.add_child(_label("LOADING WORLD • PLEASE WAIT", 13))
+
+	var entrance := create_tween()
+	entrance.tween_property(loading_panel, "modulate:a", 1.0, 0.55)
+
+	var loading_stages := [
+		"Preparing Angel Valley...",
+		"Setting the skyline and ocean...",
+		"Preparing vehicles and traffic...",
+		"Getting the world ready..."
+	]
 	for i in range(1, 101):
 		progress_bar.value = i
-		await get_tree().create_timer(0.035).timeout
+		percent_label.text = "%d%%" % i
+		if i < 26:
+			status_label.text = loading_stages[0]
+		elif i < 51:
+			status_label.text = loading_stages[1]
+		elif i < 76:
+			status_label.text = loading_stages[2]
+		else:
+			status_label.text = loading_stages[3]
+		await get_tree().create_timer(0.025).timeout
 	SceneFlow.enter_world()
 
 func _build_world() -> void:
