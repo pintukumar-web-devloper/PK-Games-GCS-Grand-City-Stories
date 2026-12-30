@@ -1,8 +1,8 @@
 extends Node3D
-## Loads the villa models when their GLBs are present in the repository.
-## Interior source is Z-up, so rotate it into Godot's Y-up world.
+## Loads the selected villa exterior and the current ground-floor interior shell.
+## Building 04 is extracted from the uploaded archive by the repository workflow.
 
-@export var exterior_path := "res://villa_exterior.glb"
+@export var exterior_path := "res://Building 04.glb"
 @export var interior_path := "res://villa_interior_blockout.glb"
 @export var exterior_scale := Vector3(10.0, 10.0, 10.0)
 @export var interior_rotation_degrees := Vector3(-90.0, 0.0, 0.0)
@@ -64,9 +64,7 @@ func _mount_interior() -> void:
 	spawn.position = hero_spawn_local
 	interior_instance.add_child(spawn)
 
-	# The source interior has floor slabs at local Z≈0. This broad floor
-	# collision keeps the hero from falling through before per-room collision
-	# and stair traversal are authored and tested.
+	# Broad ground-floor collision retained for the current interior shell.
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "VillaInteriorGroundCollision"
 	var floor_shape := BoxShape3D.new()
@@ -93,7 +91,6 @@ func _add_exterior_shell_collision() -> void:
 	_add_wall_collision(body, "VillaLeftWall", Vector3(0.5, 9.8, 15.2), Vector3(-9.2, 4.9, 0))
 	_add_wall_collision(body, "VillaRightWall", Vector3(0.5, 9.8, 15.2), Vector3(9.2, 4.9, 0))
 	_add_wall_collision(body, "VillaRearWall", Vector3(18.4, 9.8, 0.5), Vector3(0, 4.9, -7.7))
-	# Leave the imported front-door opening clear for the interior-to-yard path.
 	_add_wall_collision(
 		body, "VillaFrontLeftWall", Vector3(2.95, 9.8, 0.5), Vector3(-7.975, 4.9, 7.7)
 	)
