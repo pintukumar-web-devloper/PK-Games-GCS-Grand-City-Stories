@@ -34,6 +34,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "Building 04.glb"
+          git add -f "Building 04.glb"
           git commit -m "Extract Building 04 GLB for villa integration"
           git push origin HEAD:main
