@@ -20,6 +20,7 @@ func build_outer_defence_world() -> void:
 	_build_surrounding_ocean()
 	_build_naval_base()
 	_build_naval_fleet()
+	_build_imported_civilian_boats()
 	_build_missouri_flight_deck()
 	_build_air_force_station()
 	_build_aircraft()
@@ -143,6 +144,64 @@ func _build_ship(parent: Node3D) -> void:
 	_cylinder(parent, "Radar_Dome", 1.0, 1.0, 1.1, Vector3(0, 17.2, 1), navy_trim)
 	_box(parent, "Lifeboat_Port", Vector3(-6.3, 3.3, 10), Vector3(2.1, 1.1, 5), navy_trim)
 	_box(parent, "Lifeboat_Starboard", Vector3(6.3, 3.3, 10), Vector3(2.1, 1.1, 5), navy_trim)
+
+
+func _build_imported_civilian_boats() -> void:
+	# Reuse the imported boat model already tracked in the repository.
+	# Models are normalized to a consistent length after their actual mesh bounds
+	# are read, avoiding guessed scale values across different source packages.
+	var boat_positions := [
+		{"name": "Angel_Bay_Leisure_Boat_01", "position": Vector3(-520, -0.15, 1450), "yaw": 0.18, "length": 16.0},
+		{"name": "Angel_Bay_Leisure_Boat_02", "position": Vector3(420, -0.15, 1590), "yaw": -0.42, "length": 19.0},
+		{"name": "Outer_Harbour_Work_Boat", "position": Vector3(930, -0.15, 1820), "yaw": 0.72, "length": 22.0},
+		{"name": "West_Coast_Rescue_Boat", "position": Vector3(-1120, -0.15, 1760), "yaw": -0.85, "length": 14.0}
+	]
+	for data in boat_positions:
+		_add_imported_boat(
+			"res://converted_assets/Boat.glb",
+			str(data.name),
+			data.position,
+			float(data.yaw),
+			float(data.length)
+		)
+
+
+func _add_imported_boat(
+	model_path: String,
+	label: String,
+	world_position: Vector3,
+	yaw: float,
+	target_length: float
+) -> void:
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("GCS ocean boat model missing or not imported: " + model_path)
+		return
+	var vessel := Node3D.new()
+	vessel.name = label
+	vessel.position = world_position
+	vessel.rotation.y = yaw
+	add_child(vessel)
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		push_warning("GCS ocean boat model root must be Node3D: " + model_path)
+		vessel.queue_free()
+		return
+	model.name = "Imported_Boat_Model"
+	vessel.add_child(model)
+	var bounds := _get_visual_bounds(model)
+	var source_length := maxf(bounds.size.x, bounds.size.z)
+	if source_length <= 0.001:
+		push_warning("GCS ocean boat bounds unavailable: " + model_path)
+		vessel.queue_free()
+		return
+	var uniform_scale := target_length / source_length
+	model.scale = Vector3.ONE * uniform_scale
+	model.position = Vector3(
+		-bounds.get_center().x * uniform_scale,
+		-bounds.position.y * uniform_scale,
+		-bounds.get_center().z * uniform_scale
+	)
 
 func _build_missouri_flight_deck() -> void:
 	# Repeated fictional Missouri display ships around Angel Valley's outer sea.
