@@ -927,13 +927,14 @@ func _show_bodyguards() -> void:
 
 
 func _show_map() -> void:
-	_clear_phone_content()
-	var note := Label.new()
-	note.text = "Angel Valley map screen will be connected here."
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_phone_content.add_child(note)
-	_add_back_button()
+	var map_system := _get_world_node("AngelValleyMapSystem")
+	if map_system == null or not map_system.has_method("_toggle_map"):
+		_phone_status.text = "Angel Valley map service unavailable"
+		return
+	map_system.call("_toggle_map")
+	_phone_status.text = "Angel Valley map opened"
+	_phone_panel.visible = false
+	_phone_button.text = "▣  PHONE"
 
 
 func _toggle_phone() -> void:
