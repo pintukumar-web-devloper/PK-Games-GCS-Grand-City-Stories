@@ -1,0 +1,39 @@
+name: Import Building 04 GLB
+
+on:
+  push:
+    paths:
+      - "Building+04_GLB.zip"
+      - ".github/workflows/import-building04.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-building:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract GLB asset
+        run: |
+          test -f "Building+04_GLB.zip"
+          mkdir -p /tmp/building04
+          unzip -o "Building+04_GLB.zip" "Building 04.glb" -d /tmp/building04
+          test -s "/tmp/building04/Building 04.glb"
+          cp "/tmp/building04/Building 04.glb" "Building 04.glb"
+      - name: Commit extracted model
+        run: |
+          if git diff --quiet -- "Building 04.glb"; then
+            echo "Building 04.glb is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Building 04.glb"
+          git commit -m "Extract Building 04 GLB for villa integration"
+          git push origin HEAD:main
