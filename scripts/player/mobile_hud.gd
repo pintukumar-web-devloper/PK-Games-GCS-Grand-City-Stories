@@ -59,14 +59,15 @@ var _mirror_elapsed := 0.0
 const IMPORTED_CARS := [
 	{
 		"name": "Range Rover Sport 2018",
-		"path":
-		"res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb"
+		"code": "1000",
+		"path": "res://converted_assets/Range_Rover_Sports_2018_.FBX_.zip__Range_Rover_Sports_2018_.FBX.glb"
 	},
-	{"name": "Mercedes-Benz GLS 580", "path": "res://Mercedes_Benz_GLS_580.glb"},
-	{"name": "Black Car", "path": "res://assets/vehicles/cars/black-car.glb"},
-	{"name": "Luxury Limousine", "path": "res://assets/vehicles/cars/luxury-limousine.glb"},
-	{"name": "GT Race Car", "path": "res://gt-race-car.glb"},
-	{"name": "Supercar", "path": "res://supercar.glb"}
+	{"name": "Mercedes-Benz GLS 580", "code": "1001", "path": "res://Mercedes_Benz_GLS_580.glb"},
+	{"name": "Black Car", "code": "1002", "path": "res://assets/vehicles/cars/black-car.glb"},
+	{"name": "Luxury Limousine", "code": "1003", "path": "res://assets/vehicles/cars/luxury-limousine.glb"},
+	{"name": "GT Race Car", "code": "1004", "path": "res://gt-race-car.glb"},
+	{"name": "Supercar", "code": "1005", "path": "res://supercar.glb"},
+	{"name": "Police Interceptor", "code": "0100", "path": "res://converted_assets/Police_Car_8.zip__Police_Car_8__Police_Car_8__Police_Car_8.glb"}
 ]
 const IMPORTED_AIRCRAFT := [
 	{"name": "ORCA Fighter Jet", "path": "res://converted_assets/ORCA_4.5GEN_JET.glb"}
@@ -493,45 +494,60 @@ func _draw_action_button(rect: Rect2, caption: String, tint: Color) -> void:
 
 func _build_phone_ui() -> void:
 	_phone_button = Button.new()
-	_phone_button.text = "PHONE"
-	_phone_button.position = Vector2(size.x - 156.0, size.y - 82.0)
-	_phone_button.size = Vector2(132.0, 56.0)
-	_phone_button.add_theme_font_size_override("font_size", 20)
+	_phone_button.text = "▣  PHONE"
+	_phone_button.position = Vector2(size.x - 174.0, size.y - 84.0)
+	_phone_button.size = Vector2(150.0, 58.0)
+	_phone_button.add_theme_font_size_override("font_size", 19)
 	_phone_button.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72))
-	_phone_button.add_theme_stylebox_override("normal", _phone_style(Color(0.08, 0.12, 0.18, 0.92)))
+	_phone_button.add_theme_stylebox_override("normal", _phone_style(Color(0.055, 0.10, 0.16, 0.96)))
+	_phone_button.add_theme_stylebox_override("hover", _phone_style(Color(0.13, 0.20, 0.28, 0.98)))
 	_phone_button.pressed.connect(_toggle_phone)
 	add_child(_phone_button)
 
 	_phone_panel = PanelContainer.new()
 	_phone_panel.name = "GCSPhonePanel"
-	_phone_panel.position = Vector2(maxf(8.0, size.x - 390.0), 12.0)
-	_phone_panel.size = Vector2(374.0, minf(330.0, size.y - 24.0))
+	_phone_panel.position = Vector2(maxf(8.0, size.x - 500.0), 12.0)
+	_phone_panel.size = Vector2(480.0, minf(590.0, size.y - 24.0))
 	_phone_panel.visible = false
-	_phone_panel.add_theme_stylebox_override("panel", _phone_style(Color(0.025, 0.045, 0.07, 0.97)))
+	_phone_panel.add_theme_stylebox_override("panel", _phone_style(Color(0.018, 0.032, 0.052, 0.985)))
 	add_child(_phone_panel)
 
 	var shell := VBoxContainer.new()
-	shell.add_theme_constant_override("separation", 7)
+	shell.add_theme_constant_override("separation", 9)
 	_phone_panel.add_child(shell)
 	var heading := Label.new()
-	heading.text = "ANGEL VALLEY  •  PHONE"
+	heading.text = "PK  •  ANGEL VALLEY MOBILE"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 19)
-	heading.add_theme_color_override("font_color", Color(0.96, 0.77, 0.43))
+	heading.add_theme_font_size_override("font_size", 21)
+	heading.add_theme_color_override("font_color", Color(0.98, 0.78, 0.43))
 	shell.add_child(heading)
+	var subheading := Label.new()
+	subheading.text = "CITY SERVICES  /  PERSONAL DEVICE"
+	subheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subheading.add_theme_font_size_override("font_size", 10)
+	subheading.add_theme_color_override("font_color", Color(0.55, 0.70, 0.80))
+	shell.add_child(subheading)
 	_phone_status = Label.new()
-	_phone_status.text = "Connected  •  Choose an app"
+	_phone_status.text = "● CONNECTED     Choose an application"
 	_phone_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phone_status.add_theme_font_size_override("font_size", 12)
-	_phone_status.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88))
+	_phone_status.add_theme_color_override("font_color", Color(0.70, 0.88, 0.78))
 	shell.add_child(_phone_status)
+	var content_scroll := ScrollContainer.new()
+	content_scroll.name = "PhoneAppScroll"
+	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shell.add_child(content_scroll)
 	_phone_content = VBoxContainer.new()
+	_phone_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_phone_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	shell.add_child(_phone_content)
+	_phone_content.add_theme_constant_override("separation", 8)
+	content_scroll.add_child(_phone_content)
 	_show_phone_home()
 	var close := Button.new()
 	close.text = "CLOSE PHONE"
-	close.custom_minimum_size = Vector2(0, 34)
+	close.custom_minimum_size = Vector2(0, 40)
+	close.add_theme_font_size_override("font_size", 14)
 	close.pressed.connect(_toggle_phone)
 	shell.add_child(close)
 
@@ -579,19 +595,31 @@ func _phone_action_button(parent: Control, caption: String, action: Callable) ->
 
 func _show_phone_home() -> void:
 	_clear_phone_content()
+	var welcome := Label.new()
+	welcome.text = "GOOD DAY, DRIVER"
+	welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	welcome.add_theme_font_size_override("font_size", 18)
+	welcome.add_theme_color_override("font_color", Color(0.96, 0.91, 0.80))
+	_phone_content.add_child(welcome)
+	var hint := Label.new()
+	hint.text = "Quick access to your vehicles and city services"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color(0.62, 0.72, 0.80))
+	_phone_content.add_child(hint)
 	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 7)
-	grid.add_theme_constant_override("v_separation", 7)
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
 	_phone_content.add_child(grid)
-	_phone_app_button(grid, "☎  Dialer", _show_dialer)
-	_phone_app_button(grid, "🚘  Cars", _show_cars)
-	_phone_app_button(grid, "✈  Aircraft", _show_aircraft)
-	_phone_app_button(grid, "⚙  Settings", _show_settings)
-	_phone_app_button(grid, "▣  Gallery", _show_gallery)
-	_phone_app_button(grid, "♟  Bodyguards", _show_bodyguards)
-	_phone_app_button(grid, "⌖  Map", _show_map)
+	_phone_app_button(grid, "🚘  CARS", _show_cars)
+	_phone_app_button(grid, "☎  DIALER", _show_dialer)
+	_phone_app_button(grid, "✈  AIRCRAFT", _show_aircraft)
+	_phone_app_button(grid, "⌖  CITY MAP", _show_map)
+	_phone_app_button(grid, "⚙  GARAGE", _show_settings)
+	_phone_app_button(grid, "▣  GALLERY", _show_gallery)
+	_phone_app_button(grid, "♟  BODYGUARDS", _show_bodyguards)
 
 
 func _add_back_button() -> void:
@@ -617,13 +645,13 @@ func _call_dial_code() -> void:
 	if _dial_input == null:
 		return
 	var code := _dial_input.text.strip_edges()
-	var imported_code_map := {"1000": 0, "1001": 1, "1002": 2, "1003": 3, "1004": 4}
+	var imported_code_map := {"1000": 0, "1001": 1, "1002": 2, "1003": 3, "1004": 4, "1005": 5, "0100": 6}
 	if imported_code_map.has(code):
 		var item: Dictionary = IMPORTED_CARS[int(imported_code_map[code])]
 		_spawn_imported_car(str(item.path), str(item.name))
 		return
 	if code == "100" or code == "101":
-		_phone_status.text = "Police vehicle model is not added yet"
+		_spawn_imported_car(str(IMPORTED_CARS[6].path), str(IMPORTED_CARS[6].name))
 		return
 	if code.begins_with("100") or code.begins_with("111"):
 		_phone_status.text = "This car code will activate after its model is added"
@@ -674,14 +702,23 @@ func _spawn_procedural_vehicle(fleet: Node, hero: Node3D, vehicle: Node3D, label
 func _show_cars() -> void:
 	_clear_phone_content()
 	var title := Label.new()
-	title.text = "AVAILABLE CARS  •  TAP TO DELIVER"
+	title.text = "VEHICLE SHOWROOM  •  DELIVERY"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 16)
 	_phone_content.add_child(title)
+	var note := Label.new()
+	note.text = "Select a vehicle to deliver it near your character. Enter the vehicle to drive."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 11)
+	_phone_content.add_child(note)
 	for item in IMPORTED_CARS:
 		var button := Button.new()
-		button.text = str(item.name)
-		button.custom_minimum_size = Vector2(0, 35)
+		button.text = "%s     CODE %s" % [str(item.name), str(item.code)]
+		button.custom_minimum_size = Vector2(0, 43)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 13)
+		button.add_theme_stylebox_override("normal", _phone_style(Color(0.075, 0.13, 0.19, 0.98)))
+		button.add_theme_stylebox_override("hover", _phone_style(Color(0.15, 0.23, 0.30, 0.98)))
 		button.pressed.connect(_spawn_imported_car.bind(str(item.path), str(item.name)))
 		_phone_content.add_child(button)
 	_add_back_button()
@@ -901,7 +938,7 @@ func _show_map() -> void:
 
 func _toggle_phone() -> void:
 	_phone_panel.visible = not _phone_panel.visible
-	_phone_button.text = "CLOSE" if _phone_panel.visible else "PHONE"
+	_phone_button.text = "✕  CLOSE" if _phone_panel.visible else "▣  PHONE"
 
 
 func _get_world_node(node_name: String) -> Node:
