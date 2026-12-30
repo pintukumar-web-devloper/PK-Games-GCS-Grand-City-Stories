@@ -1,0 +1,26 @@
+name: GCS Godot 4.3 validation
+
+on:
+  push:
+    branches:
+      - main
+      - "test/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  godot-import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: false
+      - name: Import project and check resources
+        run: godot --headless --editor --path . --quit
